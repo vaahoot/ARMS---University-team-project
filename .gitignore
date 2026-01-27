@@ -37,6 +37,7 @@ local.properties
 
 # sbteclipse plugin
 .target
+HELP.md
 
 # Tern plugin
 .tern-project
@@ -458,5 +459,18 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
-# End of https://www.toptal.com/developers/gitignore/api/intellij,windows,macos,linux,vim,java,eclipse,maven,node
+HELP.md
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+.vscode/
+
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
 
