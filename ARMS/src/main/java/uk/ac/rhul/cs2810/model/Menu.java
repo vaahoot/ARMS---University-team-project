@@ -1,4 +1,4 @@
-package uk.ac.rhul.cs2810.model;
+package uk.ac.rhul.cs2810;
 
 /**
  * Class which contains and holds data regarding menus.

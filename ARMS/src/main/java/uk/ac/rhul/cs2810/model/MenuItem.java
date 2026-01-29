@@ -1,4 +1,4 @@
-package uk.ac.rhul.cs2810.model;
+package uk.ac.rhul.cs2810;
 
 /**
  * Class used for items on the menu.
