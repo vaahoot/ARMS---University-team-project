@@ -1,4 +1,4 @@
-package uk.ac.rhul.cs2810;
+package uk.ac.rhul.cs2810.model;
 
 /**
  * Enumerator object for Order Status.
