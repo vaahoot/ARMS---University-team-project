@@ -1,5 +1,8 @@
 package uk.ac.rhul.cs2810.model;
 
+/**
+ * Enumerator object for Alert Type.
+ */
 public enum AlertType {
   EMERGENCY, ORDER
 }
