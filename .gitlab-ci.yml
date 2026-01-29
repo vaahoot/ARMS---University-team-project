@@ -1,0 +1,40 @@
+stages:
+  - build
+  - test
+  - jacoco
+  - checkstyle
+  - spotbugs
+
+cache:
+  paths:
+    - .m2/repository
+
+build:
+  stage: build
+  script:
+    - cd ARMS
+    - mvn compile
+
+test:
+  stage: test
+  script:
+    - cd ARMS
+    - mvn test
+
+jacoco:
+  stage: jacoco
+  script:
+    - cd ARMS
+    - mvn verify
+
+checkstyle:
+  stage: checkstyle
+  script:
+    - cd ARMS
+    - mvn checkstyle:check
+
+spotbugs:
+  stage: spotbugs
+  script:
+    - cd ARMS
+    - mvn spotbugs:check
