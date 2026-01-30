@@ -3,9 +3,9 @@ package uk.ac.rhul.cs2810.model;
 /*
  * exception class for when no order is available
  */
-public class NoOrderAvaliable extends Exception {
+public class NoOrderAvailable extends Exception {
 
-  public NoOrderAvaliable(String message, Throwable cause) {
+  public NoOrderAvailable(String message, Throwable cause) {
     super(message, cause);
   }
 }
