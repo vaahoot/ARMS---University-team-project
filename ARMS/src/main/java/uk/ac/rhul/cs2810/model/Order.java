@@ -84,7 +84,7 @@ public class Order {
    *
    * @param items arraylist containing menuitems
    */
-  public void setItems(List<MenuItem> items) {
+  public void setItems(List<OrderItem> items) {
     this.items = items;
   }
 
