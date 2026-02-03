@@ -9,7 +9,7 @@ import java.util.List;
 public class Order {
   int number;
   Table table;
-  private List<MenuItem> items = new ArrayList<MenuItem>();
+  private List<OrderItem> items = new ArrayList<OrderItem>();
   OrderStatus status;
   // DateTime orderTime;
   // DateTime deliveryTime
@@ -33,5 +33,79 @@ public class Order {
 
     // ordertime stuff
   }
+
+  /**
+   * Get method for table Number.
+   *
+   * @return the table number.
+   */
+  public int getNumber() {
+    return number;
+  }
+
+  /**
+   * Setter method for the table's number.
+   *
+   * @param number to change the table to
+   */
+  public void setNumber(int number) {
+    this.number = number;
+  }
+
+  /**
+   * Getter method for the tables class.
+   *
+   * @return the Table class the table's assigned to
+   */
+  public Table getTable() {
+    return table;
+  }
+
+  /**
+   * Setter method for the Tables class.
+   *
+   * @param table to change the class pointer to
+   */
+  public void setTable(Table table) {
+    this.table = table;
+  }
+
+  /**
+   * Getter method for the orders item list.
+   *
+   * @return order items
+   */
+  public List<OrderItem> getItems() {
+    return items;
+  }
+
+  /**
+   * Setter method for the Order item list.
+   *
+   * @param items arraylist containing menuitems
+   */
+  public void setItems(List<MenuItem> items) {
+    this.items = items;
+  }
+
+  /**
+   * Getter method for the orders status.
+   *
+   * @return order status
+   */
+  public OrderStatus getStatus() {
+    return status;
+  }
+
+  /**
+   * Setter method for the order status .
+   *
+   * @param status of the order
+   */
+  public void setStatus(OrderStatus status) {
+    this.status = status;
+  }
+
+
 
 }
