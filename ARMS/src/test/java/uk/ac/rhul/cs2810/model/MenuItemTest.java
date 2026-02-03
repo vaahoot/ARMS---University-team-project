@@ -59,14 +59,20 @@ public class MenuItemTest {
     String ingredient1 = "ingredient1";
     String ingredient2 = "ingredient2";
 
+    String tag1 = "tag1";
+    String tag2 = "tag2";
+
     item.addIngredient(ingredient1);
     item.addIngredient(ingredient2);
     item.addAllergen(allergen1);
     item.addAllergen(allergen2);
+    item.addDietaryTag(tag1);
+    item.addDietaryTag(tag2);
 
     String expected = "Calories: 1000\n" +
                       "Allergens: allergen1, allergen2\n" +
-                      "Ingredients: ingredient1, ingredient2";
+                      "Ingredients: ingredient1, ingredient2\n" +
+                      "Dietary Tags: tag1, tag2";
 
     assertEquals(expected, item.getNutritionalInfo());
   }
