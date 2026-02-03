@@ -15,6 +15,7 @@ public class MenuItem {
   private boolean available;
   private List<String> ingredients;
   private List<String> allergens;
+  private List<String> dietaryTags;
   private Duration prepTime;
 
   /**
@@ -69,6 +70,18 @@ public class MenuItem {
           info.append(", ");
         }
       }
+      info.append("\n");
+    }
+
+    if (dietaryTags.size() > 0) {
+      info.append("Dietary Tags: ");
+      for (int i = 0; i < dietaryTags.size(); i++) {
+        info.append(dietaryTags.get(i));
+        if (i < dietaryTags.size() - 1) {
+          info.append(", ");
+        }
+      }
+      info.append("\n");
     }
 
     return info.toString();
@@ -129,6 +142,10 @@ public class MenuItem {
     this.allergens.add(allergen);
   }
 
+  public void addDietaryTag(String tag) {
+    this.dietaryTags.add(tag);
+  }
+
   public List<String> getIngredients() {
     return this.ingredients;
   }
@@ -137,4 +154,7 @@ public class MenuItem {
     return this.allergens;
   }
 
+  public List<String> getDietaryTags() {
+    return this.dietaryTags;
+  }
 }
