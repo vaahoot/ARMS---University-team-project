@@ -1,12 +1,12 @@
 package uk.ac.rhul.cs2810.model;
 
 /**
- * exception class for when no order is available
+ * exception class for when no order is available.
  */
 public class NoOrderAvailable extends Exception {
 
   /**
-   * Constructs a new NoOrderAvailable exception with the specified detail message and cause.
+   * Constructs a new NoOrderAvailable exception with the specified detail message.
    *
    * @param message the detail message
    */
