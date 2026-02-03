@@ -40,6 +40,7 @@ public class MenuItem {
     this.available = true;
     this.ingredients = new ArrayList<>();
     this.allergens = new ArrayList<>();
+    this.dietaryTags = new ArrayList<>();
   }
 
   /**
@@ -81,7 +82,6 @@ public class MenuItem {
           info.append(", ");
         }
       }
-      info.append("\n");
     }
 
     return info.toString();
