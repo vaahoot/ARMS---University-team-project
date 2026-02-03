@@ -1,15 +1,73 @@
 package uk.ac.rhul.cs2810.model;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
 /**
  * Class which contains and holds data regarding menus.
  */
 public class Menu {
-  String name;
-  float price;
-  String[] ingredients;
-  int calories;
-  String[] allergens;
-  String[] dietaryTags;
-  // DateTime prepTime;
-  Boolean available;
+  private List<MenuItem> items;
+
+  // Constructors
+  /**
+   * Empty constructor.
+   */
+  public Menu() {
+    this.items = new ArrayList<>();
+  }
+
+  /**
+   * Constructor for Menu.
+   *
+   * @param items list of menu items.
+   */
+  public Menu(List<MenuItem> items) {
+    this.items = items;
+  }
+
+  /**
+   * Filtering menu items by an allergen.
+   *
+   * @param allergens to filter by.
+   * @return a new list with only the items following the filter.
+   */
+  public List<MenuItem> filterItemsByAllergens(List<String> allergens) {
+    return items.stream()
+        .filter(item -> item.getAllergens().stream().noneMatch(allergens::contains))
+        .collect(Collectors.toList());
+  }
+
+  /**
+   * Filtering menu items by a dietary tag.
+   *
+   * @param tags to filter by.
+   * @return a new list with only the items following the filter.
+   */
+  public List<MenuItem> filterItemsByDietaryTags(List<String> tags) {
+    return items.stream()
+        .filter(item -> item.getDietaryTags().containsAll(tags))
+        .collect(Collectors.toList());
+  }
+
+  /**
+   * List items that are in stock.
+   *
+   * @return a list of items that are currently available.
+   */
+  public List<MenuItem> listAvailableItems() {
+    return items.stream()
+      .filter(MenuItem::isAvailable)
+      .collect(Collectors.toList());
+  }
+
+  // GETTERS AND SETTERS.
+  public List<MenuItem> getItems() {
+    return items;
+  }
+
+  public void addItem(MenuItem item) {
+    this.items.add(item);
+  }
 }
