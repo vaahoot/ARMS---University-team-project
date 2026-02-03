@@ -9,6 +9,6 @@ public class OrderTest {
 
   @Test
   public void constructorTest() {
-    // TODO
+    Order testOrder = new Order();
   }
 }
