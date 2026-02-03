@@ -2,6 +2,7 @@ package uk.ac.rhul.cs2810.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Class which contains and holds data regarding menus.
@@ -29,25 +30,25 @@ public class Menu {
   /**
    * Filtering menu items by an allergen.
    *
-   * @param allergen the argen to filter by.
+   * @param allergens to filter by.
    * @return a new list with only the items following the filter.
    */
-  public List<MenuItem> filterItemsByAllergen(String allergen) {
-    List<MenuItem> filteredMenu = new ArrayList<>();
-
-    return filteredMenu;
+  public List<MenuItem> filterItemsByAllergens(List<String> allergens) {
+    return items.stream()
+        .filter(item -> item.getAllergens().stream().noneMatch(allergens::contains))
+        .collect(Collectors.toList());
   }
 
   /**
    * Filtering menu items by a dietary tag.
    *
-   * @param allergen the argen to filter by.
+   * @param tags to filter by.
    * @return a new list with only the items following the filter.
    */
-  public List<MenuItem> filterItemsByDietaryTag(String tag) {
-    List<MenuItem> filteredMenu = new ArrayList<>();
-
-    return filteredMenu;
+  public List<MenuItem> filterItemsByDietaryTags(List<String> tags) {
+    return items.stream()
+        .filter(item -> item.getDietaryTags().containsAll(tags))
+        .collect(Collectors.toList());
   }
 
   /**

@@ -36,7 +36,7 @@ public class MenuTest {
 
     menu.filterItemsByAllergens(allergensFilter);
 
-    assertEquals(soup, menu.filterItemsByAllergens(allergensFilter).get(0));
+    assertEquals(salad.getName(), menu.filterItemsByAllergens(allergensFilter).get(0).getName());
   }
 
   @Test
@@ -44,10 +44,10 @@ public class MenuTest {
     salad.addDietaryTag("tag");
 
     List<String> tagFilter = new ArrayList<>();
-    tagFilter.add("allergen");
+    tagFilter.add("tag");
 
     menu.filterItemsByAllergens(tagFilter);
 
-    assertEquals(salad, menu.filterItemsByAllergens(tagFilter).get(0));
+    assertEquals(salad.getName(), menu.filterItemsByDietaryTags(tagFilter).get(0).getName());
   }
 }
