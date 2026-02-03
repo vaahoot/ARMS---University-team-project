@@ -50,4 +50,12 @@ public class MenuTest {
 
     assertEquals(salad.getName(), menu.filterItemsByDietaryTags(tagFilter).get(0).getName());
   }
+
+  // LIST AVAILABLE ITEMS.
+  @Test
+  void listAvailableItemsTest() {
+    soup.setAvailable(false);
+
+    assertEquals(salad.getName(), menu.listAvailableItems().get(0).getName());
+  }
 }
