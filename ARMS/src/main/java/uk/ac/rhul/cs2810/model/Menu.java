@@ -57,9 +57,9 @@ public class Menu {
    * @return a list of items that are currently available.
    */
   public List<MenuItem> listAvailableItems() {
-    List<MenuItem> listAvailable = new ArrayList<>();
-
-    return listAvailable;
+    return items.stream()
+      .filter(MenuItem::isAvailable)
+      .collect(Collectors.toList());
   }
 
   // GETTERS AND SETTERS.
