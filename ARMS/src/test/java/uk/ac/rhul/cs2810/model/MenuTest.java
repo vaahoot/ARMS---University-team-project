@@ -1,0 +1,53 @@
+package uk.ac.rhul.cs2810.model;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MenuTest {
+  MenuItem soup;
+  MenuItem salad;
+  Menu menu;
+
+  @BeforeEach
+  void setUp() {
+    soup = new MenuItem("soup", 1000, 10.99, 20);
+    salad = new MenuItem("salad", 300, 7.99, 10);
+
+    menu = new Menu();
+    menu.addItem(soup);
+    menu.addItem(salad);
+  }
+
+  @Test
+  void initTest() {
+    assertEquals(2, menu.getItems().size());
+  }
+
+  // FILTERING OPTIONS TESTS.
+  @Test
+  void filterByAllergenTest() {
+    soup.addAllergen("allergen");
+
+    List<String> allergensFilter = new ArrayList<>();
+    allergensFilter.add("allergen");
+
+    menu.filterItemsByAllergens(allergensFilter);
+
+    assertEquals(soup, menu.filterItemsByAllergens(allergensFilter).get(0));
+  }
+
+  @Test
+  void filterByDietaryTagTest() {
+    salad.addDietaryTag("tag");
+
+    List<String> tagFilter = new ArrayList<>();
+    tagFilter.add("allergen");
+
+    menu.filterItemsByAllergens(tagFilter);
+
+    assertEquals(salad, menu.filterItemsByAllergens(tagFilter).get(0));
+  }
+}
