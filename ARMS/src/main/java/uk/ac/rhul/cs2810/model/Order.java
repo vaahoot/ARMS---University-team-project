@@ -9,7 +9,7 @@ import java.util.List;
 public class Order {
   int number;
   Table table;
-  private List<OrderItem> items = new ArrayList<OrderItem>();
+  private List<OrderItem> items;
   OrderStatus status;
   // DateTime orderTime;
   // DateTime deliveryTime
@@ -29,6 +29,7 @@ public class Order {
   public Order(int number, Table table) {
     this.number = number;
     this.table = table;
+    this.items = new ArrayList<OrderItem>();
     status = OrderStatus.SENT;
 
     // ordertime stuff
