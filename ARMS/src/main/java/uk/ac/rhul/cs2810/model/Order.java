@@ -7,7 +7,7 @@ import java.util.List;
  * Class which contains Order information.
  */
 public class Order {
-  int number;
+  int id;
   Table table;
   private List<OrderItem> items;
   OrderStatus status;
@@ -26,11 +26,11 @@ public class Order {
    * @param table The pointer to the tables Table class
    * @param items Order items
    */
-  public Order(int number, Table table) {
-    this.number = number;
+  public Order(int id, Table table) {
+    this.id = id;
     this.table = table;
     this.items = new ArrayList<OrderItem>();
-    status = OrderStatus.SENT;
+    status = OrderStatus.PENDING;
 
     // ordertime stuff
   }
@@ -41,7 +41,7 @@ public class Order {
    * @return the table number.
    */
   public int getNumber() {
-    return number;
+    return id;
   }
 
   /**
@@ -49,8 +49,8 @@ public class Order {
    *
    * @param number to change the table to
    */
-  public void setNumber(int number) {
-    this.number = number;
+  public void setNumber(int id) {
+    this.id = id;
   }
 
   /**

@@ -27,7 +27,49 @@ public class OrderTest {
   }
 
   @Test
-  public void test() {
-    return; // TODO
+  public void addRemoveItemsTest() {
+    Table testTable = new Table(1);
+    Order testOrder = new Order(2, testTable);
+    MenuItem menuItem1 = new MenuItem("HUGE burger", 9999, 10.99, 1);
+    MenuItem menuItem2 = new MenuItem("Test", 10, 1.40, 2);
+    OrderItem orderItem1 = new OrderItem(menuItem1, 2);
+    OrderItem orderItem2 = new OrderItem(menuItem2, 1);
+
+    //TEST 1 : empty item list
+    assertEquals(0, testOrder.getItems().size());
+    
+    testOrder.addItem(orderItem1);
+    testOrder.addItem(orderItem2);
+    
+    //TEST 2: adding items work
+    assertEquals(2, testOrder.getItems().size())
+    
+    //TEST 3 : removing items funcitonality
+    testOrder.removeItem(orderItem2);
+    assertEquals(1, testOrder.getItems().size());
+
+  }
+
+  @Test
+  public void calculateTotalTest() {
+    Table testTable = new Table(1);
+    Order testOrder = new Order(2, testTable);
+    MenuItem menuItem1 = new MenuItem("HUGE burger", 9999, 10.99, 1);
+    MenuItem menuItem2 = new MenuItem("Test", 10, 1.40, 2);
+    OrderItem orderItem1 = new OrderItem(menuItem1, 2);
+    OrderItem orderItem2 = new OrderItem(menuItem2, 1);
+
+    testOrder.addItem(orderItem1);
+    testOrder.addItem(orderItem2);
+
+    assertEquals(12.39, testOrder.calculateTotal());
+
+  }
+
+  @Test
+  public void sendOrderTest() {
+    Table testTable = new Table(1);
+    Order testOrder = new Order(2, testTable);
+    // CANT DO TILL WAITERSTAFF DONE
   }
 }
