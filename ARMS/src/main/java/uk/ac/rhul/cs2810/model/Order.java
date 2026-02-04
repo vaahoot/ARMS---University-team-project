@@ -35,6 +35,46 @@ public class Order {
     // ordertime stuff
   }
 
+  // METHODS
+
+  /**
+   * Method to add an item to the orderlist.
+   *
+   * @param item to add to order
+   */
+  void addItem(MenuItem item) {
+
+  }
+
+  /**
+   * Method to remove item from orders.
+   *
+   * @param item to remove
+   */
+  void removeItem(OrderItem item) {
+
+  }
+
+  /**
+   * Method to calculate total of items in order.
+   *
+   * @return float of total price
+   */
+  float calculateTotal() {
+    float total = 0;
+    // TODO
+    return total;
+  }
+
+  /**
+   * Method to submit an order.
+   */
+  void submitOrder() {
+    return
+        //TODO
+  }
+
+  // GETTERS & SETTERS
   /**
    * Get method for table Number.
    *
