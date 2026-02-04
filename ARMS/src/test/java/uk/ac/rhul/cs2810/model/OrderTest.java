@@ -38,8 +38,8 @@ public class OrderTest {
     //TEST 1 : empty item list
     assertEquals(0, testOrder.getItems().size());
     
-    testOrder.addItem(orderItem1);
-    testOrder.addItem(orderItem2);
+    testOrder.addItem(menuItem1,2);
+    testOrder.addItem(menuItem2,1);
     
     //TEST 2: adding items work
     assertEquals(2, testOrder.getItems().size())

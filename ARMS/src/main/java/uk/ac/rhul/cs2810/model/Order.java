@@ -42,8 +42,20 @@ public class Order {
    *
    * @param item to add to order
    */
-  void addItem(MenuItem item) {
-
+  void addItem(MenuItem item, int quantity) {
+    boolean exists = false;
+    if (item != null) {
+    }
+    for (OrderItem orderItem : items) {
+      if (items.contains(orderItem.getItem()) && !exists) {
+        orderItem.setQuantity(orderItem.getQuantity() + 1);
+        exists = true;
+      }
+      if (!exists) {
+        OrderItem orderItemToAdd = new OrderItem(item, quantity);
+        items.add(orderItemToAdd);
+      }
+    }
   }
 
   /**
@@ -51,8 +63,16 @@ public class Order {
    *
    * @param item to remove
    */
-  void removeItem(OrderItem item) {
-
+  void removeItem(MenuItem item, int quantity) {
+    for (OrderItem itemToRemove : items) {
+      if (items.contains(item)) {
+        if (quantity >= itemToRemove.getQuantity())
+          items.remove(itemToRemove);
+        else {
+          itemToRemove.setQuantity(itemToRemove.getQuantity() - quantity);
+        }
+      }
+    }
   }
 
   /**
@@ -62,7 +82,13 @@ public class Order {
    */
   float calculateTotal() {
     float total = 0;
-    // TODO
+    for (OrderItem item : items) {
+      if (item.getQuantity() <= 0) {
+        total += 0;
+      } else {
+        total += (item.getItem().getPrice() * item.getQuantity());
+      }
+    }
     return total;
   }
 
@@ -70,8 +96,7 @@ public class Order {
    * Method to submit an order.
    */
   void submitOrder() {
-    return
-        //TODO
+    // TODO
   }
 
   // GETTERS & SETTERS
