@@ -35,17 +35,17 @@ public class OrderTest {
     OrderItem orderItem1 = new OrderItem(menuItem1, 2);
     OrderItem orderItem2 = new OrderItem(menuItem2, 1);
 
-    //TEST 1 : empty item list
+    // TEST 1 : empty item list
     assertEquals(0, testOrder.getItems().size());
-    
-    testOrder.addItem(menuItem1,2);
-    testOrder.addItem(menuItem2,1);
-    
-    //TEST 2: adding items work
-    assertEquals(2, testOrder.getItems().size())
-    
-    //TEST 3 : removing items funcitonality
-    testOrder.removeItem(orderItem2);
+
+    testOrder.addItem(menuItem1, 2);
+    testOrder.addItem(menuItem2, 1);
+
+    // TEST 2: adding items work
+    assertEquals(2, testOrder.getItems().size());
+
+    // TEST 3 : removing items funcitonality
+    testOrder.removeItem(menuItem2, 1);
     assertEquals(1, testOrder.getItems().size());
 
   }
@@ -59,8 +59,8 @@ public class OrderTest {
     OrderItem orderItem1 = new OrderItem(menuItem1, 2);
     OrderItem orderItem2 = new OrderItem(menuItem2, 1);
 
-    testOrder.addItem(orderItem1);
-    testOrder.addItem(orderItem2);
+    testOrder.addItem(menuItem1, 1);
+    testOrder.addItem(menuItem1, 1);
 
     assertEquals(12.39, testOrder.calculateTotal());
 
