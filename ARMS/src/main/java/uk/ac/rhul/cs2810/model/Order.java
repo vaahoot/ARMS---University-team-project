@@ -15,16 +15,15 @@ public class Order {
   // DateTime deliveryTime
 
   /**
-   * Empty constructor class
+   * Empty constructor class.
    */
   public Order() {}
 
   /**
    * Constructor method.
    *
-   * @param number Table number
+   * @param id of table
    * @param table The pointer to the tables Table class
-   * @param items Order items
    */
   public Order(int id, Table table) {
     this.id = id;
@@ -44,8 +43,9 @@ public class Order {
    * @param int of quantity
    */
   void addItem(MenuItem item, int quantity) {
-    if (item == null || quantity <= 0)
+    if (item == null || quantity <= 0) {
       return;
+    }
     for (OrderItem orderItem : items) {
       if (orderItem.getItem().equals(item)) {
         orderItem.setQuantity(orderItem.getQuantity() + 1);
@@ -105,10 +105,10 @@ public class Order {
    */
   void submitOrder() {
     // UNCOMMENT WHEN WAITERSTAFF EXISTS
-    /**
+    /*
      * Waiter waiterToSend = table.getAssignedWaiter(); waiterToSend.getReadyOrders().add(this);
      * setStatus(OrderStatus.PENDING);
-     **/
+     */
   }
 
   // GETTERS & SETTERS
@@ -124,7 +124,7 @@ public class Order {
   /**
    * Setter method for the table's number.
    *
-   * @param int to change the Id to
+   * @param id to change to
    */
   public void setId(int id) {
     this.id = id;
@@ -142,7 +142,7 @@ public class Order {
   /**
    * Setter method for the Tables class.
    *
-   * @param Table to change the class pointer to
+   * @param table to change the class pointer to
    */
   public void setTable(Table table) {
     this.table = table;
@@ -178,7 +178,7 @@ public class Order {
   /**
    * Setter method for the order status .
    *
-   * @param OrderStatus of the order
+   * @param status of the order
    */
   public void setStatus(OrderStatus status) {
     this.status = status;

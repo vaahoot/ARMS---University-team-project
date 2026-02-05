@@ -74,13 +74,13 @@ public class OrderTest {
   @Test
   public void sendOrderTest() {
     // IMPORT WHEN WAITERSTAFF EXISTS
-    /**
+    /*
      * Table testTable = new Table(1); Order testOrder = new Order(2, testTable); MenuItem menuItem1
      * = new MenuItem("HUGE burger", 9999, 10.99, 1);
      * 
      * Waiter waiter = new Waiter(); testOrder.addItem(menuItem1, 2);
      * 
      * testOrder.submitOrder(); assertEquals(1, waiter.getReadyOrders());
-     **/
+     */
   }
 }

@@ -28,7 +28,7 @@ public class OrderItem {
   /**
    * Getter method for the order item.
    *
-   * @return order item
+   * @return item that orderitem corresponds to
    */
   public MenuItem getItem() {
     return item;
@@ -44,9 +44,9 @@ public class OrderItem {
   }
 
   /**
-   * Getter method for the quantity of item
+   * Getter method for the quantity of item.
    *
-   * @return int of quantity of item
+   * @return quantity of item
    */
   public int getQuantity() {
     return quantity;
