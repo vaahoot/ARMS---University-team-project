@@ -37,7 +37,7 @@ public class Customer {
   }
 
   public void callWaiter() {
-    // cant finish because of other classes
+    // cant finish because of table/waiter
   }
 
 
