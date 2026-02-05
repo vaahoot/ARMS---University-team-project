@@ -1,30 +1,64 @@
 package uk.ac.rhul.cs2810.model;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Class which contains customer information.
  */
 public class Customer {
 
-  String name;
-  // Table table;
-  private List<Order> orders;
+  private int id;
+  private String name;
+  private Table table;
+
 
 
   // Empty constructor.
   public Customer() {}
 
   //
-  public Customer(String name) {
+  public Customer(int id, String name, Table table) {
+    this.id = id;
     this.name = name;
-    this.orders = new ArrayList<>();
+    this.table = table;
+  }
+
+
+
+  // Methods from the UML
+  public MenuItem[] viewMenu(Menu menu) {
+
+    // return menu.listAvailableItems; --> needed in menu
+    return null;
+  }
+
+  public void placeOrder(Order order) {
+    if (table != null) {
+      table.addOrder(order);
+    }
+  }
+
+  public void callWaiter() {
+    // cant finish because of other classes
   }
 
 
 
   // Getters and setters.
+  public int getId() {
+    return id;
+  }
+
+  public void setId(int id) {
+    this.id = id;
+  }
+
+  public Table getTable() {
+    return table;
+  }
+
+  public void setTable(Table table) {
+    this.table = table;
+  }
+
   public String getName() {
     return name;
   }
@@ -33,11 +67,4 @@ public class Customer {
     this.name = name;
   }
 
-  public List<Order> getOrders() {
-    return orders;
-  }
-
-  public void setOrders(List<Order> orders) {
-    this.orders = orders;
-  }
 }
