@@ -13,16 +13,16 @@ public class OrderTest {
     Order testOrder = new Order(2, null);
 
     // Test 1 : basic constructor functionality
-    assertEquals(2, testOrder.getNumber());
-    assertEquals(null, testOrder.getItems());
+    assertEquals(2, testOrder.getId());
+    assertEquals(0, testOrder.getItems().size());
 
     // Test 2 : testing the set method.
     testOrder.setStatus(OrderStatus.CANCELLED);
     assertEquals(OrderStatus.CANCELLED, testOrder.getStatus());
     Table testTable = new Table(1);
-    testOrder.setNumber(5);
+    testOrder.setId(5);
     testOrder.setTable(testTable);
-    assertEquals(5, testOrder.getNumber());
+    assertEquals(5, testOrder.getId());
     assertEquals(testTable, testOrder.getTable());
   }
 
@@ -32,8 +32,6 @@ public class OrderTest {
     Order testOrder = new Order(2, testTable);
     MenuItem menuItem1 = new MenuItem("HUGE burger", 9999, 10.99, 1);
     MenuItem menuItem2 = new MenuItem("Test", 10, 1.40, 2);
-    OrderItem orderItem1 = new OrderItem(menuItem1, 2);
-    OrderItem orderItem2 = new OrderItem(menuItem2, 1);
 
     // TEST 1 : empty item list
     assertEquals(0, testOrder.getItems().size());
@@ -56,20 +54,33 @@ public class OrderTest {
     Order testOrder = new Order(2, testTable);
     MenuItem menuItem1 = new MenuItem("HUGE burger", 9999, 10.99, 1);
     MenuItem menuItem2 = new MenuItem("Test", 10, 1.40, 2);
-    OrderItem orderItem1 = new OrderItem(menuItem1, 2);
-    OrderItem orderItem2 = new OrderItem(menuItem2, 1);
 
     testOrder.addItem(menuItem1, 1);
-    testOrder.addItem(menuItem1, 1);
+    testOrder.addItem(menuItem2, 1);
 
-    assertEquals(12.39, testOrder.calculateTotal());
+    // TEST 1 : 2 different items in list
+    assertEquals(12.39, testOrder.calculateTotal(), 0.01f);
+
+    testOrder.removeItem(menuItem1, 1);
+    testOrder.removeItem(menuItem2, 1);
+
+    testOrder.addItem(menuItem1, 3);
+
+    // TEST 2 : quantities test
+    assertEquals(32.97, testOrder.calculateTotal(), 0.01f);
 
   }
 
   @Test
   public void sendOrderTest() {
-    Table testTable = new Table(1);
-    Order testOrder = new Order(2, testTable);
-    // CANT DO TILL WAITERSTAFF DONE
+    // IMPORT WHEN WAITERSTAFF EXISTS
+    /**
+     * Table testTable = new Table(1); Order testOrder = new Order(2, testTable); MenuItem menuItem1
+     * = new MenuItem("HUGE burger", 9999, 10.99, 1);
+     * 
+     * Waiter waiter = new Waiter(); testOrder.addItem(menuItem1, 2);
+     * 
+     * testOrder.submitOrder(); assertEquals(1, waiter.getReadyOrders());
+     **/
   }
 }

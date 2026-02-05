@@ -40,39 +40,43 @@ public class Order {
   /**
    * Method to add an item to the orderlist.
    *
-   * @param item to add to order
+   * @param MenuItem to add to order
+   * @param int of quantity
    */
   void addItem(MenuItem item, int quantity) {
-    boolean exists = false;
-    if (item != null) {
-    }
+    if (item == null || quantity <= 0)
+      return;
     for (OrderItem orderItem : items) {
-      if (items.contains(orderItem.getItem()) && !exists) {
+      if (orderItem.getItem().equals(item)) {
         orderItem.setQuantity(orderItem.getQuantity() + 1);
-        exists = true;
-      }
-      if (!exists) {
-        OrderItem orderItemToAdd = new OrderItem(item, quantity);
-        items.add(orderItemToAdd);
+        return;
       }
     }
+
+    OrderItem orderItemToAdd = new OrderItem(item, quantity);
+    items.add(orderItemToAdd);
   }
 
   /**
    * Method to remove item from orders.
    *
-   * @param item to remove
+   * @param MenuItem to remove
+   * @param int of quantity
    */
   void removeItem(MenuItem item, int quantity) {
-    for (OrderItem itemToRemove : items) {
-      if (items.contains(item)) {
-        if (quantity >= itemToRemove.getQuantity())
-          items.remove(itemToRemove);
-        else {
+    if (item != null) {
+      for (OrderItem itemToRemove : items) {
+        if (itemToRemove.getItem().equals(item)) {
+          if (quantity >= itemToRemove.getQuantity()) {
+            items.remove(itemToRemove);
+            return;
+          }
           itemToRemove.setQuantity(itemToRemove.getQuantity() - quantity);
+          return;
         }
       }
     }
+
   }
 
   /**
@@ -80,8 +84,8 @@ public class Order {
    *
    * @return float of total price
    */
-  float calculateTotal() {
-    float total = 0;
+  double calculateTotal() {
+    double total = 0.0;
     for (OrderItem item : items) {
       if (item.getQuantity() <= 0) {
         total += 0;
@@ -89,6 +93,10 @@ public class Order {
         total += (item.getItem().getPrice() * item.getQuantity());
       }
     }
+
+    // force 2dp
+    total = Math.round(total * 100.0f) / 100.0f;
+
     return total;
   }
 
@@ -96,32 +104,36 @@ public class Order {
    * Method to submit an order.
    */
   void submitOrder() {
-    // TODO
+    // UNCOMMENT WHEN WAITERSTAFF EXISTS
+    /**
+     * Waiter waiterToSend = table.getAssignedWaiter(); waiterToSend.getReadyOrders().add(this);
+     * setStatus(OrderStatus.PENDING);
+     **/
   }
 
   // GETTERS & SETTERS
   /**
    * Get method for table Number.
    *
-   * @return the table number.
+   * @return id of the table number.
    */
-  public int getNumber() {
+  public int getId() {
     return id;
   }
 
   /**
    * Setter method for the table's number.
    *
-   * @param number to change the table to
+   * @param int to change the Id to
    */
-  public void setNumber(int id) {
+  public void setId(int id) {
     this.id = id;
   }
 
   /**
    * Getter method for the tables class.
    *
-   * @return the Table class the table's assigned to
+   * @return table class the table's assigned to
    */
   public Table getTable() {
     return table;
@@ -130,7 +142,7 @@ public class Order {
   /**
    * Setter method for the Tables class.
    *
-   * @param table to change the class pointer to
+   * @param Table to change the class pointer to
    */
   public void setTable(Table table) {
     this.table = table;
@@ -139,7 +151,7 @@ public class Order {
   /**
    * Getter method for the orders item list.
    *
-   * @return order items
+   * @return items in order
    */
   public List<OrderItem> getItems() {
     return items;
@@ -157,7 +169,7 @@ public class Order {
   /**
    * Getter method for the orders status.
    *
-   * @return order status
+   * @return status of order
    */
   public OrderStatus getStatus() {
     return status;
@@ -166,7 +178,7 @@ public class Order {
   /**
    * Setter method for the order status .
    *
-   * @param status of the order
+   * @param OrderStatus of the order
    */
   public void setStatus(OrderStatus status) {
     this.status = status;
