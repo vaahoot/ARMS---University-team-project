@@ -12,6 +12,7 @@ public class Alert {
 
   private static int nextId = 1;
 
+  /** Constructor. **/
   public Alert(AlertType type, Table table) {
     this.type = type;
     this.id = nextId;

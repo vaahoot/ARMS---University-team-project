@@ -11,10 +11,10 @@ public class Customer {
 
 
 
-  // Empty constructor.
+  /** Empty constructor. **/
   public Customer() {}
 
-  //
+  /** Constructor. **/
   public Customer(int id, String name, Table table) {
     this.id = id;
     this.name = name;
@@ -23,21 +23,23 @@ public class Customer {
 
 
 
-  // Methods from the UML
+  /** Methods from the UML. **/
   public MenuItem[] viewMenu(Menu menu) {
 
     // return menu.listAvailableItems; --> needed in menu
     return null;
   }
 
+  /** Place order. **/
   public void placeOrder(Order order) {
     if (table != null) {
       table.addOrder(order);
     }
   }
 
+  /** Call waiter. **/
   public void callWaiter() {
-    // cant finish because of table/waiter
+    // will finish later because of table/waiter
   }
 
 
