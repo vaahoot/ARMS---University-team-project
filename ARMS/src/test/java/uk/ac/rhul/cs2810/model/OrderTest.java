@@ -80,7 +80,7 @@ public class OrderTest {
      * 
      * Waiter waiter = new Waiter(); testOrder.addItem(menuItem1, 2);
      * 
-     * testOrder.submitOrder(); assertEquals(1, waiter.getReadyOrders());
+     * testOrder.submitOrder(); assertEquals(1, waiter.getReadyOrders().size());
      */
   }
 }
