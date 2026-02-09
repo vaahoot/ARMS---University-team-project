@@ -26,7 +26,8 @@ CREATE TABLE menu_item (
         category VARCHAR(255),
         calories INT,
         price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-        available BOOLEAN
+        available BOOLEAN,
+        prep_time INT
 );
 
 CREATE TABLE restaurant_order (
