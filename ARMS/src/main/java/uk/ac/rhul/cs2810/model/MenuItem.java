@@ -1,7 +1,5 @@
 package uk.ac.rhul.cs2810.model;
 
-import java.time.Duration;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,14 +7,18 @@ import java.util.List;
  * Class used for items on the menu.
  */
 public class MenuItem {
+  private int id;
   private String name;
+  private String category;
   private int calories;
   private double price;
   private boolean available;
+
   private List<String> ingredients;
   private List<String> allergens;
   private List<String> dietaryTags;
-  private Duration prepTime;
+
+  private int prepTime;
 
   /**
    * Empty Constructor.
@@ -26,18 +28,23 @@ public class MenuItem {
   /**
    * Constructor for MenuItem.
    *
+   * @param id           item id.
    * @param name         item name.
+   * @param category     item category (e.g. main).
    * @param calories     calories in Kcal.
    * @param price        item price.
    * @param prepTime     preparation time in minutes.
    */
-  public MenuItem(String name, int calories, double price, int prepTime) {
+  public MenuItem(int id, String name, String category, int calories, double price, int prepTime) {
+    this.id = id;
     this.name = name;
+    this.category = category;
     this.calories = calories;
     this.price = price;
-    this.prepTime = Duration.ofMinutes(prepTime);
+    this.prepTime = prepTime;
 
     this.available = true;
+
     this.ingredients = new ArrayList<>();
     this.allergens = new ArrayList<>();
     this.dietaryTags = new ArrayList<>();
@@ -89,12 +96,28 @@ public class MenuItem {
 
   // GETTERS AND SETTERS.
 
+  public int getId() {
+    return id;
+  }
+
+  public void setId(int id) {
+    this.id = id;
+  }
+
   public String getName() {
     return name;
   }
 
   public void setName(String name) {
     this.name = name;
+  }
+
+  public String getCategory() {
+    return category;
+  }
+
+  public void setCategory(String category) {
+    this.category = category;
   }
 
   public int getCalories() {
@@ -121,7 +144,7 @@ public class MenuItem {
     this.available = available;
   }
 
-  public Duration getPrepTime() {
+  public int getPrepTime() {
     return prepTime;
   }
 
@@ -131,7 +154,7 @@ public class MenuItem {
    * @param prepTime in minutes.
    */
   public void setPrepTime(int prepTime) {
-    this.prepTime = Duration.ofMinutes(prepTime);
+    this.prepTime = prepTime;
   }
 
   public void addIngredient(String ingredient) {
