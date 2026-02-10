@@ -37,12 +37,17 @@ public class OrderTest {
     assertEquals(0, testOrder.getItems().size());
 
     testOrder.addItem(menuItem1, 2);
+
+    // TEST 2 : adding order item changes orderitems pointer correctly to original order
+    assertEquals(testOrder, testOrder.getItems().get(0).getOrder());
+
     testOrder.addItem(menuItem2, 1);
 
-    // TEST 2: adding items work
+    // TEST 3: adding items work
     assertEquals(2, testOrder.getItems().size());
 
-    // TEST 3 : removing items funcitonality
+
+    // TEST 4 : removing items funcitonality
     testOrder.removeItem(menuItem2, 1);
     assertEquals(1, testOrder.getItems().size());
 
