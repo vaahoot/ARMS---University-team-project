@@ -1,4 +1,4 @@
-package uk.ac.rhul.cs2810.model;
+package uk.ac.rhul.cs2810.exception;
 
 /**
  * exception class for when no order is available.
