@@ -54,6 +54,7 @@ public class Order {
     }
 
     OrderItem orderItemToAdd = new OrderItem(item, quantity);
+    orderItemToAdd.setOrder(this);
     items.add(orderItemToAdd);
   }
 

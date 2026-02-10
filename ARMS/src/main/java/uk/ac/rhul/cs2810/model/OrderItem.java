@@ -4,6 +4,7 @@ package uk.ac.rhul.cs2810.model;
  * public class for the OrderItem.
  */
 public class OrderItem {
+  Order order;
   MenuItem item;
   int quantity;
 
@@ -32,6 +33,24 @@ public class OrderItem {
    */
   public MenuItem getItem() {
     return item;
+  }
+
+  /**
+   * Getter method for the order orderitem exists to.
+   *
+   * @return order class
+   */
+  public Order getOrder() {
+    return order;
+  }
+
+  /**
+   * Setter method for Order parent class.
+   *
+   * @param order which orderitem belongs to
+   */
+  public void setOrder(Order order) {
+    this.order = order;
   }
 
   /**
