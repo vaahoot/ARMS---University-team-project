@@ -13,6 +13,7 @@ DROP TABLE IF EXISTS alert CASCADE;
 
 CREATE TABLE dining_table(
         id SERIAL PRIMARY KEY
+        -- waiter_id INT REFERENCES waiter(id)
 );
 
 CREATE TABLE customer (
