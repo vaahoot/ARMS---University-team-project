@@ -18,7 +18,7 @@ CREATE TABLE dining_table(
 
 CREATE TABLE customer (
         id SERIAL PRIMARY KEY,
-        name VARCHAR(255)
+        name VARCHAR(50) NOT NULL
 );
 
 CREATE TABLE menu_item (
@@ -39,10 +39,8 @@ CREATE TABLE restaurant_order (
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         delivered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-        FOREIGN KEY (table_id)
-            REFERENCES dining_table(id),
-        FOREIGN KEY (customer_id)
-            REFERENCES customer(id)
+        FOREIGN KEY (table_id) REFERENCES dining_table(id),
+        FOREIGN KEY (customer_id) REFERENCES customer(id)
 );
 
 CREATE TABLE order_item (
@@ -76,5 +74,27 @@ CREATE TABLE kitchen_staff (
 
 CREATE TABLE alert (
 
+);
+
+CREATE TABLE dietary_tag (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50)
+);
+
+CREATE TABLE menu_item_dietary_tag (
+    item_id INT REFERENCES menu_item(id),
+    tag_id INT REFERENCES dietary_tag(id),
+    PRIMARY KEY (item_id, tag_id)
+);
+
+CREATE TABLE allergen (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50)
+);
+
+CREATE TABLE menu_item_allergen (
+    item_id INT REFERENCES menu_item(id),
+    allergen_id INT REFERENCES allergen(id),
+    PRIMARY KEY (item_id, allergen_id)
 );
 
