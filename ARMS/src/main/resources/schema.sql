@@ -9,96 +9,96 @@ DROP TABLE IF EXISTS order_item CASCADE;
 DROP TABLE IF EXISTS customer CASCADE;
 DROP TABLE IF EXISTS alert CASCADE;
 
-
-
 CREATE TABLE dining_table(
-        id SERIAL PRIMARY KEY
-        -- waiter_id INT REFERENCES waiter(id)
+  id SERIAL PRIMARY KEY,
+  assigned_waiter_id INT NOT NULL REFERENCES waiter(staff_id)
 );
 
 CREATE TABLE customer (
-        id SERIAL PRIMARY KEY,
-        name VARCHAR(50) NOT NULL
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL
 );
 
 CREATE TABLE menu_item (
-        id SERIAL PRIMARY KEY,
-        name VARCHAR(255),
-        category VARCHAR(255),
-        calories INT,
-        price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-        available BOOLEAN,
-        prep_time INT
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255),
+  category VARCHAR(255),
+  calories INT,
+  price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  available BOOLEAN,
+  prep_time INT
 );
 
 CREATE TABLE restaurant_order (
-        id SERIAL PRIMARY KEY,
-        table_id INT NOT NULL,
-        customer_id INT NOT NULL,
-        status VARCHAR(255),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        delivered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  id SERIAL PRIMARY KEY,
+  table_id INT NOT NULL,
+  customer_id INT NOT NULL,
+  status VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  delivered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-        FOREIGN KEY (table_id) REFERENCES dining_table(id),
-        FOREIGN KEY (customer_id) REFERENCES customer(id)
+  FOREIGN KEY (table_id) REFERENCES dining_table(id),
+  FOREIGN KEY (customer_id) REFERENCES customer(id)
 );
 
 CREATE TABLE order_item (
-        order_id INT,
-        item_id INT,
-        quantity INT DEFAULT 1,
+  order_id INT,
+  item_id INT,
+  quantity INT DEFAULT 1,
 
-        PRIMARY KEY (order_id, item_id),
+  PRIMARY KEY (order_id, item_id),
 
-        FOREIGN KEY (order_id)
-            REFERENCES restaurant_order(id)
-            ON DELETE CASCADE,
+  FOREIGN KEY (order_id)
+    REFERENCES restaurant_order(id)
+    ON DELETE CASCADE,
 
-        FOREIGN KEY (item_id)
-            REFERENCES menu_item(id)
-            ON DELETE CASCADE
+  FOREIGN KEY (item_id)
+    REFERENCES menu_item(id)
+    ON DELETE CASCADE
 );
 
 CREATE TABLE staff (
-      /* probably wont need */
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL,
+  is_working BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE waiter (
-
+  staff_id INT PRIMARY KEY REFERENCES staff(id) ON DELETE CASCADE
 );
 
 CREATE TABLE kitchen_staff (
-
+  staff_id INT PRIMARY KEY REFERENCES staff(id) ON DELETE CASCADE
 );
 
 
 CREATE TABLE alert (
-    id SERIAL PRIMARY KEY,
-    table_id INT NOT NULL REFERENCES dining_table(id),
-    type VARCHAR(50),
-    time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status VARCHAR(50)
+  id SERIAL PRIMARY KEY,
+  table_id INT NOT NULL REFERENCES dining_table(id),
+  type VARCHAR(50),
+  time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  status VARCHAR(50)
 );
 
 CREATE TABLE dietary_tag (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(50)
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(50)
 );
 
 CREATE TABLE menu_item_dietary_tag (
-    item_id INT REFERENCES menu_item(id),
-    tag_id INT REFERENCES dietary_tag(id),
-    PRIMARY KEY (item_id, tag_id)
+  item_id INT REFERENCES menu_item(id),
+  tag_id INT REFERENCES dietary_tag(id),
+  PRIMARY KEY (item_id, tag_id)
 );
 
 CREATE TABLE allergen (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(50)
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(50)
 );
 
 CREATE TABLE menu_item_allergen (
-    item_id INT REFERENCES menu_item(id),
-    allergen_id INT REFERENCES allergen(id),
-    PRIMARY KEY (item_id, allergen_id)
+  item_id INT REFERENCES menu_item(id),
+  allergen_id INT REFERENCES allergen(id),
+  PRIMARY KEY (item_id, allergen_id)
 );
 
