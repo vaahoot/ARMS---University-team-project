@@ -73,7 +73,11 @@ CREATE TABLE kitchen_staff (
 
 
 CREATE TABLE alert (
-
+    id SERIAL PRIMARY KEY,
+    table_id INT NOT NULL REFERENCES dining_table(id),
+    type VARCHAR(50),
+    time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(50)
 );
 
 CREATE TABLE dietary_tag (
