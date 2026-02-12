@@ -2,7 +2,6 @@ package uk.ac.rhul.cs2810.model;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 
 /**
@@ -14,7 +13,9 @@ public class MenuItemTest {
   @BeforeEach
   void setUp() {
     item = new MenuItem(
+        1,          // ID
         "Soup",     // Name
+        "Main",     // Category
         1000,       // Calories
         10.99,      // Price
         20          // Preparation Time in minutes
@@ -23,10 +24,12 @@ public class MenuItemTest {
 
   @Test
   void initTest() {
+    assertEquals(1, item.getId());
     assertEquals("Soup", item.getName());
+    assertEquals("Main", item.getCategory());
     assertEquals(1000, item.getCalories());
     assertEquals(10.99, item.getPrice());
-    assertEquals(Duration.ofMinutes(20), item.getPrepTime());
+    assertEquals(20, item.getPrepTime());
   }
 
   @Test
