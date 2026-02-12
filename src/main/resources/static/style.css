@@ -120,4 +120,34 @@ body {
     margin: -15px -15px 10px -15px;
     border-radius: 4px;
     transition: background-color 0.2s ease;
+    cursor: pointer;
+}
+
+/* Basket Icon */
+.basket-icon {
+    position: absolute;
+    top: 25px;
+    right: 30px;
+    background: #2c3e2f;
+    padding: 10px 18px;
+    border-radius: 50px;
+    color: #ffd78c;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #ebc88b;
+    z-index: 10;
+}
+
+.basket-icon i {
+    font-size: 1.4rem;
+}
+
+.basket-count {
+    background: #cf9f4b;
+    color: #1e1e1e;
+    font-weight: bold;
+    padding: 2px 10px;
+    border-radius: 30px;
+    font-size: 1.1rem;
 }
