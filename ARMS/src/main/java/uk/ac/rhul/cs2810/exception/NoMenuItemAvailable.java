@@ -1,4 +1,4 @@
-package uk.ac.rhul.cs2810.model;
+package uk.ac.rhul.cs2810.exception;
 
 /**
  * Exception thrown when no menu item is available.
