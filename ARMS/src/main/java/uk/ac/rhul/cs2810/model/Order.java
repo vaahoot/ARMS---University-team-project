@@ -13,6 +13,7 @@ import java.util.List;
  * Class which contains Order information.
  */
 // @Entity
+// @Table (name = "resturant_order")
 public class Order {
   // @Id
   // @GeneratedValue
