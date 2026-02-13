@@ -33,7 +33,8 @@ public class Customer {
   /** Place order. **/
   public void placeOrder(Order order) {
     if (table != null) {
-      table.addOrder(order);
+      // table.addOrder(order);
+      return;
     }
   }
 

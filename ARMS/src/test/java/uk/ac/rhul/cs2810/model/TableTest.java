@@ -10,7 +10,8 @@ public class TableTest {
   // Initialisation test.
   @Test
   void initTest() {
-    Table table = new Table(1);
+    Waiter waiter = new Waiter();
+    Table table = new Table(1, waiter);
 
     assertEquals(1, table.getId());
   }
