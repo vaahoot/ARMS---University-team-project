@@ -1,16 +1,30 @@
 package uk.ac.rhul.cs2810.model;
 
+// import jakarta.persistence.Entity;
+// import jakarta.persistence.GeneratedValue;
+// import jakarta.persistence.Id;
+// import jakarta.persistence.JoinColumn;
+// import jakarta.persistence.ManyToOne;
+// import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Class which contains Order information.
  */
+// @Entity
 public class Order {
-  int id;
-  Table table;
+  // @Id
+  // @GeneratedValue
+  private int id;
+
+  // @ManyToOne
+  // @JoinColumn(name = "table_id")
+  private Table table;
+
+  // @OneToMany // (mappedBy "resturant_order")
   private List<OrderItem> items;
-  OrderStatus status;
+  private OrderStatus status;
   // DateTime orderTime;
   // DateTime deliveryTime
 

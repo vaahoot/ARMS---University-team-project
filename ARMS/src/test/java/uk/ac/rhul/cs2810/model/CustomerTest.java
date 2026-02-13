@@ -10,7 +10,8 @@ public class CustomerTest {
 
   @Test
   public void defaultConstructorTest() {
-    Table table = new Table(1);
+    Waiter waiter = new Waiter();
+    Table table = new Table(1, waiter);
     Customer customer = new Customer(1, "Steve Johnson", table);
 
     assertEquals(1, customer.getId());
