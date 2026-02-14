@@ -30,8 +30,8 @@ public class OrderTest {
   public void addRemoveItemsTest() {
     Table testTable = new Table(1, null);
     Order testOrder = new Order(2, testTable);
-    MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);
-    MenuItem menuItem2 = new MenuItem(2, "Test", "side", 10, 1.40, 2);
+    MenuItem menuItem1 = new MenuItem(1l, "HUGE burger", "main", 9999, 10.99, 1);
+    MenuItem menuItem2 = new MenuItem(2l, "Test", "side", 10, 1.40, 2);
 
     // TEST 1 : empty item list
     assertEquals(0, testOrder.getItems().size());
@@ -57,8 +57,8 @@ public class OrderTest {
   public void calculateTotalTest() {
     Table testTable = new Table(1, null);
     Order testOrder = new Order(2, testTable);
-    MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);
-    MenuItem menuItem2 = new MenuItem(2, "Test", "side", 10, 1.40, 2);
+    MenuItem menuItem1 = new MenuItem(1l, "HUGE burger", "main", 9999, 10.99, 1);
+    MenuItem menuItem2 = new MenuItem(2l, "Test", "side", 10, 1.40, 2);
 
     testOrder.addItem(menuItem1, 1);
     testOrder.addItem(menuItem2, 1);

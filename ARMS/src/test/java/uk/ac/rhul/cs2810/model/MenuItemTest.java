@@ -13,7 +13,7 @@ public class MenuItemTest {
   @BeforeEach
   void setUp() {
     item = new MenuItem(
-        1,          // ID
+        1l,          // ID
         "Soup",     // Name
         "Main",     // Category
         1000,       // Calories

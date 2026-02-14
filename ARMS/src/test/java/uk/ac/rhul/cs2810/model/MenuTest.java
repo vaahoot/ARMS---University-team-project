@@ -13,8 +13,8 @@ public class MenuTest {
 
   @BeforeEach
   void setUp() {
-    soup = new MenuItem(1, "soup", "main", 1000, 10.99, 20);
-    salad = new MenuItem(1, "salad", "side", 300, 7.99, 10);
+    soup = new MenuItem(1L, "soup", "main", 1000, 10.99, 20);
+    salad = new MenuItem(1L, "salad", "side", 300, 7.99, 10);
 
     menu = new Menu();
     menu.addItem(soup);
