@@ -1,13 +1,23 @@
 package uk.ac.rhul.cs2810.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Class used for items on the menu.
  */
+@Entity
+@Table(name = "menu_item")
 public class MenuItem {
-  private int id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
   private String name;
   private String category;
   private int calories;
@@ -35,7 +45,7 @@ public class MenuItem {
    * @param price        item price.
    * @param prepTime     preparation time in minutes.
    */
-  public MenuItem(int id, String name, String category, int calories, double price, int prepTime) {
+  public MenuItem(Long id, String name, String category, int calories, double price, int prepTime) {
     this.id = id;
     this.name = name;
     this.category = category;
@@ -96,11 +106,11 @@ public class MenuItem {
 
   // GETTERS AND SETTERS.
 
-  public int getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(int id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
