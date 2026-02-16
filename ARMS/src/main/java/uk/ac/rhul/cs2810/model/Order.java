@@ -67,7 +67,7 @@ public class Order {
     }
     for (OrderItem orderItem : items) {
       if (orderItem.getItem().equals(item)) {
-        orderItem.setQuantity(orderItem.getQuantity() + 1);
+        orderItem.setQuantity(orderItem.getQuantity() + quantity);
         return;
       }
     }
@@ -95,10 +95,8 @@ public class Order {
           return;
         }
       }
-    } else {
-      throw new NoMenuItemAvailable("No Menu Item Specified!");
     }
-
+    throw new NoMenuItemAvailable("Menu Item not found!");
   }
 
   /**
@@ -109,11 +107,7 @@ public class Order {
   double calculateTotal() {
     double total = 0.0;
     for (OrderItem item : items) {
-      if (item.getQuantity() <= 0) {
-        total += 0;
-      } else {
-        total += (item.getItem().getPrice() * item.getQuantity());
-      }
+      total += (item.getItem().getPrice() * item.getQuantity());
     }
 
     // force 2dp
