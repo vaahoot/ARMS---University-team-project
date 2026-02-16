@@ -2,6 +2,7 @@ package uk.ac.rhul.cs2810.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
+import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 
 /**
  * Tester class for the Order class.
@@ -27,7 +28,7 @@ public class OrderTest {
   }
 
   @Test
-  public void addRemoveItemsTest() {
+  public void addRemoveItemsTest() throws NoMenuItemAvailable {
     Table testTable = new Table(1, null);
     Order testOrder = new Order(2, testTable);
     MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);
@@ -54,7 +55,7 @@ public class OrderTest {
   }
 
   @Test
-  public void calculateTotalTest() {
+  public void calculateTotalTest() throws NoMenuItemAvailable {
     Table testTable = new Table(1, null);
     Order testOrder = new Order(2, testTable);
     MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);
@@ -77,15 +78,16 @@ public class OrderTest {
   }
 
   @Test
-  public void sendOrderTest() {
-    // IMPORT WHEN WAITERSTAFF EXISTS
-    /*
-     * Table testTable = new Table(1); Order testOrder = new Order(2, testTable); MenuItem menuItem1
-     * = new MenuItem("HUGE burger", 9999, 10.99, 1);
-     * 
-     * Waiter waiter = new Waiter(); testOrder.addItem(menuItem1, 2);
-     * 
-     * testOrder.submitOrder(); assertEquals(1, waiter.getReadyOrders().size());
-     */
+  public void sendOrderTest() throws NoMenuItemAvailable {
+    Waiter waiter = new Waiter();
+    Table testTable = new Table(1, waiter);
+    testTable.setWaiter(waiter);
+    Order testOrder = new Order(2, testTable);
+    MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);
+
+    testOrder.addItem(menuItem1, 2);
+
+    testOrder.submitOrder();
+    assertEquals(1, waiter.getReadyOrders().size());
   }
 }

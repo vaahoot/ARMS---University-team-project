@@ -8,6 +8,7 @@ package uk.ac.rhul.cs2810.model;
 // import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
+import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 
 /**
  * Class which contains Order information.
@@ -57,8 +58,11 @@ public class Order {
    * @param MenuItem to add to order
    * @param int of quantity
    */
-  void addItem(MenuItem item, int quantity) {
-    if (item == null || quantity <= 0) {
+  void addItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
+    if (item == null) {
+      throw new NoMenuItemAvailable("No Menu Item Specified!");
+    }
+    if (quantity <= 0) {
       return;
     }
     for (OrderItem orderItem : items) {
@@ -79,7 +83,7 @@ public class Order {
    * @param MenuItem to remove
    * @param int of quantity
    */
-  void removeItem(MenuItem item, int quantity) {
+  void removeItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
     if (item != null) {
       for (OrderItem itemToRemove : items) {
         if (itemToRemove.getItem().equals(item)) {
@@ -91,6 +95,8 @@ public class Order {
           return;
         }
       }
+    } else {
+      throw new NoMenuItemAvailable("No Menu Item Specified!");
     }
 
   }
