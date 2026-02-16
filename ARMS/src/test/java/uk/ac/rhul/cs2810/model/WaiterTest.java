@@ -1,6 +1,8 @@
 package uk.ac.rhul.cs2810.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -12,8 +14,11 @@ public class WaiterTest {
   private MenuItem item1;
   private MenuItem item2;
   private Menu menu1;
-  private Order order1;
   private Table table1;
+  private Order order1;
+  private Order order2;
+  private Alert alert1;
+  private Alert alert2;
 
   @BeforeEach
   void setUp() {
@@ -25,6 +30,9 @@ public class WaiterTest {
     menu1.addItem(item1);
     table1 = new Table();
     order1 = new Order(1, table1);
+    order2 = new Order(2, table1);
+    alert1 = new Alert(AlertType.CALL_WAITER, table1);
+    alert2 = new Alert(AlertType.ORDER, table1);
   }
 
   @Test
@@ -97,5 +105,29 @@ public class WaiterTest {
     // Test 7
     waiter1.confirmOrder(order1);
     assertEquals(order1.getStatus(), OrderStatus.SENT);
+  }
+
+  @Test
+  public void readyOrdersTest() {
+    // Test 8
+    waiter1.addReadyOrder(order1);
+    assertEquals(waiter1.getReadyOrders().get(0), order1);
+    waiter1.addReadyOrder(order2);
+    waiter1.removeReadyOrder(order1);
+    assertEquals(waiter1.getReadyOrders().get(0), order2);
+    waiter1.setReadyOrders(new ArrayList<Order>());
+    assertEquals(waiter1.getReadyOrders().size(), 0);
+  }
+
+  @Test
+  public void alertsTest() {
+    // Test 9
+    waiter1.addAlert(alert1);
+    assertEquals(waiter1.getAlerts().get(0), alert1);
+    waiter1.addAlert(alert2);
+    waiter1.removeAlert(alert1);
+    assertEquals(waiter1.getAlerts().get(0), alert2);
+    waiter1.setAlerts(new ArrayList<Alert>());
+    assertEquals(waiter1.getAlerts().size(), 0);
   }
 }
