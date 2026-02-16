@@ -33,6 +33,10 @@ public class OrderTest {
     // Test 3 : empty constructor test
     Order emptyOrder = new Order();
     assertEquals(null, emptyOrder.getItems());
+
+    Customer testCustomer = new Customer(1, "Mark", testTable);
+    emptyOrder.setCustomer(testCustomer);
+    assertEquals(testCustomer, emptyOrder.getCustomer());
   }
 
   @Test

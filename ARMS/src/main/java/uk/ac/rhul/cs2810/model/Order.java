@@ -24,6 +24,10 @@ public class Order {
   // @JoinColumn(name = "table_id")
   private Table table;
 
+  // @ManyToOne
+  // @JoinColumn(name = "customer_id")
+  private Customer customer;
+
   // @OneToMany // (mappedBy "resturant_order")
   private List<OrderItem> items;
   private OrderStatus status;
@@ -197,6 +201,24 @@ public class Order {
    */
   public void setStatus(OrderStatus status) {
     this.status = status;
+  }
+
+  /**
+   * Getter method for the orders customer.
+   *
+   * @return customer of the order
+   */
+  public Customer getCustomer() {
+    return customer;
+  }
+
+  /**
+   * Setter method for the orders customer.
+   *
+   * @param customer to change to
+   */
+  public void setCustomer(Customer customer) {
+    this.customer = customer;
   }
 
 

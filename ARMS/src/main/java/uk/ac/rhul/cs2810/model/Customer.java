@@ -1,9 +1,5 @@
 package uk.ac.rhul.cs2810.model;
 
-import java.util.List;
-import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
-import uk.ac.rhul.cs2810.exception.NoOrderAvailable;
-
 /**
  * Class which contains customer information.
  */
@@ -18,13 +14,7 @@ public class Customer {
   /** Empty constructor. **/
   public Customer() {}
 
-  /**
-   * Customer constructor.
-   *
-   * @param id of the customer
-   * @param name of the customer
-   * @param table they are sat at
-   */
+  /** Constructor. **/
   public Customer(int id, String name, Table table) {
     this.id = id;
     this.name = name;
@@ -33,42 +23,24 @@ public class Customer {
 
 
 
-  /**
-   * Methods from the UML.
-   *
-   * @param menu which is wished to be viewed
-   * @return MenuItem list corresponding to menu
-   */
-  public List<MenuItem> viewMenu(Menu menu) throws NoMenuItemAvailable {
-    if (menu != null) {
-      return menu.listAvailableItems();
-    }
-    throw new NoMenuItemAvailable("No Menu Items within this list!");
+  /** Methods from the UML. **/
+  public MenuItem[] viewMenu(Menu menu) {
+
+    // return menu.listAvailableItems; --> needed in menu
+    return null;
   }
 
-  /**
-   * Place order.
-   *
-   * @param order which is being placed
-   */
-  public void placeOrder(Order order) throws NoOrderAvailable {
+  /** Place order. **/
+  public void placeOrder(Order order) {
     if (table != null) {
-      if (order == null) {
-        throw new NoOrderAvailable("No Order specified!");
-      }
-      order.setTable(this.getTable());
-      order.submitOrder();
+      // table.addOrder(order);
       return;
     }
   }
 
   /** Call waiter. **/
   public void callWaiter() {
-    Alert newAlert = new Alert(AlertType.CALL_WAITER, this.getTable());
-    if (!(table.getWaiter().getAlerts().contains(newAlert))) {
-      table.getWaiter().getAlerts().add(newAlert);
-    }
-    return;
+    // will finish later because of table/waiter
   }
 
 
