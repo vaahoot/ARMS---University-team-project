@@ -105,11 +105,47 @@ public class Waiter extends Staff {
     this.readyOrders = readyOrders;
   }
 
+  /**
+   * Method to add a order object to readyOrders list.
+   *
+   * @param order Order object to add.
+   */
+  public void addReadyOrder(Order order) {
+    readyOrders.add(order);
+  }
+
+  /**
+   * Method to remove a specific order object from readyOrders list.
+   *
+   * @param order Order object to remove.
+   */
+  public void removeReadyOrder(Order order) {
+    readyOrders.remove(order);
+  }
+
   public List<Alert> getAlerts() {
     return alerts;
   }
 
   public void setAlerts(List<Alert> alerts) {
     this.alerts = alerts;
+  }
+
+  /**
+   * Method to add a alert object to alerts list.
+   *
+   * @param alert Alert object to add.
+   */
+  public void addAlert(Alert alert) {
+    alerts.add(alert);
+  }
+
+  /**
+   * Method to remove a specific alert object from alerts list.
+   *
+   * @param alert Alert object to remove.
+   */
+  public void removeAlert(Alert alert) {
+    alerts.remove(alert);
   }
 }
