@@ -16,7 +16,13 @@ public class Customer {
   /** Empty constructor. **/
   public Customer() {}
 
-  /** Constructor. **/
+  /**
+   * Customer constructor.
+   *
+   * @param id of the customer
+   * @param name of the customer
+   * @param table they are sat at
+   */
   public Customer(int id, String name, Table table) {
     this.id = id;
     this.name = name;
@@ -25,7 +31,12 @@ public class Customer {
 
 
 
-  /** Methods from the UML. **/
+  /**
+   * Methods from the UML.
+   *
+   * @param menu which is wished to be viewed
+   * @return MenuItem list corresponding to menu
+   */
   public List<MenuItem> viewMenu(Menu menu) {
     if (menu != null) {
       return menu.listAvailableItems();
@@ -33,7 +44,11 @@ public class Customer {
     return null;
   }
 
-  /** Place order. **/
+  /**
+   * Place order.
+   *
+   * @param order which is being placed
+   */
   public void placeOrder(Order order) {
     if (table != null) {
       order.setTable(this.getTable());
