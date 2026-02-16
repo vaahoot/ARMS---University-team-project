@@ -1,6 +1,8 @@
 package uk.ac.rhul.cs2810.model;
 
 import java.util.List;
+import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
+import uk.ac.rhul.cs2810.exception.NoOrderAvailable;
 
 /**
  * Class which contains customer information.
@@ -37,11 +39,11 @@ public class Customer {
    * @param menu which is wished to be viewed
    * @return MenuItem list corresponding to menu
    */
-  public List<MenuItem> viewMenu(Menu menu) {
+  public List<MenuItem> viewMenu(Menu menu) throws NoMenuItemAvailable {
     if (menu != null) {
       return menu.listAvailableItems();
     }
-    return null;
+    throw new NoMenuItemAvailable("No Menu Items within this list!");
   }
 
   /**
@@ -49,8 +51,11 @@ public class Customer {
    *
    * @param order which is being placed
    */
-  public void placeOrder(Order order) {
+  public void placeOrder(Order order) throws NoOrderAvailable {
     if (table != null) {
+      if (order == null) {
+        throw new NoOrderAvailable("No Order specified!");
+      }
       order.setTable(this.getTable());
       order.submitOrder();
       return;
