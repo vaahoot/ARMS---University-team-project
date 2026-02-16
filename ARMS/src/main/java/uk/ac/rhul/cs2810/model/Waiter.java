@@ -60,8 +60,8 @@ public class Waiter extends Staff {
   }
 
   /**
-   * Method to update the MenuItem object. README NOTE: If this doesn't work complain to Bartosz,
-   * and if he doesn't understand what this should do, blame Fin for the UML.
+   * Method to set the old item to the new item. README NOTE: If this doesn't work complain to
+   * Bartosz, and if he doesn't understand what this should do, blame Fin for the UML.
    *
    * @param oldItem old MenuItem object to update.
    * @param newItem new MenuItem object to update in place.
