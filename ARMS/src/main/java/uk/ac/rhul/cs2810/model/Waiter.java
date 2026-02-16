@@ -19,6 +19,18 @@ public class Waiter extends Staff {
   }
 
   /**
+   * Constructor for Waiter using the inherited staff class parameters.
+   *
+   * @param name String for the Waiter's name.
+   * @param isWorking Availability of the Waiter.
+   */
+  public Waiter(String name, boolean isWorking) {
+    super(name, isWorking);
+    this.readyOrders = new ArrayList<Order>();
+    this.alerts = new ArrayList<Alert>();
+  }
+
+  /**
    * Method to update the availability of an item in the menu.
    *
    * @param availability The availability boolean to change.
@@ -48,12 +60,15 @@ public class Waiter extends Staff {
   }
 
   /**
-   * Method to update the MenuItem object.
-   * 
-   * @param oldItem
-   * @param newItem
+   * Method to update the MenuItem object. README NOTE: If this doesn't work complain to Bartosz,
+   * and if he doesn't understand what this should do, blame Fin for the UML.
+   *
+   * @param oldItem old MenuItem object to update.
+   * @param newItem new MenuItem object to update in place.
    */
-  public void updateMenuItem(MenuItem oldItem, MenuItem newItem) {}
+  public void updateMenuItem(MenuItem oldItem, MenuItem newItem) {
+    newItem = oldItem;
+  }
 
   /**
    * Method to order the status of the order.
@@ -73,9 +88,13 @@ public class Waiter extends Staff {
   public void confirmOrder(Order order) {
     order.setStatus(OrderStatus.SENT);
   }
+
   /*
-   * public orderTime getOrderTime(Order order) { order.get }
+   * TODO: update once order gets a relevant time attribute. public DateTime getOrderTime(Order
+   * order) {
+   * }
    */
+
 
   public List<Order> getReadyOrders() {
     return readyOrders;
