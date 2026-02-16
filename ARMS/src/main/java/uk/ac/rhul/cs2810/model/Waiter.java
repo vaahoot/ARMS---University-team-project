@@ -59,21 +59,22 @@ public class Waiter extends Staff {
     return endItem;
   }
 
-  /**
-   * Method to set the old item to the new item. README NOTE: If this doesn't work complain to
-   * Bartosz, and if he doesn't understand what this should do, blame Fin for the UML.
+  /*
+   * Method to set the old item to the new item. TODO: completely change this after.
    *
    * @param oldItem old MenuItem object to update.
+   * 
    * @param newItem new MenuItem object to update in place.
+   * 
+   * public void updateMenuItem(MenuItem oldItem, MenuItem newItem) { // TODO: once Menu gets the
+   * ability to remove items. } }
    */
-  public void updateMenuItem(MenuItem oldItem, MenuItem newItem) {
-    newItem = oldItem;
-  }
 
   /**
    * Method to order the status of the order.
    *
    * @param order Order object to update.
+   * 
    * @param status OrderStatus enum to update item to.
    */
   public void updateOrderStatus(Order order, OrderStatus status) {
