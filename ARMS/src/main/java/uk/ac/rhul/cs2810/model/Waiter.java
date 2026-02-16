@@ -27,21 +27,33 @@ public class Waiter extends Staff {
   public void updateAvailability(boolean availability, MenuItem item) {
     item.setAvailable(availability);
   }
-  /*
-   * METHOD TO BE COMPLETED AFTER MENU ITEM HAS AN GET ID FUNCTION. /** Method to retrieve MenuItem
-   * from a Menu object and a id.
-   * 
-   * @param menu
-   * 
-   * @param id
-   * 
-   * public MenuItem getMenuItem(Menu menu, int id) { List<MenuItem> menuItems = new
-   * ArrayList<MenuItem>(); menuItems = menu.getItems(); for (MenuItem x: menuItems) { if x.getId()
-   * } }
-   * 
-   * ANOTHER METHOD TO BE COMPLETED public void updateMenuItem(MenuItem oldItem, MenuItem newItem)
-   * {}
+
+  /**
+   * Method to retrieve MenuItem from a Menu object and a id.
+   *
+   * @param menu Menu object to find the MenuItem from.
+   * @param id Id object of the MenuItem to find.
    */
+  public MenuItem getMenuItem(Menu menu, int id) {
+    List<MenuItem> menuItems = new ArrayList<MenuItem>();
+    menuItems = menu.getItems();
+    MenuItem endItem = null;
+    for (MenuItem x : menuItems) {
+      if (x.getId() == id) {
+        endItem = x;
+        break;
+      }
+    }
+    return endItem;
+  }
+
+  /**
+   * Method to update the MenuItem object.
+   * 
+   * @param oldItem
+   * @param newItem
+   */
+  public void updateMenuItem(MenuItem oldItem, MenuItem newItem) {}
 
   /**
    * Method to order the status of the order.
