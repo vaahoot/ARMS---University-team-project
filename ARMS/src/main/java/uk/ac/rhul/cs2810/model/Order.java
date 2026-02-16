@@ -120,11 +120,10 @@ public class Order {
    * Method to submit an order.
    */
   void submitOrder() {
-    // UNCOMMENT WHEN WAITERSTAFF EXISTS
-    /*
-     * Waiter waiterToSend = table.getAssignedWaiter(); waiterToSend.getReadyOrders().add(this);
-     * setStatus(OrderStatus.PENDING);
-     */
+    Waiter waiterToSend = table.getWaiter();
+    waiterToSend.getReadyOrders().add(this);
+    setStatus(OrderStatus.PENDING);
+
   }
 
   // GETTERS & SETTERS

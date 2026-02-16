@@ -1,5 +1,7 @@
 package uk.ac.rhul.cs2810.model;
 
+import java.util.List;
+
 /**
  * Class which contains customer information.
  */
@@ -24,23 +26,29 @@ public class Customer {
 
 
   /** Methods from the UML. **/
-  public MenuItem[] viewMenu(Menu menu) {
-
-    // return menu.listAvailableItems; --> needed in menu
+  public List<MenuItem> viewMenu(Menu menu) {
+    if (menu != null) {
+      return menu.listAvailableItems();
+    }
     return null;
   }
 
   /** Place order. **/
   public void placeOrder(Order order) {
     if (table != null) {
-      // table.addOrder(order);
+      order.setTable(this.getTable());
+      order.submitOrder();
       return;
     }
   }
 
   /** Call waiter. **/
   public void callWaiter() {
-    // will finish later because of table/waiter
+    Alert newAlert = new Alert(AlertType.CALL_WAITER, this.getTable());
+    if (!(table.getWaiter().getAlerts().contains(newAlert))) {
+      table.getWaiter().getAlerts().add(newAlert);
+    }
+    return;
   }
 
 
