@@ -25,17 +25,29 @@ public class Customer {
 
 
 
-  /** Methods from the UML. **/
+
+  // Methods from the UML.
+  /** View Menu Items. **/
   public List<MenuItem> viewMenu(Menu menu) {
     return menu.listAvailableItems();
   }
 
   /** Place order. **/
   public void placeOrder(Order order) {
-    if (table != null) {
-      // table.addOrder(order);
+    if (order == null || table == null) {
       return;
     }
+
+    order.setTable(table);
+    order.setStatus(OrderStatus.PENDING);
+
+    Waiter waiter = table.getWaiter();
+    if (waiter == null) {
+      return;
+    }
+
+    waiter.addAlert(new Alert(AlertType.ORDER, table));
+    // TODO: waiter.confirmOrder()
   }
 
   /** Call waiter. **/
@@ -53,6 +65,7 @@ public class Customer {
     Alert alert = new Alert(AlertType.CALL_WAITER, table);
     waiter.addAlert(alert);
   }
+
 
 
 
