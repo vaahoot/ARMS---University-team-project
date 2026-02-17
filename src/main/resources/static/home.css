@@ -1,0 +1,138 @@
+
+@import url('https://fonts.googleapis.com/css2?family=PT+Sans&display=swap');
+
+body, html {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'PT Sans', sans-serif;
+    height: 100%;
+}
+
+
+body {
+    background-image: url('backgroundx.jpg'); 
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 50px;
+    background: rgba(0, 0, 0, 0.5); 
+}
+
+
+header .title {
+    font-size: 3em;
+    color: white;
+    margin: 0;
+}
+
+
+nav a {
+
+    text-decoration: none;
+    color: white;
+    font-size: 1.2em;
+    font-weight: 600;
+    margin-left: 30px;
+    padding: 10px 20px;
+    border: 2px solid white;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+
+nav a:hover {
+    background-color: white;
+    color: black;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: calc(100vh - 80px); 
+    text-align: center;
+}
+
+
+.container nav a {
+    font-size: 1.5em;
+    padding: 15px 30px;
+}
+
+.loginbutton:hover {
+    background-color: white;
+    color: black;
+}
+
+.loginbutton {
+    background: transparent;
+    border: 2px solid white;
+    color: white;
+    font-family: 'PT Sans', sans-serif;
+    font-size: 1.2em;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+    margin-left: 30px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.3s;
+
+    outline: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+.wrapper {
+ width: 400px;
+ height: 440px;
+ background: transparent;
+ position: absolute; 
+ top: 50%; 
+ left: 50%; 
+ transform: translate(-50%, -50%); 
+ border: 2px solid rgba(255, 255, 255, 0.5);
+ border-radius: 20px;
+ backdrop-filter: blur(20px);
+ box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+ justify-content: center;
+ align-items: center;
+ overflow:hidden;
+
+
+ border-bottom-left-radius: 20px;
+ cursor:pointer;
+ z-index:1;
+ display:none;
+}
+
+
+.wrapper.active {
+ display: flex; 
+}
+
+
+.wrapper .icon-close{
+ position:absolute;
+ top:0;
+ right:0;
+ width:45px;
+ height:45px;
+ background:turquoise;
+ font-size:2em;
+ color:white;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+
+}
