@@ -43,4 +43,45 @@ public class CustomerTest {
     assertEquals("Juno", customer.getName());
     assertSame(table, customer.getTable());
   }
+  
+  
+  
+  
+  // callWaiter tests
+  @Test
+  public void addsAlertToWaiter() {
+    
+  }
+  
+  @Test
+  public void waiterWhenTableIsNull() {
+    
+  }
+  
+  @Test
+  public void waiterWhenWaiterIsNull() {
+    
+  }
+  
+  
+  // placeOrder tests
+  @Test
+  public void setTableAndOrderAlert() {
+
+  }
+
+  @Test 
+  public void whenOrderIsNull() {
+
+  }
+
+  @Test
+  public void orderWhenTableIsNull() {
+
+  }
+
+  @Test
+  public void orderWhenWaiterIsNull() {
+
+  }
 }
