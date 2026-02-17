@@ -3,9 +3,7 @@
   font-family: 'PT Sans', sans-serif;
 }
 
-body {
-  min-height: 100vh;
-  background: #000;
+.login-popup {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -20,7 +18,7 @@ body {
   border-radius: 20px;
   backdrop-filter: blur(20px);
   box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
-  display: flex;
+  display: none;
   justify-content: center;
   align-items: center;
   position: relative;
@@ -169,4 +167,8 @@ body {
 .registration-form.active-registration,
 .active-registration {
   display: flex;
+}
+
+.wrapper.active {
+  display: flex; 
 }
