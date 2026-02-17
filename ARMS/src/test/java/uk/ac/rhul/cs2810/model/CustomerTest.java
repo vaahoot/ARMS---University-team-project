@@ -1,31 +1,46 @@
 package uk.ac.rhul.cs2810.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for Customer class.
+ * Tests for {@link Customer}.
  */
 public class CustomerTest {
 
   @Test
-  public void defaultConstructorTest() {
+  public void emptyConstructorTest() {
+    Customer customer = new Customer();
+
+    assertEquals(0, customer.getId());
+    assertNull(customer.getName());
+    assertNull(customer.getTable());
+  }
+
+  @Test
+  public void constructorTest() {
     Waiter waiter = new Waiter();
     RestaurantTable table = new RestaurantTable(1, waiter);
-    Customer customer = new Customer(1, "Steve Johnson", table);
+    Customer customer = new Customer(1, "Juno Ferraro", table);
 
     assertEquals(1, customer.getId());
-    assertEquals("Steve Johnson", customer.getName());
+    assertEquals("Juno Ferraro", customer.getName());
+    assertSame(table, customer.getTable());
+  }
 
-    assertEquals(table, customer.getTable());
+  @Test
+  public void updatingFields() {
+    Customer customer = new Customer();
 
-    customer.setTable(null);
-    customer.setName("blank");
-    customer.setId(2);
+    Waiter waiter = new Waiter();
+    RestaurantTable table = new RestaurantTable(2, waiter);
 
-    assertEquals(2, customer.getId());
-    assertEquals("blank", customer.getName());
+    customer.setId(67);
+    customer.setName("Juno");
+    customer.setTable(table);
 
-    assertEquals(null, customer.getTable());
+    assertEquals(67, customer.getId());
+    assertEquals("Juno", customer.getName());
+    assertSame(table, customer.getTable());
   }
 }
