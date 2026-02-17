@@ -19,6 +19,7 @@ public class Table {
    */
   public Table(int id, Waiter waiter) {
     this.id = id;
+    this.waiter = waiter;
   }
 
   // Getters and Setters.
