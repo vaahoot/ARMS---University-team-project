@@ -21,7 +21,7 @@ public class OrderTest {
     // Test 2 : testing the set method.
     testOrder.setStatus(OrderStatus.CANCELLED);
     assertEquals(OrderStatus.CANCELLED, testOrder.getStatus());
-    Table testTable = new Table(1, null);
+    RestaurantTable testTable = new RestaurantTable(1, null);
     testOrder.setId(5);
     testOrder.setTable(testTable);
     assertEquals(5, testOrder.getId());
@@ -41,7 +41,7 @@ public class OrderTest {
 
   @Test
   public void addRemoveItemsTest() throws NoMenuItemAvailable {
-    Table testTable = new Table(1, null);
+    RestaurantTable testTable = new RestaurantTable(1, null);
     Order testOrder = new Order(2, testTable);
     MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);
     MenuItem menuItem2 = new MenuItem(2, "Test", "side", 10, 1.40, 2);
@@ -76,7 +76,7 @@ public class OrderTest {
     assertEquals("Menu Item not found!", exception.getMessage());
 
     // Test 6 : quantity <= 0
-    Table testTable2 = new Table(1, null);
+    RestaurantTable testTable2 = new RestaurantTable(1, null);
     Order quantityOrder = new Order(2, testTable2);
     MenuItem menuItem3 = new MenuItem(1, "yum", "main", 100, 10.99, 1);
 
@@ -97,7 +97,7 @@ public class OrderTest {
 
   @Test
   public void calculateTotalTest() throws NoMenuItemAvailable {
-    Table testTable = new Table(1, null);
+    RestaurantTable testTable = new RestaurantTable(1, null);
     Order testOrder = new Order(2, testTable);
     MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);
     MenuItem menuItem2 = new MenuItem(2, "Test", "side", 10, 1.40, 2);
@@ -121,7 +121,7 @@ public class OrderTest {
   @Test
   public void sendOrderTest() throws NoMenuItemAvailable {
     Waiter waiter = new Waiter();
-    Table testTable = new Table(1, waiter);
+    RestaurantTable testTable = new RestaurantTable(1, waiter);
     testTable.setWaiter(waiter);
     Order testOrder = new Order(2, testTable);
     MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);

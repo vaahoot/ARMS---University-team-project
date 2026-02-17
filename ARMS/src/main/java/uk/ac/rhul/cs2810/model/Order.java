@@ -22,7 +22,7 @@ public class Order {
 
   // @ManyToOne
   // @JoinColumn(name = "table_id")
-  private Table table;
+  private RestaurantTable table;
 
   // @ManyToOne
   // @JoinColumn(name = "customer_id")
@@ -45,7 +45,7 @@ public class Order {
    * @param id of table
    * @param table The pointer to the tables Table class
    */
-  public Order(int id, Table table) {
+  public Order(int id, RestaurantTable table) {
     this.id = id;
     this.table = table;
     this.items = new ArrayList<OrderItem>();
@@ -154,7 +154,7 @@ public class Order {
    *
    * @return table class the table's assigned to
    */
-  public Table getTable() {
+  public RestaurantTable getTable() {
     return table;
   }
 
@@ -163,7 +163,7 @@ public class Order {
    *
    * @param table to change the class pointer to
    */
-  public void setTable(Table table) {
+  public void setTable(RestaurantTable table) {
     this.table = table;
   }
 

@@ -3,21 +3,21 @@ package uk.ac.rhul.cs2810.model;
 /**
  * Class for a table in the restaurant.
  */
-public class Table {
+public class RestaurantTable {
   private int id; // Table number
   private Waiter waiter;
 
   /**
    * Empty constuctor.
    */
-  public Table() {}
+  public RestaurantTable() {}
 
   /**
    * Constructor for Table object.
    *
    * @param id Table number.
    */
-  public Table(int id, Waiter waiter) {
+  public RestaurantTable(int id, Waiter waiter) {
     this.id = id;
     this.waiter = waiter;
   }
