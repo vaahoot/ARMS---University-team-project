@@ -46,8 +46,7 @@ public class Menu {
    * @return a new list with only the items following the filter.
    */
   public List<MenuItem> filterItemsByDietaryTags(List<String> tags) {
-    return items.stream()
-        .filter(item -> item.getDietaryTags().containsAll(tags))
+    return items.stream().filter(item -> item.getDietaryTags().containsAll(tags))
         .collect(Collectors.toList());
   }
 
@@ -57,9 +56,7 @@ public class Menu {
    * @return a list of items that are currently available.
    */
   public List<MenuItem> listAvailableItems() {
-    return items.stream()
-      .filter(MenuItem::isAvailable)
-      .collect(Collectors.toList());
+    return items.stream().filter(MenuItem::isAvailable).collect(Collectors.toList());
   }
 
   // GETTERS AND SETTERS.
@@ -69,5 +66,15 @@ public class Menu {
 
   public void addItem(MenuItem item) {
     this.items.add(item);
+  }
+
+  /**
+   * Remove an item from the menu.
+   *
+   * @param item the item to be removed.
+   * @returns true if the item was removed successfuly, false if the item wasn't found.
+   */
+  public boolean removeItem(MenuItem item) {
+    return items.remove(item);
   }
 }

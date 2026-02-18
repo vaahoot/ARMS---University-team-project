@@ -6,19 +6,18 @@ import org.junit.jupiter.api.BeforeEach;
 
 /**
  * Unit tests for MenuItem.
-*/
+ */
 public class MenuItemTest {
   private MenuItem item;
 
   @BeforeEach
   void setUp() {
-    item = new MenuItem(
-        1,          // ID
-        "Soup",     // Name
-        "Main",     // Category
-        1000,       // Calories
-        10.99,      // Price
-        20          // Preparation Time in minutes
+    item = new MenuItem(1, // ID
+        "Soup", // Name
+        "Main", // Category
+        1000, // Calories
+        10.99, // Price
+        20 // Preparation Time in minutes
     );
   }
 
@@ -29,7 +28,7 @@ public class MenuItemTest {
     assertEquals("Main", item.getCategory());
     assertEquals(1000, item.getCalories());
     assertEquals(10.99, item.getPrice());
-    assertEquals(20, item.getPrepTime());
+    assertEquals(20, item.getPrepTimeSecs());
   }
 
   @Test
@@ -72,10 +71,8 @@ public class MenuItemTest {
     item.addDietaryTag(tag1);
     item.addDietaryTag(tag2);
 
-    String expected = "Calories: 1000\n" +
-                      "Allergens: allergen1, allergen2\n" +
-                      "Ingredients: ingredient1, ingredient2\n" +
-                      "Dietary Tags: tag1, tag2";
+    String expected = "Calories: 1000\n" + "Allergens: allergen1, allergen2\n"
+        + "Ingredients: ingredient1, ingredient2\n" + "Dietary Tags: tag1, tag2";
 
     assertEquals(expected, item.getNutritionalInfo());
   }
