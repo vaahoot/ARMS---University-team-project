@@ -19,7 +19,7 @@ public class OrderTest {
     // Test 2 : testing the set method.
     testOrder.setStatus(OrderStatus.CANCELLED);
     assertEquals(OrderStatus.CANCELLED, testOrder.getStatus());
-    Table testTable = new Table(1);
+    Table testTable = new Table(1, null);
     testOrder.setId(5);
     testOrder.setTable(testTable);
     assertEquals(5, testOrder.getId());
@@ -28,21 +28,26 @@ public class OrderTest {
 
   @Test
   public void addRemoveItemsTest() {
-    Table testTable = new Table(1);
+    Table testTable = new Table(1, null);
     Order testOrder = new Order(2, testTable);
-    MenuItem menuItem1 = new MenuItem("HUGE burger", 9999, 10.99, 1);
-    MenuItem menuItem2 = new MenuItem("Test", 10, 1.40, 2);
+    MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);
+    MenuItem menuItem2 = new MenuItem(2, "Test", "side", 10, 1.40, 2);
 
     // TEST 1 : empty item list
     assertEquals(0, testOrder.getItems().size());
 
     testOrder.addItem(menuItem1, 2);
+
+    // TEST 2 : adding order item changes orderitems pointer correctly to original order
+    assertEquals(testOrder, testOrder.getItems().get(0).getOrder());
+
     testOrder.addItem(menuItem2, 1);
 
-    // TEST 2: adding items work
+    // TEST 3: adding items work
     assertEquals(2, testOrder.getItems().size());
 
-    // TEST 3 : removing items funcitonality
+
+    // TEST 4 : removing items funcitonality
     testOrder.removeItem(menuItem2, 1);
     assertEquals(1, testOrder.getItems().size());
 
@@ -50,10 +55,10 @@ public class OrderTest {
 
   @Test
   public void calculateTotalTest() {
-    Table testTable = new Table(1);
+    Table testTable = new Table(1, null);
     Order testOrder = new Order(2, testTable);
-    MenuItem menuItem1 = new MenuItem("HUGE burger", 9999, 10.99, 1);
-    MenuItem menuItem2 = new MenuItem("Test", 10, 1.40, 2);
+    MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);
+    MenuItem menuItem2 = new MenuItem(2, "Test", "side", 10, 1.40, 2);
 
     testOrder.addItem(menuItem1, 1);
     testOrder.addItem(menuItem2, 1);
