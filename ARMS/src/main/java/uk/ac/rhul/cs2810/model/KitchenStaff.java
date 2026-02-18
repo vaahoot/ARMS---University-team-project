@@ -23,5 +23,13 @@ public class KitchenStaff extends Staff {
     super(name, isWorking);
   }
 
+  /**
+   * Marks the given order as ready.
+   *
+   * @param order the order to mark as ready
+   */
+  public void markOrderReady(Order order) {
+    order.setStatus(OrderStatus.READY);
+  }
 
 }
