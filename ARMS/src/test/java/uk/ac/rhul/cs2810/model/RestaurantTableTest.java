@@ -6,12 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Unit tests for class Table
  */
-public class TableTest {
+public class RestaurantTableTest {
   // Initialisation test.
   @Test
   void initTest() {
     Waiter waiter = new Waiter();
-    Table table = new Table(1, waiter);
+    RestaurantTable table = new RestaurantTable(1, waiter);
 
     assertEquals(1, table.getId());
   }
