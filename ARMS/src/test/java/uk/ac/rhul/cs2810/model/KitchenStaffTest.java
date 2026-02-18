@@ -29,7 +29,7 @@ public class KitchenStaffTest {
 
   @Test
   public void markOrderReadyTest() {
-    KitchenStaff staff = new KitchenStaff("Alice", true);
+    KitchenStaff staff = new KitchenStaff("test1", true);
 
     Order order = new Order();
     staff.markOrderReady(order);
