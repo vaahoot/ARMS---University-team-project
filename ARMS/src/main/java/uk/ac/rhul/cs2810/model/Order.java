@@ -1,5 +1,7 @@
 package uk.ac.rhul.cs2810.model;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 // import jakarta.persistence.Entity;
 // import jakarta.persistence.GeneratedValue;
 // import jakarta.persistence.Id;
@@ -31,8 +33,8 @@ public class Order {
   // @OneToMany // (mappedBy "resturant_order")
   private List<OrderItem> items;
   private OrderStatus status;
-  // DateTime orderTime;
-  // DateTime deliveryTime
+
+  private LocalDateTime orderTime;
 
   /**
    * Empty constructor class.
@@ -51,7 +53,7 @@ public class Order {
     this.items = new ArrayList<OrderItem>();
     status = OrderStatus.PENDING;
 
-    // ordertime stuff
+    orderTime = null;
   }
 
   // METHODS
@@ -127,6 +129,7 @@ public class Order {
     Waiter waiterToSend = table.getWaiter();
     waiterToSend.getReadyOrders().add(this);
     setStatus(OrderStatus.PENDING);
+    orderTime = LocalDateTime.now();
 
   }
 
@@ -221,6 +224,23 @@ public class Order {
     this.customer = customer;
   }
 
+  /**
+   * Setter method for the time of the order.
+   *
+   * @param time of the order
+   */
+  public void setOrderTime(LocalDateTime time) {
+    orderTime = time;
+  }
 
+
+  /**
+   * Getter method for the time of order.
+   *
+   * @return orderTime of the order placed
+   */
+  public LocalDateTime getOrderTime() {
+    return orderTime;
+  }
 
 }

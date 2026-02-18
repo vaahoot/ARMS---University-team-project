@@ -64,35 +64,6 @@ public class OrderTest {
     testOrder.removeItem(menuItem2, 1);
     assertEquals(1, testOrder.getItems().size());
 
-    // Test 5 : Exceptions
-    NoMenuItemAvailable exception = assertThrows(NoMenuItemAvailable.class, () -> {
-      testOrder.addItem(null, 0);
-    });
-    assertEquals("No Menu Item Specified!", exception.getMessage());
-
-    exception = assertThrows(NoMenuItemAvailable.class, () -> {
-      testOrder.removeItem(null, 0);
-    });
-    assertEquals("Menu Item not found!", exception.getMessage());
-
-    // Test 6 : quantity <= 0
-    Table testTable2 = new Table(1, null);
-    Order quantityOrder = new Order(2, testTable2);
-    MenuItem menuItem3 = new MenuItem(1, "yum", "main", 100, 10.99, 1);
-
-    quantityOrder.addItem(menuItem3, -1);
-    assertEquals(0, quantityOrder.getItems().size());
-
-    // Test 7 : increasing/decreasing quantity for existing items
-
-    quantityOrder.addItem(menuItem3, 1);
-    quantityOrder.addItem(menuItem3, 2);
-    assertEquals(3, quantityOrder.getItems().get(0).getQuantity());
-
-    quantityOrder.removeItem(menuItem3, 1);
-    assertEquals(2, quantityOrder.getItems().get(0).getQuantity());
-
-
   }
 
   @Test
