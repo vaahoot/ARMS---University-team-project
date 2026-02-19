@@ -8,6 +8,8 @@ DROP TABLE IF EXISTS restaurant_order CASCADE;
 DROP TABLE IF EXISTS order_item CASCADE;
 DROP TABLE IF EXISTS customer CASCADE;
 DROP TABLE IF EXISTS alert CASCADE;
+DROP TABLE IF EXISTS ingredient CASCADE;
+DROP TABLE IF EXISTS menu_item_ingredient CASCADE;
 
 CREATE TABLE dining_table(
   id SERIAL PRIMARY KEY,
@@ -90,6 +92,22 @@ CREATE TABLE menu_item_dietary_tag (
   tag_id INT REFERENCES dietary_tag(id),
   PRIMARY KEY (item_id, tag_id)
 );
+
+CREATE TABLE ingredient (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  unit VARCHAR(20), 
+  stock_quantity DECIMAL(10, 2) DEFAULT 0.00,
+  is_allergen BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE menu_item_ingredient (
+  item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
+  ingredient_id INT REFERENCES ingredient(id) ON DELETE CASCADE,
+  quantity_required DECIMAL(10, 2) NOT NULL, 
+  PRIMARY KEY (item_id, ingredient_id)
+);
+
 
 CREATE TABLE allergen (
   id SERIAL PRIMARY KEY,
