@@ -21,7 +21,7 @@ import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 public class Order {
   @Id
   @GeneratedValue
-  private int id;
+  private long id;
 
   @ManyToOne
   @JoinColumn(name = "table_id")
@@ -140,7 +140,7 @@ public class Order {
    *
    * @return id of the table number.
    */
-  public int getId() {
+  public long getId() {
     return id;
   }
 
@@ -149,7 +149,7 @@ public class Order {
    *
    * @param id to change to
    */
-  public void setId(int id) {
+  public void setId(long id) {
     this.id = id;
   }
 
