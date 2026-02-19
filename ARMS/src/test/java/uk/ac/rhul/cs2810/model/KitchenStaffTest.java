@@ -27,12 +27,29 @@ public class KitchenStaffTest {
     assertEquals(test1.isWorking(), isWorking1);
   }
 
+
   @Test
-  public void markOrderReadyTest() {
+  public void notifyOrderReadyTest() {
     KitchenStaff staff = new KitchenStaff("test1", true);
 
     Order order = new Order();
-    staff.markOrderReady(order);
+    staff.setCurrentOrder(order);
+
+    Waiter waiter = new Waiter("waiter1", true);
+
+    staff.notifyOrderReady(waiter);
+
+    assertEquals(1, waiter.getReadyOrders().size());
+    assertEquals(order, waiter.getReadyOrders().get(0));
+  }
+
+  @Test
+  public void updateStatusTest() {
+    KitchenStaff staff = new KitchenStaff("test1", true);
+
+    Order order = new Order();
+    staff.setCurrentOrder(order);
+    staff.updateStatus(OrderStatus.READY);
 
     assertEquals(OrderStatus.READY, order.getStatus());
   }

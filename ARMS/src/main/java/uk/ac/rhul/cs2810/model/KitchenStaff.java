@@ -4,6 +4,7 @@ package uk.ac.rhul.cs2810.model;
  * Staff inherited class for kitchen staff.
  */
 public class KitchenStaff extends Staff {
+  private Order currentOrder;
 
   /**
    * Default Constructor for Kitchen Staff.
@@ -24,12 +25,43 @@ public class KitchenStaff extends Staff {
   }
 
   /**
-   * Marks the given order as ready.
+   * Notifies given waiter that the current order is ready by adding it to waiter's list of ready
+   * order.
    *
-   * @param order the order to mark as ready
+   * @param waiter the waiter to notify
    */
-  public void markOrderReady(Order order) {
-    order.setStatus(OrderStatus.READY);
+  public void notifyOrderReady(Waiter waiter) {
+    waiter.addReadyOrder(currentOrder);
+  }
+
+  /**
+   * Updates the status of current order.
+   * 
+   * @param status the new status to set the current order to.
+   */
+  public void updateStatus(OrderStatus status) {
+    currentOrder.setStatus(status);
+  }
+
+
+
+  /**
+   * Returns the current order assigned to a kitchen staff member.
+   * 
+   * @return the current order
+   */
+  public Order getCurrentOrder() {
+    return currentOrder;
+  }
+
+  /**
+   * Sets the current order assigned to a kitchen staff member.
+   * 
+   * @param currentOrder the order to assign
+   */
+
+  public void setCurrentOrder(Order currentOrder) {
+    this.currentOrder = currentOrder;
   }
 
 }
