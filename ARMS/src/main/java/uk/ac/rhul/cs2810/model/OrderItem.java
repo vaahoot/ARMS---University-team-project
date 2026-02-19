@@ -1,5 +1,7 @@
 package uk.ac.rhul.cs2810.model;
 
+import java.time.Duration;
+
 /**
  * public class for the OrderItem.
  */
@@ -7,6 +9,8 @@ public class OrderItem {
   Order order;
   MenuItem item;
   int quantity;
+
+  private Duration timeToMake;
 
   /**
    * Empty constructor.
@@ -24,6 +28,8 @@ public class OrderItem {
   public OrderItem(MenuItem item, int quantity) {
     this.item = item;
     this.quantity = quantity;
+
+    timeToMake = Duration.ofSeconds(item.getPrepTimeSecs());
   }
 
   /**
