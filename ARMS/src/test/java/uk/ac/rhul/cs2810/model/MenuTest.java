@@ -10,15 +10,20 @@ public class MenuTest {
   MenuItem soup;
   MenuItem salad;
   Menu menu;
+  Allergen allergen;
+  DietaryTag tag;
 
   @BeforeEach
   void setUp() {
-    soup = new MenuItem(1L, "soup", "main", 1000, 10.99, 20);
-    salad = new MenuItem(1L, "salad", "side", 300, 7.99, 10);
+    soup = new MenuItem(1l, "soup", "main", 1000, 10.99, 20);
+    salad = new MenuItem(1l, "salad", "side", 300, 7.99, 10);
 
     menu = new Menu();
     menu.addItem(soup);
     menu.addItem(salad);
+
+    allergen = new Allergen(1l, "fish");
+    tag = new DietaryTag(1l, "no gluten");
   }
 
   @Test
@@ -29,10 +34,10 @@ public class MenuTest {
   // FILTERING OPTIONS TESTS.
   @Test
   void filterByAllergenTest() {
-    soup.addAllergen("allergen");
+    soup.addAllergen(allergen);
 
-    List<String> allergensFilter = new ArrayList<>();
-    allergensFilter.add("allergen");
+    List<Allergen> allergensFilter = new ArrayList<>();
+    allergensFilter.add(allergen);
 
     menu.filterItemsByAllergens(allergensFilter);
 
@@ -41,12 +46,12 @@ public class MenuTest {
 
   @Test
   void filterByDietaryTagTest() {
-    salad.addDietaryTag("tag");
+    salad.addDietaryTag(tag);
 
-    List<String> tagFilter = new ArrayList<>();
-    tagFilter.add("tag");
+    List<DietaryTag> tagFilter = new ArrayList<>();
+    tagFilter.add(tag);
 
-    menu.filterItemsByAllergens(tagFilter);
+    menu.filterItemsByDietaryTags(tagFilter);
 
     assertEquals(salad.getName(), menu.filterItemsByDietaryTags(tagFilter).get(0).getName());
   }

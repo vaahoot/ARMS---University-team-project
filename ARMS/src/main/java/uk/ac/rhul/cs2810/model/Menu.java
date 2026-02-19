@@ -33,7 +33,7 @@ public class Menu {
    * @param allergens to filter by.
    * @return a new list with only the items following the filter.
    */
-  public List<MenuItem> filterItemsByAllergens(List<String> allergens) {
+  public List<MenuItem> filterItemsByAllergens(List<Allergen> allergens) {
     return items.stream()
         .filter(item -> item.getAllergens().stream().noneMatch(allergens::contains))
         .collect(Collectors.toList());
@@ -45,7 +45,7 @@ public class Menu {
    * @param tags to filter by.
    * @return a new list with only the items following the filter.
    */
-  public List<MenuItem> filterItemsByDietaryTags(List<String> tags) {
+  public List<MenuItem> filterItemsByDietaryTags(List<DietaryTag> tags) {
     return items.stream()
         .filter(item -> item.getDietaryTags().containsAll(tags))
         .collect(Collectors.toList());
