@@ -3,10 +3,10 @@ package uk.ac.rhul.cs2810.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,18 +29,15 @@ public class MenuItem {
 
   @ManyToMany()
   @JoinTable(
-    name = "menu_item_allergen",             // The name of your link table in SQL
-    joinColumns = @JoinColumn(name = "item_id"),      // The column in link table pointing to MenuItem
-    inverseJoinColumns = @JoinColumn(name = "allergen_id") // The column pointing to Allergen
+      name = "menu_item_allergen",
+      joinColumns = @JoinColumn(name = "item_id"),
+      inverseJoinColumns = @JoinColumn(name = "allergen_id")
   )
   private List<Allergen> allergens = new ArrayList<>();
 
   @ManyToMany()
-  @JoinTable(
-    name = "menu_item_dietary_tag",
-    joinColumns = @JoinColumn(name = "item_id"),
-    inverseJoinColumns = @JoinColumn(name = "tag_id")
-  )
+  @JoinTable(name = "menu_item_dietary_tag", joinColumns = @JoinColumn(name = "item_id"),
+      inverseJoinColumns = @JoinColumn(name = "tag_id"))
   private List<DietaryTag> dietaryTags = new ArrayList<>();
 
   private int prepTime;
@@ -53,12 +50,12 @@ public class MenuItem {
   /**
    * Constructor for MenuItem.
    *
-   * @param id           item id.
-   * @param name         item name.
-   * @param category     item category (e.g. main).
-   * @param calories     calories in Kcal.
-   * @param price        item price.
-   * @param prepTime     preparation time in minutes.
+   * @param id item id.
+   * @param name item name.
+   * @param category item category (e.g. main).
+   * @param calories calories in Kcal.
+   * @param price item price.
+   * @param prepTime preparation time in minutes.
    */
   public MenuItem(Long id, String name, String category, int calories, double price, int prepTime) {
     this.id = id;

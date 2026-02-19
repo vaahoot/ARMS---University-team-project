@@ -6,6 +6,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/**
+ * Class for a dietary tag.
+ */
 @Entity
 @Table(name = "dietary_tag")
 public class DietaryTag {
@@ -15,6 +18,7 @@ public class DietaryTag {
   private String name;
 
   public DietaryTag() {}
+
   public DietaryTag(Long id, String name) {
     this.id = id;
     this.name = name;

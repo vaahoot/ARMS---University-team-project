@@ -6,6 +6,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/**
+ * Class for an allergen.
+ */
 @Entity
 @Table(name = "allergen")
 public class Allergen {
@@ -15,6 +18,7 @@ public class Allergen {
   private String name;
 
   public Allergen() {}
+
   public Allergen(Long id, String name) {
     this.id = id;
     this.name = name;
