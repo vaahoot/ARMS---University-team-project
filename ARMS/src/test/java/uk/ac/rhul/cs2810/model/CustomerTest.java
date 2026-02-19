@@ -51,7 +51,7 @@ public class CustomerTest {
   @Test
   public void addsAlertToWaiter() {
     Waiter waiter = new Waiter();
-    Table table = new Table(1, waiter);
+    RestaurantTable table = new RestaurantTable(1, waiter);
     table.setWaiter(waiter); // remove after table is fixed
     Customer customer = new Customer(1, "Juno", table);
 
@@ -72,7 +72,7 @@ public class CustomerTest {
   
   @Test
   public void waiterWhenWaiterIsNull() {
-    Table table = new Table();
+    RestaurantTable table = new RestaurantTable();
     table.setId(1);
     table.setWaiter(null);
 
@@ -86,7 +86,7 @@ public class CustomerTest {
   @Test
   public void setTableAndOrderAlert() {
     Waiter waiter = new Waiter();
-    Table table = new Table(1, waiter);
+    RestaurantTable table = new RestaurantTable(1, waiter);
     table.setWaiter(waiter); // remove after table is fixed
 
     Customer customer = new Customer(1, "Juno", table);
@@ -107,7 +107,7 @@ public class CustomerTest {
   @Test 
   public void whenOrderIsNull() {
     Waiter waiter = new Waiter();
-    Table table = new Table(1, waiter);
+    RestaurantTable table = new RestaurantTable(1, waiter);
     Customer customer = new Customer(1, "Juno", table);
 
     customer.placeOrder(null);
@@ -128,7 +128,7 @@ public class CustomerTest {
 
   @Test
   public void orderWhenWaiterIsNull() {
-    Table table = new Table();
+    RestaurantTable table = new RestaurantTable();
     table.setId(1);
     table.setWaiter(null);
 
