@@ -29,7 +29,7 @@ public class OrderItem {
     this.item = item;
     this.quantity = quantity;
 
-    timeToMake = Duration.ofSeconds(item.getPrepTimeSecs());
+    timeToMake = Duration.ofSeconds(item.getPrepTime());
   }
 
   /**

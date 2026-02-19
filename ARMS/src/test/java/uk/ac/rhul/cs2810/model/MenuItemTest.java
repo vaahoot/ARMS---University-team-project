@@ -28,7 +28,7 @@ public class MenuItemTest {
     assertEquals("Main", item.getCategory());
     assertEquals(1000, item.getCalories());
     assertEquals(10.99, item.getPrice());
-    assertEquals(20, item.getPrepTimeSecs());
+    assertEquals(20, item.getPrepTime());
   }
 
   @Test

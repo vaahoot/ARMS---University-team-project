@@ -18,7 +18,7 @@ public class MenuItem {
   private List<String> allergens;
   private List<String> dietaryTags;
 
-  private int prepTimeSecs;
+  private int prepTime;
 
   /**
    * Empty Constructor.
@@ -33,16 +33,16 @@ public class MenuItem {
    * @param category item category (e.g. main).
    * @param calories calories in Kcal.
    * @param price item price.
-   * @param prepTimeSecs preparation time in seconds.
+   * @param prepTime preparation time in minutes.
    */
   public MenuItem(int id, String name, String category, int calories, double price,
-      int prepTimeSecs) {
+      int prepTime) {
     this.id = id;
     this.name = name;
     this.category = category;
     this.calories = calories;
     this.price = price;
-    this.prepTimeSecs = prepTimeSecs;
+    this.prepTime = prepTime;
 
     this.available = true;
 
@@ -145,18 +145,17 @@ public class MenuItem {
     this.available = available;
   }
 
-  public int getPrepTimeSecs() {
-    return prepTimeSecs;
+  public int getPrepTime() {
+    return prepTime;
   }
-
 
   /**
    * Set preparation time.
    *
-   * @param prepTimeSecs time in seconds to make item
+   * @param prepTime time in seconds to make item
    */
-  public void setPrepTimeSecs(int prepTimeSecs) {
-    this.prepTimeSecs = prepTimeSecs;
+  public void setPrepTimeSecs(int prepTime) {
+    this.prepTime = prepTime;
   }
 
   public void addIngredient(String ingredient) {
