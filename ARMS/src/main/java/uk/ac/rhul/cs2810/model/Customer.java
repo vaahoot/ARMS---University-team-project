@@ -41,6 +41,8 @@ public class Customer {
     order.setTable(table);
     order.setStatus(OrderStatus.PENDING);
 
+    // TODO: table.addOrder(order); --> in table class??
+
     Waiter waiter = table.getWaiter();
     if (waiter == null) {
       return;
