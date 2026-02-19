@@ -1,5 +1,7 @@
 package uk.ac.rhul.cs2810.model;
 
+import java.util.List;
+
 /**
  * Class which contains customer information.
  */
@@ -7,7 +9,7 @@ public class Customer {
 
   private int id;
   private String name;
-  private Table table;
+  private RestaurantTable table;
 
 
 
@@ -15,7 +17,7 @@ public class Customer {
   public Customer() {}
 
   /** Constructor. **/
-  public Customer(int id, String name, Table table) {
+  public Customer(int id, String name, RestaurantTable table) {
     this.id = id;
     this.name = name;
     this.table = table;
@@ -23,25 +25,49 @@ public class Customer {
 
 
 
-  /** Methods from the UML. **/
-  public MenuItem[] viewMenu(Menu menu) {
 
-    // return menu.listAvailableItems; --> needed in menu
-    return null;
+  // Methods from the UML.
+  /** View Menu Items. **/
+  public List<MenuItem> viewMenu(Menu menu) {
+    return menu.listAvailableItems();
   }
 
   /** Place order. **/
   public void placeOrder(Order order) {
-    if (table != null) {
-      // table.addOrder(order);
+    if (order == null || table == null) {
       return;
     }
+
+    order.setTable(table);
+    order.setStatus(OrderStatus.PENDING);
+
+    // TODO: table.addOrder(order); --> in table class??
+
+    Waiter waiter = table.getWaiter();
+    if (waiter == null) {
+      return;
+    }
+
+    waiter.addAlert(new Alert(AlertType.ORDER, table));
+    // TODO: waiter.confirmOrder()
   }
 
   /** Call waiter. **/
   public void callWaiter() {
-    // will finish later because of table/waiter
+    // TODO: will finish later because of waiter class
+    if (table == null) {
+      return;
+    }
+
+    Waiter waiter = table.getWaiter();
+    if (waiter == null) {
+      return;
+    }
+
+    Alert alert = new Alert(AlertType.CALL_WAITER, table);
+    waiter.addAlert(alert);
   }
+
 
 
 
@@ -54,11 +80,11 @@ public class Customer {
     this.id = id;
   }
 
-  public Table getTable() {
+  public RestaurantTable getTable() {
     return table;
   }
 
-  public void setTable(Table table) {
+  public void setTable(RestaurantTable table) {
     this.table = table;
   }
 
