@@ -94,7 +94,7 @@ public class OrderTest {
     RestaurantTable testTable = new RestaurantTable(1, waiter);
     testTable.setWaiter(waiter);
     Order testOrder = new Order(2, testTable);
-    MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);
+    MenuItem menuItem1 = new MenuItem(1l, "HUGE burger", "main", 9999, 10.99, 1);
 
     testOrder.addItem(menuItem1, 2);
 

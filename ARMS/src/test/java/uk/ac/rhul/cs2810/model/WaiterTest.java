@@ -14,7 +14,7 @@ public class WaiterTest {
   private MenuItem item1;
   private MenuItem item2;
   private Menu menu1;
-  private Table table1;
+  private RestaurantTable table1;
   private Order order1;
   private Order order2;
   private Alert alert1;
@@ -23,12 +23,12 @@ public class WaiterTest {
   @BeforeEach
   void setUp() {
     waiter1 = new Waiter("First Last", false);
-    item1 = new MenuItem(1, "test", "main", 20, 5.00, 5);
-    item2 = new MenuItem(0, "sigma sigma", "main", 50, 1.00, 2);
+    item1 = new MenuItem(1l, "test", "main", 20, 5.00, 5);
+    item2 = new MenuItem(0l, "sigma sigma", "main", 50, 1.00, 2);
     menu1 = new Menu();
     menu1.addItem(item2);
     menu1.addItem(item1);
-    table1 = new Table();
+    table1 = new RestaurantTable();
     order1 = new Order(1, table1);
     order2 = new Order(2, table1);
     alert1 = new Alert(AlertType.CALL_WAITER, table1);
