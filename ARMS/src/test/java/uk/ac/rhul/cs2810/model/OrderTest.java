@@ -1,6 +1,9 @@
 package uk.ac.rhul.cs2810.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.time.LocalDateTime;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -107,6 +110,26 @@ public class OrderTest {
     // TEST 3 : Removing more than the current quantity should remove the item entirely
     testOrder.removeItem(menuItem, 10);
     assertEquals(0, testOrder.getItems().size());
+  }
+
+  @Test
+  public void orderTimeTest() {
+    Table testTable = new Table(1);
+    Order testOrder = new Order(2, testTable);
+    
+    // TEST 1 : Initial state check
+    // This ensures the orderTime starts as null before being set
+    assertEquals(null, testOrder.getOrderTime());
+
+    // TEST 2 : Setting and getting a specific time
+    LocalDateTime now = LocalDateTime.now();
+    testOrder.setOrderTime(now);
+    assertEquals(now, testOrder.getOrderTime());
+    
+    // TEST 3 : Overwriting with a new time
+    LocalDateTime later = now.plusHours(1);
+    testOrder.setOrderTime(later);
+    assertEquals(later, testOrder.getOrderTime());
   }
 
   @Test

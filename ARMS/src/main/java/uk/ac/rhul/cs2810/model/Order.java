@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.model;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,7 +12,7 @@ public class Order {
   Table table;
   private List<OrderItem> items;
   OrderStatus status;
-  // DateTime orderTime;
+  LocalDateTime orderTime;
   // DateTime deliveryTime
 
   /**
@@ -128,6 +129,24 @@ public class Order {
    */
   public void setId(int id) {
     this.id = id;
+  }
+
+  /**
+   * Getter method for the order time.
+   *
+   * @return LocalDateTime of when the order was placed
+   */
+  public LocalDateTime getOrderTime() {
+    return orderTime;
+  }
+
+  /**
+   * Setter method for the order time.
+   *
+   * @param orderTime to set the time to
+   */
+  public void setOrderTime(LocalDateTime orderTime) {
+    this.orderTime = orderTime;
   }
 
   /**
