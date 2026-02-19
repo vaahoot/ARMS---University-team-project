@@ -5,8 +5,9 @@ import org.springframework.stereotype.Repository;
 import uk.ac.rhul.cs2810.model.MenuItem;
 
 /**
- * GradeRepository interface.
+ * MenuItemRepository interface.
  */
 @Repository
 public interface MenuItemRepository extends CrudRepository<MenuItem, Long> {
+
 }
