@@ -73,7 +73,7 @@ public class Menu {
    * Remove an item from the menu.
    *
    * @param item the item to be removed.
-   * @returns true if the item was removed successfuly, false if the item wasn't found.
+   * @return true if the item was removed successfuly, false if the item wasn't found.
    */
   public boolean removeItem(MenuItem item) {
     return items.remove(item);

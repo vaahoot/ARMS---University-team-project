@@ -11,7 +11,7 @@ public class OrderItemTest {
   @Test
   public void constructorTest() {
     OrderItem emptyOrder = new OrderItem();
-    MenuItem menuItem1 = new MenuItem(1, "HUGE burger", "main", 9999, 10.99, 1);
+    MenuItem menuItem1 = new MenuItem(1l, "HUGE burger", "main", 9999, 10.99, 1);
     emptyOrder.setItem(menuItem1);
 
     // TEST 1 : checkin that setting items correctly functions.
