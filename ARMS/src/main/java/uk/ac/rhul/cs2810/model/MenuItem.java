@@ -1,22 +1,44 @@
 package uk.ac.rhul.cs2810.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Class used for items on the menu.
  */
+@Entity
+@Table(name = "menu_item")
 public class MenuItem {
-  private int id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
   private String name;
   private String category;
   private int calories;
   private double price;
   private boolean available;
 
-  private List<String> ingredients;
-  private List<String> allergens;
-  private List<String> dietaryTags;
+  @ManyToMany()
+  @JoinTable(
+      name = "menu_item_allergen",
+      joinColumns = @JoinColumn(name = "item_id"),
+      inverseJoinColumns = @JoinColumn(name = "allergen_id")
+  )
+  private List<Allergen> allergens = new ArrayList<>();
+
+  @ManyToMany()
+  @JoinTable(name = "menu_item_dietary_tag", joinColumns = @JoinColumn(name = "item_id"),
+      inverseJoinColumns = @JoinColumn(name = "tag_id"))
+  private List<DietaryTag> dietaryTags = new ArrayList<>();
 
   private int prepTimeSecs;
 
@@ -33,10 +55,9 @@ public class MenuItem {
    * @param category item category (e.g. main).
    * @param calories calories in Kcal.
    * @param price item price.
-   * @param prepTimeSecs preparation time in seconds.
+   * @param prepTime preparation time in minutes.
    */
-  public MenuItem(int id, String name, String category, int calories, double price,
-      int prepTimeSecs) {
+  public MenuItem(Long id, String name, String category, int calories, double price, int prepTime) {
     this.id = id;
     this.name = name;
     this.category = category;
@@ -45,10 +66,6 @@ public class MenuItem {
     this.prepTimeSecs = prepTimeSecs;
 
     this.available = true;
-
-    this.ingredients = new ArrayList<>();
-    this.allergens = new ArrayList<>();
-    this.dietaryTags = new ArrayList<>();
   }
 
   /**
@@ -63,19 +80,8 @@ public class MenuItem {
     if (allergens.size() > 0) {
       info.append("Allergens: ");
       for (int i = 0; i < allergens.size(); i++) {
-        info.append(allergens.get(i));
+        info.append(allergens.get(i).getName());
         if (i < allergens.size() - 1) {
-          info.append(", ");
-        }
-      }
-      info.append("\n");
-    }
-
-    if (ingredients.size() > 0) {
-      info.append("Ingredients: ");
-      for (int i = 0; i < ingredients.size(); i++) {
-        info.append(ingredients.get(i));
-        if (i < ingredients.size() - 1) {
           info.append(", ");
         }
       }
@@ -85,7 +91,7 @@ public class MenuItem {
     if (dietaryTags.size() > 0) {
       info.append("Dietary Tags: ");
       for (int i = 0; i < dietaryTags.size(); i++) {
-        info.append(dietaryTags.get(i));
+        info.append(dietaryTags.get(i).getName());
         if (i < dietaryTags.size() - 1) {
           info.append(", ");
         }
@@ -97,11 +103,11 @@ public class MenuItem {
 
   // GETTERS AND SETTERS.
 
-  public int getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(int id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
@@ -133,7 +139,7 @@ public class MenuItem {
     return this.price;
   }
 
-  public void setPrice(float price) {
+  public void setPrice(double price) {
     this.price = price;
   }
 
@@ -159,27 +165,19 @@ public class MenuItem {
     this.prepTimeSecs = prepTimeSecs;
   }
 
-  public void addIngredient(String ingredient) {
-    this.ingredients.add(ingredient);
-  }
-
-  public void addAllergen(String allergen) {
+  public void addAllergen(Allergen allergen) {
     this.allergens.add(allergen);
   }
 
-  public void addDietaryTag(String tag) {
-    this.dietaryTags.add(tag);
-  }
-
-  public List<String> getIngredients() {
-    return this.ingredients;
-  }
-
-  public List<String> getAllergens() {
+  public List<Allergen> getAllergens() {
     return this.allergens;
   }
 
-  public List<String> getDietaryTags() {
+  public void addDietaryTag(DietaryTag tag) {
+    this.dietaryTags.add(tag);
+  }
+
+  public List<DietaryTag> getDietaryTags() {
     return this.dietaryTags;
   }
 }
