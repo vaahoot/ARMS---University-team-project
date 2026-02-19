@@ -15,7 +15,7 @@ public class KitchenStaff extends Staff {
 
   /**
    * Constructor for Kitchen Staff.
-   * 
+   *
    * @param name the name of the kitchen staff member
    * @param isWorking whether the kitchen staff member is working
    */
