@@ -57,9 +57,7 @@ public class Menu {
    * @return a list of items that are currently available.
    */
   public List<MenuItem> listAvailableItems() {
-    return items.stream()
-      .filter(MenuItem::isAvailable)
-      .collect(Collectors.toList());
+    return items.stream().filter(MenuItem::isAvailable).collect(Collectors.toList());
   }
 
   // GETTERS AND SETTERS.
@@ -69,5 +67,15 @@ public class Menu {
 
   public void addItem(MenuItem item) {
     this.items.add(item);
+  }
+
+  /**
+   * Remove an item from the menu.
+   *
+   * @param item the item to be removed.
+   * @returns true if the item was removed successfuly, false if the item wasn't found.
+   */
+  public boolean removeItem(MenuItem item) {
+    return items.remove(item);
   }
 }

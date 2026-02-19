@@ -6,7 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 
 /**
  * Unit tests for MenuItem.
-*/
+ */
 public class MenuItemTest {
   private MenuItem item;
   private Allergen allergen;

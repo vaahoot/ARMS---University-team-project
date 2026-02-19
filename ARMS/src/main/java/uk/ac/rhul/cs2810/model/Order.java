@@ -1,5 +1,7 @@
 package uk.ac.rhul.cs2810.model;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 // import jakarta.persistence.Entity;
 // import jakarta.persistence.GeneratedValue;
 // import jakarta.persistence.Id;
@@ -8,11 +10,13 @@ package uk.ac.rhul.cs2810.model;
 // import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
+import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 
 /**
  * Class which contains Order information.
  */
 // @Entity
+// @Table (name = "resturant_order")
 public class Order {
   // @Id
   // @GeneratedValue
@@ -20,13 +24,17 @@ public class Order {
 
   // @ManyToOne
   // @JoinColumn(name = "table_id")
-  private Table table;
+  private RestaurantTable table;
+
+  // @ManyToOne
+  // @JoinColumn(name = "customer_id")
+  private Customer customer;
 
   // @OneToMany // (mappedBy "resturant_order")
   private List<OrderItem> items;
   private OrderStatus status;
-  // DateTime orderTime;
-  // DateTime deliveryTime
+
+  private LocalDateTime orderTime;
 
   /**
    * Empty constructor class.
@@ -39,13 +47,13 @@ public class Order {
    * @param id of table
    * @param table The pointer to the tables Table class
    */
-  public Order(int id, Table table) {
+  public Order(int id, RestaurantTable table) {
     this.id = id;
     this.table = table;
     this.items = new ArrayList<OrderItem>();
     status = OrderStatus.PENDING;
 
-    // ordertime stuff
+    orderTime = null;
   }
 
   // METHODS
@@ -56,13 +64,16 @@ public class Order {
    * @param MenuItem to add to order
    * @param int of quantity
    */
-  void addItem(MenuItem item, int quantity) {
-    if (item == null || quantity <= 0) {
+  void addItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
+    if (item == null) {
+      throw new NoMenuItemAvailable("No Menu Item Specified!");
+    }
+    if (quantity <= 0) {
       return;
     }
     for (OrderItem orderItem : items) {
       if (orderItem.getItem().equals(item)) {
-        orderItem.setQuantity(orderItem.getQuantity() + 1);
+        orderItem.setQuantity(orderItem.getQuantity() + quantity);
         return;
       }
     }
@@ -78,7 +89,7 @@ public class Order {
    * @param MenuItem to remove
    * @param int of quantity
    */
-  void removeItem(MenuItem item, int quantity) {
+  void removeItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
     if (item != null) {
       for (OrderItem itemToRemove : items) {
         if (itemToRemove.getItem().equals(item)) {
@@ -91,7 +102,7 @@ public class Order {
         }
       }
     }
-
+    throw new NoMenuItemAvailable("Menu Item not found!");
   }
 
   /**
@@ -102,11 +113,7 @@ public class Order {
   double calculateTotal() {
     double total = 0.0;
     for (OrderItem item : items) {
-      if (item.getQuantity() <= 0) {
-        total += 0;
-      } else {
-        total += (item.getItem().getPrice() * item.getQuantity());
-      }
+      total += (item.getItem().getPrice() * item.getQuantity());
     }
 
     // force 2dp
@@ -119,11 +126,11 @@ public class Order {
    * Method to submit an order.
    */
   void submitOrder() {
-    // UNCOMMENT WHEN WAITERSTAFF EXISTS
-    /*
-     * Waiter waiterToSend = table.getAssignedWaiter(); waiterToSend.getReadyOrders().add(this);
-     * setStatus(OrderStatus.PENDING);
-     */
+    Waiter waiterToSend = table.getWaiter();
+    waiterToSend.getReadyOrders().add(this);
+    setStatus(OrderStatus.PENDING);
+    orderTime = LocalDateTime.now();
+
   }
 
   // GETTERS & SETTERS
@@ -150,7 +157,7 @@ public class Order {
    *
    * @return table class the table's assigned to
    */
-  public Table getTable() {
+  public RestaurantTable getTable() {
     return table;
   }
 
@@ -159,7 +166,7 @@ public class Order {
    *
    * @param table to change the class pointer to
    */
-  public void setTable(Table table) {
+  public void setTable(RestaurantTable table) {
     this.table = table;
   }
 
@@ -199,6 +206,41 @@ public class Order {
     this.status = status;
   }
 
+  /**
+   * Getter method for the orders customer.
+   *
+   * @return customer of the order
+   */
+  public Customer getCustomer() {
+    return customer;
+  }
 
+  /**
+   * Setter method for the orders customer.
+   *
+   * @param customer to change to
+   */
+  public void setCustomer(Customer customer) {
+    this.customer = customer;
+  }
+
+  /**
+   * Setter method for the time of the order.
+   *
+   * @param time of the order
+   */
+  public void setOrderTime(LocalDateTime time) {
+    orderTime = time;
+  }
+
+
+  /**
+   * Getter method for the time of order.
+   *
+   * @return orderTime of the order placed
+   */
+  public LocalDateTime getOrderTime() {
+    return orderTime;
+  }
 
 }

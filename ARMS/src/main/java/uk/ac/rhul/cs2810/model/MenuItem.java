@@ -40,7 +40,7 @@ public class MenuItem {
       inverseJoinColumns = @JoinColumn(name = "tag_id"))
   private List<DietaryTag> dietaryTags = new ArrayList<>();
 
-  private int prepTime;
+  private int prepTimeSecs;
 
   /**
    * Empty Constructor.
@@ -63,7 +63,7 @@ public class MenuItem {
     this.category = category;
     this.calories = calories;
     this.price = price;
-    this.prepTime = prepTime;
+    this.prepTimeSecs = prepTimeSecs;
 
     this.available = true;
   }
@@ -151,17 +151,18 @@ public class MenuItem {
     this.available = available;
   }
 
-  public int getPrepTime() {
-    return prepTime;
+  public int getPrepTimeSecs() {
+    return prepTimeSecs;
   }
+
 
   /**
    * Set preparation time.
    *
-   * @param prepTime in minutes.
+   * @param prepTimeSecs time in seconds to make item
    */
-  public void setPrepTime(int prepTime) {
-    this.prepTime = prepTime;
+  public void setPrepTimeSecs(int prepTimeSecs) {
+    this.prepTimeSecs = prepTimeSecs;
   }
 
   public void addAllergen(Allergen allergen) {

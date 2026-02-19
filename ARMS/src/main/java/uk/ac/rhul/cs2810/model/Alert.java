@@ -7,13 +7,13 @@ public class Alert {
 
   private AlertType type;
   private int id;
-  private Table table;
+  private RestaurantTable table;
   // private final LocalDateTime time;
 
   private static int nextId = 1;
 
   /** Constructor. **/
-  public Alert(AlertType type, Table table) {
+  public Alert(AlertType type, RestaurantTable table) {
     this.type = type;
     this.id = nextId;
     this.table = table;
@@ -28,7 +28,7 @@ public class Alert {
     return id;
   }
 
-  public Table getTable() {
+  public RestaurantTable getTable() {
     return table;
   }
 

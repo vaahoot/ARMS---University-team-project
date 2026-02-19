@@ -7,7 +7,7 @@ public class Customer {
 
   private int id;
   private String name;
-  private Table table;
+  private RestaurantTable table;
 
 
 
@@ -15,7 +15,7 @@ public class Customer {
   public Customer() {}
 
   /** Constructor. **/
-  public Customer(int id, String name, Table table) {
+  public Customer(int id, String name, RestaurantTable table) {
     this.id = id;
     this.name = name;
     this.table = table;
@@ -54,11 +54,11 @@ public class Customer {
     this.id = id;
   }
 
-  public Table getTable() {
+  public RestaurantTable getTable() {
     return table;
   }
 
-  public void setTable(Table table) {
+  public void setTable(RestaurantTable table) {
     this.table = table;
   }
 

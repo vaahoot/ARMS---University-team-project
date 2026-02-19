@@ -63,4 +63,11 @@ public class MenuTest {
 
     assertEquals(salad.getName(), menu.listAvailableItems().get(0).getName());
   }
+
+  // REMOVE ITEMS.
+  @Test
+  void removeItemTest() {
+    menu.removeItem(soup);
+    assertEquals(1, menu.getItems().size());
+  }
 }
