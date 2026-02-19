@@ -38,7 +38,7 @@ public class KitchenStaff extends Staff {
 
   /**
    * Updates the status of current order.
-   * 
+   *
    * @param status the new status to set the current order to.
    */
   public void updateStatus(OrderStatus status) {
@@ -47,7 +47,7 @@ public class KitchenStaff extends Staff {
 
   /**
    * Returns the time an order is given.
-   * 
+   *
    * @param order the order to retrieve the time for
    * @return the LocalDateTime the order was placed
    */
@@ -58,7 +58,7 @@ public class KitchenStaff extends Staff {
   /**
    * Confirms the given order by setting it as the current order and updating its order status to
    * PREPARING.
-   * 
+   *
    * @param order the order to be confirmed
    */
   public void confirmOrder(Order order) {
@@ -69,7 +69,7 @@ public class KitchenStaff extends Staff {
 
   /**
    * Returns the current order assigned to a kitchen staff member.
-   * 
+   *
    * @return the current order
    */
   public Order getCurrentOrder() {
@@ -78,7 +78,7 @@ public class KitchenStaff extends Staff {
 
   /**
    * Sets the current order assigned to a kitchen staff member.
-   * 
+   *
    * @param currentOrder the order to assign
    */
 
