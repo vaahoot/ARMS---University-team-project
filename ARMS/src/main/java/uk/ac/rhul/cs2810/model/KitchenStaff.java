@@ -1,5 +1,7 @@
 package uk.ac.rhul.cs2810.model;
 
+import java.time.LocalDateTime;
+
 /**
  * Staff inherited class for kitchen staff.
  */
@@ -43,6 +45,26 @@ public class KitchenStaff extends Staff {
     currentOrder.setStatus(status);
   }
 
+  /**
+   * Returns the time an order is given.
+   * 
+   * @param order the order to retrieve the time for
+   * @return the LocalDateTime the order was placed
+   */
+  public LocalDateTime getOrderTime(Order order) {
+    return order.getOrderTime();
+  }
+
+  /**
+   * Confirms the given order by setting it as the current order and updating its order status to
+   * PREPARING.
+   * 
+   * @param order the order to be confirmed
+   */
+  public void confirmOrder(Order order) {
+    this.currentOrder = order;
+    order.setStatus(OrderStatus.PREPARING);
+  }
 
 
   /**

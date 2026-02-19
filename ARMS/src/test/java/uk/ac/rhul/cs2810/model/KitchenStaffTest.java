@@ -1,6 +1,7 @@
 package uk.ac.rhul.cs2810.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -54,5 +55,27 @@ public class KitchenStaffTest {
     assertEquals(OrderStatus.READY, order.getStatus());
   }
 
+  @Test
+  public void confirmOrderTest() {
+    KitchenStaff staff = new KitchenStaff("test1", true);
+    Order order = new Order();
 
+    staff.confirmOrder(order);
+
+    assertEquals(order, staff.getCurrentOrder());
+    assertEquals(OrderStatus.PREPARING, order.getStatus());
+  }
+
+  @Test
+  public void getOrderTimeTest() {
+    KitchenStaff staff = new KitchenStaff();
+    Order order = new Order();
+
+    LocalDateTime now = LocalDateTime.now();
+    order.setOrderTime(now);
+
+    assertEquals(now, staff.getOrderTime(order));
+  }
 }
+
+
