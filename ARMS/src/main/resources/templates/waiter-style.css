@@ -1,0 +1,125 @@
+.waiter-view .menu-item:hover {
+    background-color: #f8f9fa;
+    padding: 15px;
+    margin: -15px -15px 10px -15px;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+    cursor: default;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transform: none;
+}
+
+.waiter-view .item-hover-details {
+    display: none !important;
+}
+
+/* Waiter Action Bar */
+.waiter-action-bar {
+    display: flex;
+    gap: 15px;
+    margin: 30px 0 20px;
+    padding: 20px 0;
+    border-top: 2px solid #ecf0f1;
+    border-bottom: 2px solid #ecf0f1;
+}
+
+.sync-btn, .reset-btn {
+    flex: 1;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 1rem;
+    transition: all 0.2s;
+    font-family: 'Georgia', serif;
+}
+
+.sync-btn {
+    background: #2c3e2f;
+    color: white;
+}
+
+.sync-btn:hover:not(:disabled) {
+    background: #3a5241;
+    transform: translateY(-2px);
+}
+
+.sync-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.reset-btn {
+    background: #ecf0f1;
+    color: #7f8c8d;
+    border: 1px solid #bdc3c7;
+}
+
+.reset-btn:hover {
+    background: #bdc3c7;
+    color: #2c3e50;
+}
+
+/* Waiter Controls Inside Menu Items */
+.item-waiter-controls {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+    align-items: center;
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+}
+
+.waiter-view .menu-item:hover .item-waiter-controls {
+    opacity: 1;
+}
+
+.availability-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #2c3e50;
+}
+
+.item-toggle {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: #2c3e2f;
+}
+
+.toggle-label {
+    user-select: none;
+}
+
+.edit-item-btn {
+    background: none;
+    border: 1px solid #bdc3c7;
+    padding: 4px 12px;
+    border-radius: 4px;
+    color: #7f8c8d;
+    cursor: pointer;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s;
+    font-family: 'Georgia', serif;
+}
+
+.edit-item-btn:hover {
+    background: #ecf0f1;
+    color: #2c3e50;
+    border-color: #95a5a6;
+}
+
+.waiter-view .basket-icon {
+    display: none;
+}
