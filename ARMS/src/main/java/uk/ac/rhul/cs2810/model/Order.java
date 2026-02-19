@@ -31,7 +31,7 @@ public class Order {
   @JoinColumn(name = "customer_id")
   private Customer customer;
 
-  @OneToMany(mappedBy = "resturant_order")
+  @OneToMany(mappedBy = "order")
   private List<OrderItem> items;
   private OrderStatus status;
 

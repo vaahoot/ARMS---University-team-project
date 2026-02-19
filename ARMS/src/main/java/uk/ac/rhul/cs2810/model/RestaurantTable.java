@@ -1,10 +1,26 @@
 package uk.ac.rhul.cs2810.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
 /**
  * Class for a table in the restaurant.
  */
+@Entity
+@Table(name = "dining_table")
 public class RestaurantTable {
-  private int id; // Table number
+  @Id
+  @GeneratedValue
+  private long id; // Table number
+
+  // @ManyToOne
+  // @JoinColumn(name = "staff_id")
+  @Transient // remove when waiter added
   private Waiter waiter;
 
   /**
@@ -23,11 +39,11 @@ public class RestaurantTable {
   }
 
   // Getters and Setters.
-  public int getId() {
+  public long getId() {
     return id;
   }
 
-  public void setId(int id) {
+  public void setId(long id) {
     this.id = id;
   }
 
