@@ -72,6 +72,44 @@ public class OrderTest {
   }
 
   @Test
+  public void exceptionAndEdgeCaseTest() {
+    Table testTable = new Table(1);
+    Order testOrder = new Order(2, testTable);
+    MenuItem menuItem = new MenuItem("Small Chips", 100, 2.50, 3);
+
+    // TEST 1 : Adding 0 or negative quantity should not add to the list
+    testOrder.addItem(menuItem, 0);
+    testOrder.addItem(menuItem, -5);
+    assertEquals(0, testOrder.getItems().size(), "Order list should remain empty for invalid quantities.");
+
+    // TEST 2 : Removing an item that isn't in the order
+
+    testOrder.removeItem(menuItem, 1);
+    assertEquals(0, testOrder.getItems().size());
+  }
+
+  @Test
+  public void quantityUpdateTest() {
+    Table testTable = new Table(1);
+    Order testOrder = new Order(2, testTable);
+    MenuItem menuItem = new MenuItem("Cola", 50, 1.50, 4);
+
+    // TEST 1 : Increasing quantity of an existing item
+    testOrder.addItem(menuItem, 2);
+    testOrder.addItem(menuItem, 3);
+    assertEquals(1, testOrder.getItems().size());
+ 
+
+    // TEST 2 : Decreasing quantity via removeItem
+    testOrder.removeItem(menuItem, 2);
+    assertEquals(1, testOrder.getItems().size()); // Item should still exist (quantity 3)
+
+    // TEST 3 : Removing more than the current quantity should remove the item entirely
+    testOrder.removeItem(menuItem, 10);
+    assertEquals(0, testOrder.getItems().size());
+  }
+
+  @Test
   public void sendOrderTest() {
     // IMPORT WHEN WAITERSTAFF EXISTS
     /*
