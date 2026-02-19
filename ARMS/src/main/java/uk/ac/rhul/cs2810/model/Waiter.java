@@ -19,6 +19,18 @@ public class Waiter extends Staff {
   }
 
   /**
+   * Constructor for Waiter using the inherited staff class parameters.
+   *
+   * @param name String for the Waiter's name.
+   * @param isWorking Availability of the Waiter.
+   */
+  public Waiter(String name, boolean isWorking) {
+    super(name, isWorking);
+    this.readyOrders = new ArrayList<Order>();
+    this.alerts = new ArrayList<Alert>();
+  }
+
+  /**
    * Method to update the availability of an item in the menu.
    *
    * @param availability The availability boolean to change.
@@ -27,26 +39,42 @@ public class Waiter extends Staff {
   public void updateAvailability(boolean availability, MenuItem item) {
     item.setAvailable(availability);
   }
+
+  /**
+   * Method to retrieve MenuItem from a Menu object and a id.
+   *
+   * @param menu Menu object to find the MenuItem from.
+   * @param id Id object of the MenuItem to find.
+   */
+  public MenuItem getMenuItem(Menu menu, int id) {
+    List<MenuItem> menuItems = new ArrayList<MenuItem>();
+    menuItems = menu.getItems();
+    MenuItem endItem = null;
+    for (MenuItem x : menuItems) {
+      if (x.getId() == id) {
+        endItem = x;
+        break;
+      }
+    }
+    return endItem;
+  }
+
   /*
-   * METHOD TO BE COMPLETED AFTER MENU ITEM HAS AN GET ID FUNCTION. /** Method to retrieve MenuItem
-   * from a Menu object and a id.
+   * Method to set the old item to the new item. TODO: completely change this after.
+   *
+   * @param oldItem old MenuItem object to update.
    * 
-   * @param menu
+   * @param newItem new MenuItem object to update in place.
    * 
-   * @param id
-   * 
-   * public MenuItem getMenuItem(Menu menu, int id) { List<MenuItem> menuItems = new
-   * ArrayList<MenuItem>(); menuItems = menu.getItems(); for (MenuItem x: menuItems) { if x.getId()
-   * } }
-   * 
-   * ANOTHER METHOD TO BE COMPLETED public void updateMenuItem(MenuItem oldItem, MenuItem newItem)
-   * {}
+   * public void updateMenuItem(MenuItem oldItem, MenuItem newItem) { // TODO: once Menu gets the
+   * ability to remove items. } }
    */
 
   /**
    * Method to order the status of the order.
    *
    * @param order Order object to update.
+   * 
    * @param status OrderStatus enum to update item to.
    */
   public void updateOrderStatus(Order order, OrderStatus status) {
@@ -61,9 +89,13 @@ public class Waiter extends Staff {
   public void confirmOrder(Order order) {
     order.setStatus(OrderStatus.SENT);
   }
+
   /*
-   * public orderTime getOrderTime(Order order) { order.get }
+   * TODO: update once order gets a relevant time attribute. public DateTime getOrderTime(Order
+   * order) {
+   * }
    */
+
 
   public List<Order> getReadyOrders() {
     return readyOrders;
@@ -73,11 +105,47 @@ public class Waiter extends Staff {
     this.readyOrders = readyOrders;
   }
 
+  /**
+   * Method to add a order object to readyOrders list.
+   *
+   * @param order Order object to add.
+   */
+  public void addReadyOrder(Order order) {
+    readyOrders.add(order);
+  }
+
+  /**
+   * Method to remove a specific order object from readyOrders list.
+   *
+   * @param order Order object to remove.
+   */
+  public void removeReadyOrder(Order order) {
+    readyOrders.remove(order);
+  }
+
   public List<Alert> getAlerts() {
     return alerts;
   }
 
   public void setAlerts(List<Alert> alerts) {
     this.alerts = alerts;
+  }
+
+  /**
+   * Method to add a alert object to alerts list.
+   *
+   * @param alert Alert object to add.
+   */
+  public void addAlert(Alert alert) {
+    alerts.add(alert);
+  }
+
+  /**
+   * Method to remove a specific alert object from alerts list.
+   *
+   * @param alert Alert object to remove.
+   */
+  public void removeAlert(Alert alert) {
+    alerts.remove(alert);
   }
 }
