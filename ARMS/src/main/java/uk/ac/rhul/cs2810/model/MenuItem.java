@@ -3,6 +3,9 @@ package uk.ac.rhul.cs2810.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
@@ -24,9 +27,21 @@ public class MenuItem {
   private double price;
   private boolean available;
 
-  private List<String> ingredients;
-  private List<String> allergens;
-  private List<String> dietaryTags;
+  @ManyToMany()
+  @JoinTable(
+    name = "menu_item_allergen",             // The name of your link table in SQL
+    joinColumns = @JoinColumn(name = "item_id"),      // The column in link table pointing to MenuItem
+    inverseJoinColumns = @JoinColumn(name = "allergen_id") // The column pointing to Allergen
+  )
+  private List<Allergen> allergens = new ArrayList<>();
+
+  @ManyToMany()
+  @JoinTable(
+    name = "menu_item_dietary_tag",
+    joinColumns = @JoinColumn(name = "item_id"),
+    inverseJoinColumns = @JoinColumn(name = "tag_id")
+  )
+  private List<DietaryTag> dietaryTags = new ArrayList<>();
 
   private int prepTime;
 
@@ -54,10 +69,6 @@ public class MenuItem {
     this.prepTime = prepTime;
 
     this.available = true;
-
-    this.ingredients = new ArrayList<>();
-    this.allergens = new ArrayList<>();
-    this.dietaryTags = new ArrayList<>();
   }
 
   /**
@@ -72,19 +83,8 @@ public class MenuItem {
     if (allergens.size() > 0) {
       info.append("Allergens: ");
       for (int i = 0; i < allergens.size(); i++) {
-        info.append(allergens.get(i));
+        info.append(allergens.get(i).getName());
         if (i < allergens.size() - 1) {
-          info.append(", ");
-        }
-      }
-      info.append("\n");
-    }
-
-    if (ingredients.size() > 0) {
-      info.append("Ingredients: ");
-      for (int i = 0; i < ingredients.size(); i++) {
-        info.append(ingredients.get(i));
-        if (i < ingredients.size() - 1) {
           info.append(", ");
         }
       }
@@ -94,7 +94,7 @@ public class MenuItem {
     if (dietaryTags.size() > 0) {
       info.append("Dietary Tags: ");
       for (int i = 0; i < dietaryTags.size(); i++) {
-        info.append(dietaryTags.get(i));
+        info.append(dietaryTags.get(i).getName());
         if (i < dietaryTags.size() - 1) {
           info.append(", ");
         }
@@ -142,7 +142,7 @@ public class MenuItem {
     return this.price;
   }
 
-  public void setPrice(float price) {
+  public void setPrice(double price) {
     this.price = price;
   }
 
@@ -167,27 +167,19 @@ public class MenuItem {
     this.prepTime = prepTime;
   }
 
-  public void addIngredient(String ingredient) {
-    this.ingredients.add(ingredient);
-  }
-
-  public void addAllergen(String allergen) {
+  public void addAllergen(Allergen allergen) {
     this.allergens.add(allergen);
   }
 
-  public void addDietaryTag(String tag) {
-    this.dietaryTags.add(tag);
-  }
-
-  public List<String> getIngredients() {
-    return this.ingredients;
-  }
-
-  public List<String> getAllergens() {
+  public List<Allergen> getAllergens() {
     return this.allergens;
   }
 
-  public List<String> getDietaryTags() {
+  public void addDietaryTag(DietaryTag tag) {
+    this.dietaryTags.add(tag);
+  }
+
+  public List<DietaryTag> getDietaryTags() {
     return this.dietaryTags;
   }
 }
