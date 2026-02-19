@@ -33,7 +33,7 @@ public class MenuItem {
    * @param category item category (e.g. main).
    * @param calories calories in Kcal.
    * @param price item price.
-   * @param prepTime preparation time in minutes.
+   * @param prepTime preparation time in seconds.
    */
   public MenuItem(int id, String name, String category, int calories, double price,
       int prepTime) {
