@@ -1,0 +1,66 @@
+const ENDPOINT = "/menuItems";
+
+async function loadMenu() {
+  const response = await fetch(ENDPOINT);
+  const data = await response.json();
+  const menuItems = data._embedded.menuItems;
+
+  const starter = document.getElementById('starters-container');
+  const main = document.getElementById('mains-container');
+  const dessert = document.getElementById('desserts-container');
+  const drink = document.getElementById('drinks-container');
+
+  starter.innerHTML = '';
+  main.innerHTML = '';
+  dessert.innerHTML = '';
+  drink.innerHTML = '';
+
+  menuItems.forEach(item => {
+    const checkAvailability = item.available ? "" : "unavailable";
+
+    const addToCartButton = `
+          <div class="item-hover-details">
+              <div class="item-bottom-row">
+                  <button class="add-to-cart-btn">
+                      <i class="fas fa-shopping-basket">Add to Cart</i>
+                  </button>
+              </div>
+          </div>
+    `;
+
+    const itemHTML = `
+          <div class="menu-item ">
+            <div class="item-left ${checkAvailability}">
+              <h4 class="item-name">${item.name}</h4>
+              <p class="item-description">${item.calories} Cal | Prep Time: ${item.prepTime}m</p>
+
+              ${item.available ? addToCartButton : ""}
+            </div>
+            <div class="item-price ${checkAvailability}">
+              ${item.available ? `£${item.price.toFixed(2)}` : `<span>SOLD OUT</span>`}
+            </div>
+          </div>
+        `;
+
+    const category = item.category.toLowerCase();
+    console.log(category);
+
+    switch (category) {
+      case 'starter':
+        starter.innerHTML += itemHTML;
+        break;
+      case 'main':
+        main.innerHTML += itemHTML;
+        break;
+      case 'dessert':
+        dessert.innerHTML += itemHTML;
+        break;
+      case 'drink':
+        drink.innerHTML += itemHTML;
+        break;
+    }
+  });
+}
+
+loadMenu();
+
