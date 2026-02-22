@@ -68,11 +68,23 @@ body {
     justify-content: space-between;
     align-items: flex-start;
     margin-bottom: 25px;
-    padding-bottom: 25px;
+    padding: 20px;
     border-bottom: 1px dashed #ecf0f1;
     position: relative;
-    transition: all 0.3s ease;
-    
+    transition: all 0.6s ease;
+}
+
+/* Hover Effect */
+.menu-item:not(:has(.unavailable)):hover {
+    background-color: #f8f9fa;
+    /*padding: 15px;
+    margin: -15px -15px 10px -15px;*/
+    border-radius: 4px;
+    transition: all 0.4s ease;
+    cursor: pointer;
+    transform: scale(1.02);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    z-index: 5;
 }
 
 .item-left {
@@ -102,8 +114,8 @@ body {
 }
 
 /* Placeholder */
-.placeholder-text {
-    color: #bdc3c7;
+.unavailable {
+    opacity: 0.5;
     font-style: italic;
 }
 
@@ -117,18 +129,6 @@ body {
     font-size: 0.9rem;
 }
 
-/* Hover Effect */
-.menu-item:hover {
-    background-color: #f8f9fa;
-    padding: 15px;
-    margin: -15px -15px 10px -15px;
-    border-radius: 4px;
-    transition: background-color 0.2s ease;
-    cursor: pointer;
-    transform: scale(1.02);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-    z-index: 5;
-}
 
 .item-hover-details {
     display: none;
