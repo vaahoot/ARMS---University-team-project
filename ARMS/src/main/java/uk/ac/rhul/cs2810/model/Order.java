@@ -1,13 +1,14 @@
 package uk.ac.rhul.cs2810.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.time.Duration;
 import java.time.LocalDateTime;
-// import jakarta.persistence.Entity;
-// import jakarta.persistence.GeneratedValue;
-// import jakarta.persistence.Id;
-// import jakarta.persistence.JoinColumn;
-// import jakarta.persistence.ManyToOne;
-// import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
 import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
@@ -15,22 +16,22 @@ import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 /**
  * Class which contains Order information.
  */
-// @Entity
-// @Table (name = "resturant_order")
+@Entity
+@Table(name = "resturant_order")
 public class Order {
-  // @Id
-  // @GeneratedValue
-  private int id;
+  @Id
+  @GeneratedValue
+  private long id;
 
-  // @ManyToOne
-  // @JoinColumn(name = "table_id")
+  @ManyToOne
+  @JoinColumn(name = "table_id")
   private RestaurantTable table;
 
-  // @ManyToOne
-  // @JoinColumn(name = "customer_id")
+  @ManyToOne
+  @JoinColumn(name = "customer_id")
   private Customer customer;
 
-  // @OneToMany // (mappedBy "resturant_order")
+  @OneToMany(mappedBy = "order")
   private List<OrderItem> items;
   private OrderStatus status;
 
@@ -139,7 +140,7 @@ public class Order {
    *
    * @return id of the table number.
    */
-  public int getId() {
+  public long getId() {
     return id;
   }
 
@@ -148,7 +149,7 @@ public class Order {
    *
    * @param id to change to
    */
-  public void setId(int id) {
+  public void setId(long id) {
     this.id = id;
   }
 

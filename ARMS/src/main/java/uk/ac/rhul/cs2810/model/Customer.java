@@ -1,14 +1,28 @@
 package uk.ac.rhul.cs2810.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.util.List;
 
 /**
  * Class which contains customer information.
  */
+@Entity
+@Table(name = "customer")
 public class Customer {
 
+  @Id
+  @GeneratedValue
   private int id;
+
   private String name;
+
+  @ManyToOne
+  @JoinColumn(name = "table_id")
   private RestaurantTable table;
 
 
@@ -22,7 +36,6 @@ public class Customer {
     this.name = name;
     this.table = table;
   }
-
 
 
 
@@ -67,7 +80,6 @@ public class Customer {
     Alert alert = new Alert(AlertType.CALL_WAITER, table);
     waiter.addAlert(alert);
   }
-
 
 
 
