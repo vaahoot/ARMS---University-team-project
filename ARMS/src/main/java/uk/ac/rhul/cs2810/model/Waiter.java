@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.model;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,16 +60,17 @@ public class Waiter extends Staff {
     return endItem;
   }
 
-  /*
+  /**
    * Method to set the old item to the new item. TODO: completely change this after.
    *
    * @param oldItem old MenuItem object to update.
    * 
    * @param newItem new MenuItem object to update in place.
-   * 
-   * public void updateMenuItem(MenuItem oldItem, MenuItem newItem) { // TODO: once Menu gets the
-   * ability to remove items. } }
    */
+  public void updateMenuItem(MenuItem oldItem, MenuItem newItem, Menu currMenu) {
+    currMenu.removeItem(oldItem);
+    currMenu.addItem(newItem);
+  }
 
   /**
    * Method to order the status of the order.
@@ -90,11 +92,15 @@ public class Waiter extends Staff {
     order.setStatus(OrderStatus.SENT);
   }
 
-  /*
-   * TODO: update once order gets a relevant time attribute. public DateTime getOrderTime(Order
-   * order) {
-   * }
+  /**
+   * Method to return the time of an order.
+   *
+   * @param order Order object to find the time of.
+   * @return LocalDateTime containing the time of the order.
    */
+  public LocalDateTime getOrderTime(Order order) {
+    return order.getOrderTime();
+  }
 
 
   public List<Order> getReadyOrders() {
