@@ -1,6 +1,7 @@
 package uk.ac.rhul.cs2810.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,34 +65,28 @@ public class WaiterTest {
     assertEquals(waiter1.getMenuItem(test1, 1), null);
   }
 
-  /*
+
   @Test
   public void updateMenuItemTest() {
     // Test 5
-    item1.addAllergen("test1");
-    item1.addIngredient("test2");
-    item1.addDietaryTag("test3");
 
-    MenuItem test1 = new MenuItem(0, "sigma sigma", "main", 50, 1.00, 2);
+    MenuItem test1 = new MenuItem(0L, "sigma sigma", "main", 50, 1.00, 2);
 
-    test1.addAllergen("test1");
-    test1.addIngredient("test2");
-    test1.addDietaryTag("test3");
+    menu1.addItem(item1);
 
-    waiter1.updateMenuItem(test1, item1);
+    waiter1.updateMenuItem(item1, test1, menu1);
+    
+    MenuItem output = menu1.getItems().get(0);
 
-    assertEquals(test1.getId(), item1.getId());
-    assertEquals(test1.getName(), item1.getName());
-    assertEquals(test1.getCategory(), item1.getCategory());
-    assertEquals(test1.getCalories(), item1.getCalories());
-    assertEquals(test1.getPrice(), item1.getPrice());
-    assertEquals(test1.isAvailable(), item1.isAvailable());
-    assertEquals(test1.getPrepTime(), item1.getPrepTime());
-    assertEquals(test1.getIngredients(), item1.getIngredients());
-    assertEquals(test1.getAllergens(), item1.getAllergens());
-    assertEquals(test1.getDietaryTags(), item1.getDietaryTags());
+    assertEquals(test1.getId(), output.getId());
+    assertEquals(test1.getName(), output.getName());
+    assertEquals(test1.getCategory(), output.getCategory());
+    assertEquals(test1.getCalories(), output.getCalories());
+    assertEquals(test1.getPrice(), output.getPrice());
+    assertEquals(test1.isAvailable(), output.isAvailable());
+    assertEquals(test1.getPrepTime(), output.getPrepTime());
   }
-  */
+
 
   @Test
   public void updateOrderStatusTest() {
@@ -129,5 +124,12 @@ public class WaiterTest {
     assertEquals(waiter1.getAlerts().get(0), alert2);
     waiter1.setAlerts(new ArrayList<Alert>());
     assertEquals(waiter1.getAlerts().size(), 0);
+  }
+
+  @Test
+  public void getOrderTimeTest() {
+    // Test 10
+    LocalDateTime out = waiter1.getOrderTime(order1);
+    assertEquals(out, null);
   }
 }
