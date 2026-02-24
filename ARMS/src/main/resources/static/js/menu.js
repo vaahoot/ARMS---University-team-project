@@ -32,7 +32,7 @@ async function loadMenu() {
 
     const itemHTML = `
           <div class="menu-item ">
-            <img src="/assets/foodImages/${imageFilename}.png" class="item-image"/>
+            <img src="/assets/foodImages/${imageFilename}.png" class="item-image"/ onerror="this.src='/assets/foodImages/placeholder.png'">
             <div class="item-left ${checkAvailability}">
               <h4 class="item-name">${item.name}</h4>
               <p class="item-description">${item.calories} Cal | Prep Time: ${item.prepTime}m</p>
