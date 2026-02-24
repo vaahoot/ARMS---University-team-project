@@ -1,22 +1,24 @@
-const ENDPOINT = "/menuItems";
+const ENDPOINT = "/menuItems"
 
 async function loadMenu() {
-  const response = await fetch(ENDPOINT);
-  const data = await response.json();
-  const menuItems = data._embedded.menuItems;
+  const response = await fetch(ENDPOINT)
+  const data = await response.json()
+  const menuItems = data._embedded.menuItems
 
-  const starter = document.getElementById('starters-container');
-  const main = document.getElementById('mains-container');
-  const dessert = document.getElementById('desserts-container');
-  const drink = document.getElementById('drinks-container');
+  const starter = document.getElementById('starters-container')
+  const main = document.getElementById('mains-container')
+  const dessert = document.getElementById('desserts-container')
+  const drink = document.getElementById('drinks-container')
 
-  starter.innerHTML = '';
-  main.innerHTML = '';
-  dessert.innerHTML = '';
-  drink.innerHTML = '';
+  starter.innerHTML = ''
+  main.innerHTML = ''
+  dessert.innerHTML = ''
+  drink.innerHTML = ''
 
   menuItems.forEach(item => {
-    const checkAvailability = item.available ? "" : "unavailable";
+    const checkAvailability = item.available ? "" : "unavailable"
+    const imageFilename = item.name.toLowerCase().replaceAll(" ", '-')
+    console.log(imageFilename)
 
     const addToCartButton = `
           <div class="item-hover-details">
@@ -26,10 +28,11 @@ async function loadMenu() {
                   </button>
               </div>
           </div>
-    `;
+    `
 
     const itemHTML = `
           <div class="menu-item ">
+            <img src="/assets/foodImages/${imageFilename}.png" class="item-image"/>
             <div class="item-left ${checkAvailability}">
               <h4 class="item-name">${item.name}</h4>
               <p class="item-description">${item.calories} Cal | Prep Time: ${item.prepTime}m</p>
@@ -40,27 +43,26 @@ async function loadMenu() {
               ${item.available ? `£${item.price.toFixed(2)}` : `<span>SOLD OUT</span>`}
             </div>
           </div>
-        `;
+        `
 
-    const category = item.category.toLowerCase();
-    console.log(category);
+    const category = item.category.toLowerCase()
 
     switch (category) {
       case 'starter':
-        starter.innerHTML += itemHTML;
-        break;
+        starter.innerHTML += itemHTML
+        break
       case 'main':
-        main.innerHTML += itemHTML;
-        break;
+        main.innerHTML += itemHTML
+        break
       case 'dessert':
-        dessert.innerHTML += itemHTML;
-        break;
+        dessert.innerHTML += itemHTML
+        break
       case 'drink':
-        drink.innerHTML += itemHTML;
-        break;
+        drink.innerHTML += itemHTML
+        break
     }
-  });
+  })
 }
 
-loadMenu();
+loadMenu()
 
