@@ -86,11 +86,13 @@
 }
 
 .item-image {
-  max-width: 120px;
-  max-height: 80px;
+  max-width: 150px;
+  max-height: 90px;
   object-fit: cover;
   border-radius: 8px;
   margin-right: 10px;
+  mask-image: linear-gradient(to right, black 50%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 50%, transparent 100%);
 }
 
 /* Footer */
