@@ -86,13 +86,13 @@
 }
 
 .item-image {
-  max-width: 150px;
-  max-height: 90px;
+  max-width: 170px;
+  max-height: 100px;
   object-fit: cover;
   border-radius: 8px;
   margin-right: 10px;
-  mask-image: linear-gradient(to right, black 50%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, black 50%, transparent 100%);
+  mask-image: linear-gradient(to right, black 65%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 65%, transparent 100%);
 }
 
 /* Footer */
@@ -146,7 +146,7 @@
     align-items: center;
     gap: 8px;
     font-size: 0.85rem;
-    border: 1px solide #ebc88b;
+    border: 1px solid #ebc88b;
     transition: all 0.2s;
     font-family: 'Georgia', serif;
 }
@@ -163,7 +163,7 @@
 @keyframes slideDown {
     from {
         opacity: 0;
-        transfrom: translateY(-10px);
+        transform: translateY(-10px);
     }
     to {
         opacity: 1;
