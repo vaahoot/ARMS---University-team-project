@@ -59,7 +59,7 @@ CREATE TABLE menu_item (
     price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     available BOOLEAN DEFAULT false,
     stock_quantity INT DEFAULT 0,
-    prep_time INT DEFAULT 0,
+    prep_time INT DEFAULT 0
 );
 
 CREATE TABLE dining_table(

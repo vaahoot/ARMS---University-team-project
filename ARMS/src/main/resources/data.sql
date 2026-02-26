@@ -15,3 +15,4 @@ INSERT INTO menu_item (name, category, calories, price, available, prep_time) VA
 ('Coca Cola', 'Drink', 140, 2.50, true, 1),
 ('Orange Juice', 'Drink', 110, 3.00, false, 1),
 ('Bottled Water', 'Drink', 0, 1.50, true, 1);
+
