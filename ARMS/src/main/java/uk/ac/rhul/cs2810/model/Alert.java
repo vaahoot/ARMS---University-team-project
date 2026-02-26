@@ -1,35 +1,68 @@
 package uk.ac.rhul.cs2810.model;
 
-/**
- * Class for Alert systems.
- */
+import jakarta.persistence.*; 
+import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+
+@Entity
+@Table(name = "alert")
 public class Alert {
 
-  private AlertType type;
-  private int id;
-  private RestaurantTable table;
-  // private final LocalDateTime time;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
-  private static int nextId = 1;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", length = 50)
+    private AlertType type;
 
-  /** Constructor. **/
-  public Alert(AlertType type, RestaurantTable table) {
-    this.type = type;
-    this.id = nextId;
-    this.table = table;
-    // this.time = LocalDateTime.now()
-  }
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "table_id", nullable = false)
+    private RestaurantTable table;
 
-  public AlertType getType() {
-    return type;
-  }
+    @Column(name = "status", length = 50)
+    private String status = "Pending";
 
-  public int getId() {
-    return id;
-  }
+    @CreationTimestamp
+    @Column(name = "time", updatable = false)
+    private LocalDateTime time;
 
-  public RestaurantTable getTable() {
-    return table;
-  }
+    public Alert() {}
 
+    public Alert(AlertType type, RestaurantTable table) {
+        this.type = type;
+        this.table = table;
+        this.status = "Pending";
+    }
+
+    // Getters and Setters
+    public Integer getId() {
+     return id;
+    }
+    
+    public AlertType getType() {
+    return type; 
+    }
+    
+    public void setType(AlertType type) {
+      this.type = type;
+    }
+
+    public RestaurantTable getTable() {
+      return table;
+    }
+    public void setTable(RestaurantTable table) {
+      this.table = table;
+    }
+
+    public String getStatus() {
+      return status;
+    }
+    public void setStatus(String status) {
+      this.status = status;
+    }
+
+    public LocalDateTime getTime() {
+      return time;
+    }
 }
