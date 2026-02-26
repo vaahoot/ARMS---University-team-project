@@ -48,3 +48,9 @@ INSERT INTO dietary_tag (name) VALUES
 ('Nut-Free'),
 ('Low-Carb'),
 ('Low-Calorie');
+
+INSERT INTO staff (name, role) VALUES
+('Alice Johnson', 'Waiter'),
+('Bob Smith', 'Waiter'),
+('Charlie Davis', 'Kitchen Staff'),
+('Diana Evans', 'Kitchen Staff');
