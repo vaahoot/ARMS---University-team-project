@@ -54,3 +54,11 @@ INSERT INTO staff (name, role) VALUES
 ('Bob Smith', 'Waiter'),
 ('Charlie Davis', 'Kitchen Staff'),
 ('Diana Evans', 'Kitchen Staff');
+
+INSERT INTO waiter (staff_id) VALUES
+(1),
+(2);
+
+INSERT INTO kitchen_staff (staff_id) VALUES
+(3),
+(4);
