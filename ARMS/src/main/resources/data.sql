@@ -29,3 +29,13 @@ INSERT INTO ingredient (name, stock_quantity, is_allergen) VALUES
 ('Cheese', 70.00, true),
 ('Tomatoes', 90.00, false),
 ('Lettuce', 120.00, false);
+
+INSERT INTO allergen (name) VALUES
+('Gluten'),
+('Dairy'),
+('Eggs'),
+('Fish'),
+('Peanuts'),
+('Tree Nuts'),
+('Soy'),
+('Shellfish');
