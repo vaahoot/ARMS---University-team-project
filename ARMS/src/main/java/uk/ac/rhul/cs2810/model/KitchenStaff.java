@@ -1,11 +1,22 @@
 package uk.ac.rhul.cs2810.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrimaryKeyJoinColumn;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 /**
  * Staff inherited class for kitchen staff.
  */
+@Entity
+@Table(name = "kitchen_staff")
+@PrimaryKeyJoinColumn(name = "staff_id")
 public class KitchenStaff extends Staff {
+
+  @ManyToOne
+  @JoinColumn(name = "current_order_id")
   private Order currentOrder;
 
   /**

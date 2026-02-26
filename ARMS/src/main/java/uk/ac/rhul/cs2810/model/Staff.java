@@ -1,9 +1,24 @@
 package uk.ac.rhul.cs2810.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.Table;
+
 /**
  * Parent class for staff.
  */
+@Entity
+@Table(name = "staff")
+@Inheritance(strategy = InheritanceType.JOINED)
 public class Staff {
+
+  @Id
+  @GeneratedValue
+  private Long id;
+
   private String name;
   private boolean isWorking;
 
