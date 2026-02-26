@@ -58,6 +58,7 @@ CREATE TABLE menu_item (
     calories INT,
     price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     available BOOLEAN,
+    stock_quantity INT DEFAULT 0,
     prep_time INT
 );
 
