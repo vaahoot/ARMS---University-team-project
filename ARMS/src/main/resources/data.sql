@@ -16,3 +16,16 @@ INSERT INTO menu_item (name, category, calories, price, available, prep_time) VA
 ('Orange Juice', 'Drink', 110, 3.00, false, 1),
 ('Bottled Water', 'Drink', 0, 1.50, true, 1);
 
+INSERT INTO ingredient (name, stock_quantity, is_allergen) VALUES
+('Flour', 100.00, false),
+('Sugar', 50.00, false),
+('Salt', 20.00, false),
+('Butter', 30.00, false),
+('Eggs', 200.00, true),
+('Milk', 150.00, true),
+('Chicken', 80.00, false),
+('Beef', 60.00, false),
+('Fish', 40.00, true),
+('Cheese', 70.00, true),
+('Tomatoes', 90.00, false),
+('Lettuce', 120.00, false);
