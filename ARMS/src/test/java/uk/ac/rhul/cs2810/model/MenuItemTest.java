@@ -38,6 +38,8 @@ public class MenuItemTest {
 
     assertEquals("wheat", allergen.getName());
     assertEquals("no gluten", tag.getName());
+
+    assertEquals(true, item.isAvailable());
   }
 
   // Need Ingredients table to exist.
@@ -68,6 +70,40 @@ public class MenuItemTest {
     String expected = "Calories: 1000\n" +
                       "Allergens: wheat\n" +
                       "Dietary Tags: no gluten";
+
+    assertEquals(expected, item.getNutritionalInfo());
+  }
+
+
+  @Test
+  void emptyConstructorTest() {
+    MenuItem empty = new MenuItem();
+
+    assertEquals(0, empty.getAllergens().size());
+    assertEquals(0, empty.getDietaryTags().size());
+  }
+
+
+  @Test
+  void getNutritionalInfoOnlyCalories() {
+    assertEquals("Calories: 1000\n", item.getNutritionalInfo());
+  }
+
+  @Test
+  void getNutritionalInfoAllergensOnly() {
+    item.addAllergen(allergen);
+
+    String expected = "Calories: 1000\nAllergens: wheat\n";
+
+    assertEquals(expected, item.getNutritionalInfo());
+  }
+
+  @Test
+  void nutritionalInfoMultiAllergens() {
+    item.addAllergen(new Allergen(1L, "wheat"));
+    item.addAllergen(new Allergen(2L, "milk"));
+
+    String expected = "Calories: 1000\nAllergens: wheat, milk\n";
 
     assertEquals(expected, item.getNutritionalInfo());
   }
