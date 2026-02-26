@@ -53,13 +53,13 @@ CREATE TABLE kitchen_staff (
 
 CREATE TABLE menu_item (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(255),
-    category VARCHAR(255),
-    calories INT,
+    name VARCHAR(255) NOT NULL,
+    category VARCHAR(255) NOT NULL DEFAULT 'Main',
+    calories INT NOT NULL DEFAULT 0,
     price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-    available BOOLEAN,
+    available BOOLEAN DEFAULT false,
     stock_quantity INT DEFAULT 0,
-    prep_time INT
+    prep_time INT DEFAULT 0,
 );
 
 CREATE TABLE dining_table(
