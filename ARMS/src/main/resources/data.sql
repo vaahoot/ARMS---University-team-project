@@ -39,3 +39,12 @@ INSERT INTO allergen (name) VALUES
 ('Tree Nuts'),
 ('Soy'),
 ('Shellfish');
+
+INSERT INTO dietary_tag (name) VALUES
+('Vegetarian'),
+('Vegan'),
+('Gluten-Free'),
+('Dairy-Free'),
+('Nut-Free'),
+('Low-Carb'),
+('Low-Calorie');
