@@ -18,7 +18,6 @@ async function loadMenu() {
   menuItems.forEach(item => {
     const checkAvailability = item.available ? "" : "unavailable"
     const imageFilename = item.name.toLowerCase().replaceAll(" ", '-')
-    console.log(imageFilename)
 
     const addToCartButton = `
           <div class="item-hover-details">
