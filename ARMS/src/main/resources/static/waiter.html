@@ -11,6 +11,7 @@
 
 <body>
     <div class="menu-container">
+
         <header class="restaurant-header">
             <h1 class="restaurant-name">Oaxaca</h1>
             <h2 class="menu-title">Waiter Control Panel</h2>
@@ -18,197 +19,23 @@
 
         <section class="category-section">
             <h3 class="category-title">Starters</h3>
-
-            <div class="menu-item" data-item-id="s1">
-                <div class="item-left">
-                    <h4 class="item-name">Item TBD</h4>
-                    <p class="item-description">Description TBD</p>
-                    <div class="item-waiter-controls">
-                        <label class="availability-toggle">
-                            <input type="checkbox" class="item-to-toggle" checked>
-                            <span class="toggle-label">Available</span>
-                        </label>
-                        <button class="edit-item-btn">
-                            <i class="fas fa-edit"></i>Edit
-                        </button>
-                    </div>
-                    <div class="item-price">£TBD</div>
-                </div>
-            </div>
-
-                <div class="menu-item" data-item-id="s2">
-                    <div class="item-left">
-                        <h4 class="item-name">Item TBD</h4>
-                        <p class="item-description">Description TBD</p>
-                        <div class="item-waiter-controls">
-                            <label class="availability-toggle">
-                                <input type="checkbox" class="item-to-toggle" checked>
-                                <span class="toggle-label">Available</span>
-                            </label>
-                            <button class="edit-item-btn">
-                                <i class="fas fa-edit"></i>Edit
-                            </button>
-                        </div>
-
-                    </div>
-                    <div class="item-price">£TBD</div>
-                </div>
-
-                <div class="menu-item" data-item-id="s3">
-                    <div class="item-left">
-                        <h4 class="item-name">Item TBD</h4>
-                        <p class="item-description">Description TBD</p>
-                        <div class="item-waiter-controls">
-                            <label class="availability-toggle">
-                                <input type="checkbox" class="item-to-toggle" checked>
-                                <span class="toggle-label">Available</span>
-                            </label>
-                            <button class="edit-item-btn">
-                                <i class="fas fa-edit"></i>Edit
-                            </button>
-                        </div>
-
-                    </div>
-                    <div class="item-price">£TBD</div>
-                </div>
-
+            <div id="waiter-starters"></div>
         </section>
 
         <section class="category-section">
             <h3 class="category-title">Main Courses</h3>
-
-            <div class="menu-item" data-item-id="m1">
-                <div class="item-left">
-                    <h4 class="item-name">Item TBD</h4>
-                    <p class="item-description">Description TBD</p>
-
-                    <div class="item-waiter-controls">
-                        <label class="availability-toggle">
-                            <input type="checkbox" class="item-to-toggle" checked>
-                            <span class="toggle-label">Available</span>
-                        </label>
-                        <button class="edit-item-btn">
-                            <i class="fas fa-edit"></i> Edit
-                        </button>
-                    </div>
-                </div>
-                <div class="item-price">£TBD</div>
-            </div>
-
-            <div class="menu-item" data-item-id="m2">
-                <div class="item-left">
-                    <h4 class="item-name">Item TBD</h4>
-                    <p class="item-description">Description TBD</p>
-                    <div class="item-waiter-controls">
-                        <label class="availability-toggle">
-                            <input type="checkbox" class="item-to-toggle" checked>
-                            <span class="toggle-label">Available</span>
-                        </label>
-                        <button class="edit-item-btn">
-                            <i class="fas fa-edit"></i> Edit
-                        </button>
-                    </div>
-                </div>
-                <div class="item-price">£TBD</div>
-            </div>
-
-            <div class="menu-item" data-item-id="m3">
-                <div class="item-left">
-                    <h4 class="item-name">Item TBD</h4>
-                    <p class="item-description">Description TBD</p>
-
-                    <div class="item-waiter-controls">
-                        <label class="availability-toggle">
-                            <input type="checkbox" class="item-to-toggle" checked>
-                            <span class="toggle-label">Available</span>
-                        </label>
-                        <button class="edit-item-btn">
-                            <i class="fas fa-edit"></i> Edit
-                        </button>
-                    </div>
-                </div>
-                <div class="item-price">£TBD</div>
-            </div>
+            <div id="waiter-mains"></div>
         </section>
 
+
         <section class="category-section">
-            <h3 class="category-title">Desserts</h3>
-
-            <div class="menu-item" data-item-id="d1">
-                <div class="item-left">
-                    <h4 class="item-name">Item TBD</h4>
-                    <p class="item-description">Description TBD</p>
-
-                    <div class="item-waiter-controls">
-                        <label class="availability-toggle">
-                            <input type="checkbox" class="item-to-toggle" checked>
-                            <span class="toggle-label">Available</span>
-                        </label>
-                        <button class="edit-item-btn">
-                            <i class="fas fa-edit"></i> Edit
-                        </button>
-                    </div>
-                </div>
-                <div class="item-price">£TBD</div>
-            </div>
-
-            <div class="menu-item" data-item-id="d2">
-                <div class="item-left">
-                    <h4 class="item-name">Item TBD</h4>
-                    <p class="item-description">Description TBD</p>
-
-                    <div class="item-waiter-controls">
-                        <label class="availability-toggle">
-                            <input type="checkbox" class="item-to-toggle" checked>
-                            <span class="toggle-label">Available</span>
-                        </label>
-                        <button class="edit-item-btn">
-                            <i class="fas fa-edit"></i> Edit
-                        </button>
-                    </div>
-                </div>
-                <div class="item-price">£TBD</div>
-            </div>
+           <h3 class="category-title">Desserts</h3>
+           <div id="waiter-desserts"></div>
         </section>
 
         <section class="category-section">
             <h3 class="category-title">Drinks</h3>
-
-            <div class="menu-item" data-item-id="dr1">
-                <div class="item-left">
-                    <h4 class="item-name">Item TBD</h4>
-                    <p class="item-description">Description TBD</p>
-
-                    <div class="item-waiter-controls">
-                        <label class="availability-toggle">
-                            <input type="checkbox" class="item-to-toggle" checked>
-                            <span class="toggle-label">Available</span>
-                        </label>
-                        <button class="edit-item-btn">
-                            <i class="fas fa-edit"></i> Edit
-                        </button>
-                    </div>
-                </div>
-                <div class="item-price">£TBD</div>
-            </div>
-
-            <div class="menu-item" data-item-id="dr2">
-                <div class="item-left">
-                    <h4 class="item-name">Item TBD</h4>
-                    <p class="item-description">Description TBD</p>
-
-                    <div class="item-waiter-controls">
-                        <label class="availability-toggle">
-                            <input type="checkbox" class="item-to-toggle" checked>
-                            <span class="toggle-label">Available</span>
-                        </label>
-                        <button class="edit-item-btn">
-                            <i class="fas fa-edit"></i> Edit
-                        </button>
-                    </div>
-                </div>
-                <div class="item-price">£TBD</div>
-            </div>
+            <div id="waiter-drinks"></div>
         </section>
 
         <div class="waiter-action-bar">
