@@ -16,8 +16,9 @@ header .title {
 }
 
 nav{
-    position: fixed;
-    top: 35px;
+    position: absolute;
+    font-family: 'PT Sans', sans-serif;
+    top: 30px;
     left: 200px;
     display: flex;
     gap: 20px;
