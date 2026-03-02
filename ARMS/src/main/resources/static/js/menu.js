@@ -7,10 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const wrapper = document.querySelector('.wrapper');
   const loginButton = document.querySelector('.loginbutton');
-  const closeButton = document.querySelector('.icon-close');
+  const closeButton = document.querySelector('.login-close');
   const registerLink = document.querySelector('.register-link');
   const loginLink = document.querySelector('.login-link');
   const registrationForm = document.querySelector('.registration-form');
+  const regCloseButton = document.querySelector('.reg-close');
 
   if (loginButton && wrapper) {
     loginButton.addEventListener('click', () => {
@@ -41,6 +42,13 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');}
   });
   }
+
+  if (regCloseButton && registrationForm) {
+    regCloseButton.addEventListener('click', () => {
+    registrationForm.classList.remove('active-registration');
+    document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');
+  });
+}
 
 });
 

@@ -173,6 +173,23 @@
   transition: top 0.3s ease, transform 0.3s ease;
 }
 
+.registration-form.icon-close{
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 35px;
+  height: 35px;
+  background: rgb(8, 24, 142);;
+  color: white;
+  font-size: 1.5em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+
+}
+
 .registration-form.active-registration,
 .active-registration {
   display: flex;
