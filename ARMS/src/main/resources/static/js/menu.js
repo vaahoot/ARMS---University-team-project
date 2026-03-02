@@ -46,7 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (regCloseButton && registrationForm) {
     regCloseButton.addEventListener('click', () => {
     registrationForm.classList.remove('active-registration');
-    document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');
+    if (!wrapper.classList.contains('active-registration') && !wrapper.classList.contains('active')) {
+        document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');}
   });
 }
 
