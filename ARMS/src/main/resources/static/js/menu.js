@@ -15,24 +15,30 @@ document.addEventListener('DOMContentLoaded', () => {
   if (loginButton && wrapper) {
     loginButton.addEventListener('click', () => {
       wrapper.classList.add('active');
+      document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'none');
     });
   }
 
   if (closeButton && wrapper) {
     closeButton.addEventListener('click', () => {
       wrapper.classList.remove('active');
+      if (!wrapper.classList.contains('active-registration') && !wrapper.classList.contains('active')) {
+        document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');}
     });
   }
 
   if (registerLink && registrationForm){
     registerLink.addEventListener('click', () => {
     registrationForm.classList.add('active-registration');
+    document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'none');
     });
   }
 
   if (registrationForm && loginLink){
     loginLink.addEventListener('click', () => {
     registrationForm.classList.remove('active-registration');
+    if (!wrapper.classList.contains('active-registration') && !wrapper.classList.contains('active')) {
+      document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');}
   });
   }
 
@@ -121,4 +127,5 @@ async function loadMenu() {
 }
 
 loadMenu()
+
 
