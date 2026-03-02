@@ -1,5 +1,27 @@
 const ENDPOINT = "/menuItems"
 
+document.addEventListener('DOMContentLoaded', () => {
+
+  loadMenu()
+
+  const wrapper = document.querySelector('.wrapper');
+  const loginButton = document.querySelector('.loginbutton');
+  const closeButton = document.querySelector('.icon-close');
+
+  if (loginButton && wrapper) {
+    loginButton.addEventListener('click', () => {
+      wrapper.classList.add('active');
+    });
+  }
+
+  if (closeButton && wrapper) {
+    closeButton.addEventListener('click', () => {
+      wrapper.classList.remove('active');
+    });
+  }
+
+});
+
 async function loadMenu() {
   const response = await fetch(ENDPOINT)
   const data = await response.json()
