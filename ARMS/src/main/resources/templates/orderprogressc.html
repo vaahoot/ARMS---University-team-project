@@ -1,34 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Progress</title>
-    <link rel="stylesheet" href="../static/.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    
+
+    <link href="https://fonts.googleapis.com/css2?family=PT+Sans&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+
+   <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+   <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+   <link rel="stylesheet" href="../static/css/orderprogressc.css">
+
+
 </head>
 
 <body>
 
-<div class="status-container">
+<div class="order-status-container">
+    <h2>Order Status</h2>
 
-    <h1>Your Order Progress</h1>
-    <h2>Order #112</h2>
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
 
-    <div class="progress">
+        <div class="step active">
+            <div class="circle">✓</div>
+            <p>Order Received</p>
+        </div>
 
-        <div class="step done">Order Received</div>
-        <div class="step done">Preparing</div>
-        <div class="step current">Cooking</div>
-        <div class="step">Ready</div>
-        <div class="step">Served</div>
+        <div class="step active">
+            <div class="circle">✓</div>
+            <p>Preparing</p>
+        </div>
 
+        <div class="step active">
+            <div class="circle">✓</div>
+            <p>Cooking</p>
+        </div>
+
+        <div class="step">
+            <div class="circle"></div>
+            <p>Ready</p>
+        </div>
+
+        <div class="step">
+            <div class="circle"></div>
+            <p>Served</p>
+        </div>
     </div>
-
-    <p class="time">Estimated time remaining: <b>20 mins</b></p>
-
 </div>
 
+<div class="order-info-box">
+    <h3>Your Order #112</h3>
+    <p>Customer: justin time</p>
+    <p>Items: Burger,Wings,Orange Juice</p>
+    <p>Time Placed: 14:35</p>
+</div>
+
+
 </body>
+<script src="../static/js/orderprogressc.js"></script>
 </html>
