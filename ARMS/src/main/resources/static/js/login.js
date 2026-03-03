@@ -27,3 +27,21 @@ loginLink.addEventListener('click', () => {
 registrationForm.classList.remove('active-registration');
 });
 
+const form = document.querySelector('.registration-form');
+const formOffset = form.offsetTop;
+
+window.addEventListener('scroll',() =>{
+    if (!form.classList.contains('active-registration')) return;
+
+    const scrollTrigger = 30;
+    if (window.scrollY > scrollTrigger){
+      form.style.position = 'fixed';
+      form.style.top = '-30px';
+
+    }
+      else{
+        form.style.position = 'absolute';
+        form.style.top = '10%';
+  
+    }
+});
