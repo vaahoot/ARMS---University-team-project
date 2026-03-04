@@ -12,7 +12,9 @@ INSERT INTO menu_item (name, category, calories, price, available, prep_time) VA
 ('Chicken Wings', 'Starter', 450, 8.99, true, 12),
 ('Classic Cheeseburger', 'Main', 850, 12.50, true, 15),
 ('Pepperoni Pizza', 'Main', 920, 13.00, true, 12),
-('Chocolate Brownie', 'Dessert', 520, 5.50, true, 5);
+('Chocolate Brownie', 'Dessert', 520, 5.50, true, 5),
+('Bottled Water', 'Drink', 0, 1.99, true, 5);
+
 
 INSERT INTO customer (name) VALUES ('John Doe'), ('Jane Watson');
 INSERT INTO dining_table (assigned_waiter_id) VALUES (1), (2);
