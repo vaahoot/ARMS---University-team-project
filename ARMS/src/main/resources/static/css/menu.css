@@ -106,6 +106,9 @@ nav a:hover {
 /* Hover Effect */
 .menu-item:not(:has(.unavailable)):hover {
     background-color: #f8f9fa;
+
+    /*padding: 15px;
+    margin: -15px -15px 10px -15px;*/
     border-radius: 4px;
     transition: all 0.4s ease;
     cursor: pointer;
@@ -140,6 +143,7 @@ nav a:hover {
     text-align: right;
 }
 
+/* Placeholder */
 /* Unavailable item */
 .unavailable {
     opacity: 0.5;
@@ -260,4 +264,81 @@ nav a:hover {
     padding: 2px 10px;
     border-radius: 30px;
     font-size: 1.1rem;
+}
+
+.connection-status {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #27ae60;
+    color: white;
+    padding: 8px 16px;
+    font-size:0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {opacity: 1;}
+    50% {opacity: 0.5;}
+    100% {opacity: 1;}
+
+}
+
+/* Unavailable items Customer View */
+
+.menu-item.unavailable {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.menu-item.unavailable .add-to-cart-btn {
+    display: none;
+}
+
+.unavailable-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #e74c3c;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #2c3e2f;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 4px;
+    animation: slideIn 0.3s ease;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
 }
