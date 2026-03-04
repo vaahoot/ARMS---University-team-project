@@ -147,6 +147,76 @@ public class Waiter extends Staff {
   }
 
   /**
+ * Method to update the name of a menu item.
+ *
+ * @param item The MenuItem object to update.
+ * @param name The new name for the item.
+ */
+public void updateItemName(MenuItem item, String name) {
+  item.setName(name);
+}
+
+/**
+ * Method to update the price of a menu item.
+ *
+ * @param item The MenuItem object to update.
+ * @param price The new price for the item.
+ */
+public void updateItemPrice(MenuItem item, double price) {
+  item.setPrice(price);
+}
+
+/**
+ * Method to update the category of a menu item.
+ *
+ * @param item The MenuItem object to update.
+ * @param category The new category for the item.
+ */
+public void updateItemCategory(MenuItem item, String category) {
+  item.setCategory(category);
+}
+
+/**
+ * Method to update the calorie count of a menu item.
+ *
+ * @param item The MenuItem object to update.
+ * @param calories The new calorie count for the item.
+ */
+public void updateItemCalories(MenuItem item, int calories) {
+  item.setCalories(calories);
+}
+
+/**
+ * Method to update the preparation time of a menu item.
+ *
+ * @param item The MenuItem object to update.
+ * @param prepTime The new preparation time in minutes.
+ */
+public void updateItemPrepTime(MenuItem item, int prepTime) {
+  item.setPrepTime(prepTime);
+}
+
+/**
+ * Method to add an allergen to a menu item.
+ *
+ * @param item The MenuItem object to update.
+ * @param allergen The Allergen object to add.
+ */
+public void addItemAllergen(MenuItem item, Allergen allergen) {
+  item.addAllergen(allergen);
+}
+
+/**
+ * Method to add a dietary tag to a menu item.
+ *
+ * @param item The MenuItem object to update.
+ * @param tag The DietaryTag object to add.
+ */
+public void addItemDietaryTag(MenuItem item, DietaryTag tag) {
+  item.addDietaryTag(tag);
+}
+
+  /**
    * Method to remove a specific alert object from alerts list.
    *
    * @param alert Alert object to remove.
