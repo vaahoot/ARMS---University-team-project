@@ -216,6 +216,15 @@ public class Waiter extends Staff {
     item.addDietaryTag(tag);
   }
 
+  /**
+   * Method to cancel an order.
+   *
+   * @param order The Order object to cancel.
+   */
+  public void cancelOrder(Order order) {
+    order.setStatus(OrderStatus.CANCELLED);
+  }
+
   
 
   /**

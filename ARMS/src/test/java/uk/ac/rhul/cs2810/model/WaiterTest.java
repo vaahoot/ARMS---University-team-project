@@ -178,7 +178,7 @@ public class WaiterTest {
     Allergen allergen = new Allergen(1L, "Gluten");
     waiter1.addItemAllergen(item1, allergen);
     assertTrue(item1.getAllergens().contains(allergen));
-}
+  }
 
   @Test
   public void addItemDietaryTagTest() {
@@ -186,5 +186,20 @@ public class WaiterTest {
     DietaryTag tag = new DietaryTag(1L, "Vegan");
     waiter1.addItemDietaryTag(item1, tag);
     assertTrue(item1.getDietaryTags().contains(tag));
-}
+  }
+
+  @Test
+  public void cancelOrderTest() {
+    // Test 18
+    waiter1.cancelOrder(order1);
+    assertEquals(order1.getStatus(), OrderStatus.CANCELLED);
+  }
+
+  @Test
+  public void cancelOrderTest2() {
+    // Test 19 (cancelling an already confirmed order)
+    waiter1.confirmOrder(order1);
+    waiter1.cancelOrder(order1);
+    assertEquals(order1.getStatus(), OrderStatus.CANCELLED);
+  }
 }
