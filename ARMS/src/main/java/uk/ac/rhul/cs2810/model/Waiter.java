@@ -216,6 +216,8 @@ public class Waiter extends Staff {
     item.addDietaryTag(tag);
   }
 
+  
+
   /**
    * Method to remove a specific alert object from alerts list.
    *
