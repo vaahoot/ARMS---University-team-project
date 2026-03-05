@@ -28,7 +28,8 @@ public class Staff {
   public Staff() {}
 
   /**
-   * Constructor that creates a new Staff object with parameters.
+   * TODO: REMOVE THIS AFTER KITCHEN STAFF ENTITIES ARE DONE. Constructor that creates a new Staff
+   * object with parameters.
    *
    * @param name The string name of the Staff.
    * @param isWorking The boolean object if the Staff is working.
@@ -39,9 +40,7 @@ public class Staff {
   }
 
   /**
-   * Constructor that creates a new Staff object with id parameters. TEMPORARY until KitchenStaff
-   * gets updated to where the one above can be removed as having two constructors that basically do
-   * the same thing.
+   * Constructor that creates a new Staff object with id parameters.
    *
    * @param id The long id of the Staff.
    * @param name The string name of the Staff.

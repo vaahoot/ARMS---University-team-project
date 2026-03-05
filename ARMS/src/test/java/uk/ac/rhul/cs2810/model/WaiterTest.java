@@ -27,7 +27,7 @@ public class WaiterTest {
 
   @BeforeEach
   void setUp() {
-    waiter1 = new Waiter("First Last", false);
+    waiter1 = new Waiter(0L, "First Last", false);
     item1 = new MenuItem(1L, "test", "main", 20, 5.00, 5);
     item2 = new MenuItem(0L, "sigma sigma", "main", 50, 1.00, 2);
     menu1 = new Menu();
