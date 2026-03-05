@@ -23,7 +23,7 @@ public class KitchenStaffTest {
   public void constructorTest() {
     String nameTest1 = "test1";
     boolean isWorking1 = true;
-    Staff test1 = new Staff(nameTest1, isWorking1);
+    Staff test1 = new Staff(0L, nameTest1, isWorking1);
     assertEquals(test1.getName(), nameTest1);
     assertEquals(test1.isWorking(), isWorking1);
   }
@@ -36,7 +36,7 @@ public class KitchenStaffTest {
     Order order = new Order();
     staff.setCurrentOrder(order);
 
-    Waiter waiter = new Waiter("waiter1", true);
+    Waiter waiter = new Waiter(0L, "waiter1", true);
 
     staff.notifyOrderReady(waiter);
 
