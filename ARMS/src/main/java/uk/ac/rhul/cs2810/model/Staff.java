@@ -21,6 +21,7 @@ public class Staff {
   // private role role;
   private String name;
   private boolean isWorking;
+  private UserStatus status;
 
   /**
    * Default constructor for Staff with no parameters.
@@ -66,5 +67,13 @@ public class Staff {
 
   public void setWorking(boolean isWorking) {
     this.isWorking = isWorking;
+  }
+
+  public void setStatus(UserStatus status) {
+    this.status = status;
+  }
+
+  public UserStatus getStatus() {
+    return status;
   }
 }

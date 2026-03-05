@@ -25,16 +25,19 @@ public class Customer {
   @JoinColumn(name = "table_id")
   private RestaurantTable table;
 
-
+  private UserStatus status;
 
   /** Empty constructor. **/
-  public Customer() {}
+  public Customer() {
+    this.status = UserStatus.CUSTOMER;
+  }
 
   /** Constructor. **/
   public Customer(int id, String name, RestaurantTable table) {
     this.id = id;
     this.name = name;
     this.table = table;
+    this.status = UserStatus.CUSTOMER;
   }
 
 
@@ -117,6 +120,14 @@ public class Customer {
 
   public void setName(String name) {
     this.name = name;
+  }
+
+  public UserStatus getStatus() {
+    return status;
+  }
+
+  public void setStatus(UserStatus status) {
+    this.status = status;
   }
 
 }

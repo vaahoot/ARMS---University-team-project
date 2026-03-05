@@ -14,6 +14,7 @@ public class KitchenStaff extends Staff {
 
   public KitchenStaff() {
     super();
+    this.setStatus(UserStatus.KITCHEN);
   }
 
   /**
@@ -24,6 +25,7 @@ public class KitchenStaff extends Staff {
    */
   public KitchenStaff(String name, boolean isWorking) {
     super(name, isWorking);
+    this.setStatus(UserStatus.KITCHEN);
   }
 
   /**

@@ -26,6 +26,7 @@ public class Waiter extends Staff {
   public Waiter() {
     this.readyOrders = new ArrayList<Order>();
     this.alerts = new ArrayList<Alert>();
+    this.setStatus(UserStatus.WAITER);
   }
 
   /**
@@ -38,6 +39,7 @@ public class Waiter extends Staff {
     super(id, name, isWorking);
     this.readyOrders = new ArrayList<Order>();
     this.alerts = new ArrayList<Alert>();
+    this.setStatus(UserStatus.WAITER);
   }
 
   /**
