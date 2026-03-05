@@ -1,15 +1,25 @@
 package uk.ac.rhul.cs2810.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+
 /**
  * Inherited staff class which is for Waiters.
  */
+@Entity
+@Table(name = "waiter")
 public class Waiter extends Staff {
   private List<Order> readyOrders;
   private List<Alert> alerts;
+
+
 
   /**
    * Default Constructor for Waiter. Initialises empty ArrayList for readyOrders and alerts.
@@ -20,13 +30,25 @@ public class Waiter extends Staff {
   }
 
   /**
+   * Empty test.
+   *
+   * @param name test.
+   * @param isWorking test.
+   */
+  public Waiter(String name, boolean isWorking) {
+    super(name, isWorking);
+    this.readyOrders = new ArrayList<Order>();
+    this.alerts = new ArrayList<Alert>();
+  }
+
+  /**
    * Constructor for Waiter using the inherited staff class parameters.
    *
    * @param name String for the Waiter's name.
    * @param isWorking Availability of the Waiter.
    */
-  public Waiter(String name, boolean isWorking) {
-    super(name, isWorking);
+  public Waiter(Long id, String name, boolean isWorking) {
+    super(id, name, isWorking);
     this.readyOrders = new ArrayList<Order>();
     this.alerts = new ArrayList<Alert>();
   }
@@ -153,5 +175,13 @@ public class Waiter extends Staff {
    */
   public void removeAlert(Alert alert) {
     alerts.remove(alert);
+  }
+
+  public Long getStaffId() {
+    return staffId;
+  }
+
+  public void setStaffId(Long staffId) {
+    this.staffId = staffId;
   }
 }
