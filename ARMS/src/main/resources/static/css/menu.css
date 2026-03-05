@@ -15,16 +15,19 @@ header .title {
     margin: 0;
 }
 
-nav{
+nav {
     position: absolute;
     font-family: 'PT Sans', sans-serif;
     top: 30px;
     left: 200px;
     display: flex;
+    flex-direction: row;
+    justify-content: center;
     gap: 20px;
 }
 
-nav a {
+/** Home button**/
+.DefaultButton {
     text-align: center;
     text-decoration: none;
     color: rgb(5, 5, 5);
@@ -38,11 +41,12 @@ nav a {
     display: inline-block;
 }
 
-nav a:hover {
+.DefaultButton:hover {
     background-color: rgb(0, 0, 0);
     color: rgb(255, 255, 255);
 }
 
+/**login button**/
 .loginbutton {
     background: transparent;
     border: 2px solid rgb(0, 0, 0);
@@ -68,6 +72,26 @@ nav a:hover {
     color: rgb(255, 255, 255);
 }
 
+/**Alert Button**/
+.alert-button {
+    margin-left: auto;
+    right: 400px;
+    padding: 0;
+    border: none;
+    background: none;
+}
+
+.alert-button img {
+    width: 40px;
+    height: 40px;
+
+    object-fit: cover;
+    transition: 0.3s;
+}
+
+.alert-button img:hover {
+    transform: scale(1.25);
+}
 
 .menu-title {
     font-size: 1.4rem;
