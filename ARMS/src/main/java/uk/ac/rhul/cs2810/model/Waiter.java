@@ -29,18 +29,6 @@ public class Waiter extends Staff {
   }
 
   /**
-   * Empty test.
-   *
-   * @param name test.
-   * @param isWorking test.
-   */
-  public Waiter(String name, boolean isWorking) {
-    super(name, isWorking);
-    this.readyOrders = new ArrayList<Order>();
-    this.alerts = new ArrayList<Alert>();
-  }
-
-  /**
    * Constructor for Waiter using the inherited staff class parameters.
    *
    * @param name String for the Waiter's name.
@@ -82,11 +70,11 @@ public class Waiter extends Staff {
   }
 
   /**
-   * Method to set the old item to the new item. TODO: completely change this after.
+   * Method to set the old item to the new item.
    *
    * @param oldItem old MenuItem object to update.
-   * 
    * @param newItem new MenuItem object to update in place.
+   * @param currMenu Menu object to change MenuItem from.
    */
   public void updateMenuItem(MenuItem oldItem, MenuItem newItem, Menu currMenu) {
     currMenu.removeItem(oldItem);
