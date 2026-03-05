@@ -1,6 +1,5 @@
 const ENDPOINT = "/menuItems"
 
-//* Checks if each element exists before using them
 document.addEventListener('DOMContentLoaded', () => {
 
   loadMenu()
@@ -136,5 +135,3 @@ async function loadMenu() {
 }
 
 loadMenu()
-
-

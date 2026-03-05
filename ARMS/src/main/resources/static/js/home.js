@@ -18,7 +18,28 @@ document.addEventListener('DOMContentLoaded', () => {
     registrationForm.classList.add('active-registration');
   });
 
+
   loginLink.addEventListener('click', () => {
     registrationForm.classList.remove('active-registration');
   });
-});
+
+  
+ 
+
+ 
+const dropdownToggle = document.querySelector(".dropdown-toggle");
+const dropdown = document.querySelector(".dropdown");
+
+if (dropdownToggle && dropdown) {
+  dropdownToggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    dropdown.classList.toggle("active");
+  });
+
+  window.addEventListener("click", (event) => {
+    if (!dropdown.contains(event.target)) {
+      dropdown.classList.remove("active");
+    }
+  });
+}
+  });

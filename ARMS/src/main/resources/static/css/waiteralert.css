@@ -1,6 +1,6 @@
 body{
   font-family:'PT Sans', sans-serif;
-  background-image: url("../static/backgroundxcopy.jpg");
+  background-image: url('../assets/backgroundx.jpg'); 
   background-size: cover;
   background-position: center;
   text-align: center;

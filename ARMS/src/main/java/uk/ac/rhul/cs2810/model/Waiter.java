@@ -1,15 +1,24 @@
 package uk.ac.rhul.cs2810.model;
 
+// import jakarta.persistence.Entity;
+// import jakarta.persistence.OneToMany;
+// import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+
 /**
  * Inherited staff class which is for Waiters.
  */
+// @Entity
+// @Table(name = "waiter")
 public class Waiter extends Staff {
   private List<Order> readyOrders;
+  // @OneToMany
   private List<Alert> alerts;
+
+
 
   /**
    * Default Constructor for Waiter. Initialises empty ArrayList for readyOrders and alerts.
@@ -21,13 +30,25 @@ public class Waiter extends Staff {
   }
 
   /**
+   * Empty test.
+   *
+   * @param name test.
+   * @param isWorking test.
+   */
+  public Waiter(String name, boolean isWorking) {
+    super(name, isWorking);
+    this.readyOrders = new ArrayList<Order>();
+    this.alerts = new ArrayList<Alert>();
+  }
+
+  /**
    * Constructor for Waiter using the inherited staff class parameters.
    *
    * @param name String for the Waiter's name.
    * @param isWorking Availability of the Waiter.
    */
-  public Waiter(String name, boolean isWorking) {
-    super(name, isWorking);
+  public Waiter(Long id, String name, boolean isWorking) {
+    super(id, name, isWorking);
     this.readyOrders = new ArrayList<Order>();
     this.alerts = new ArrayList<Alert>();
     this.setStatus(UserStatus.WAITER);
@@ -147,6 +168,87 @@ public class Waiter extends Staff {
   public void addAlert(Alert alert) {
     alerts.add(alert);
   }
+
+  /**
+   * Method to update the name of a menu item.
+   *
+   * @param item The MenuItem object to update.
+   * @param name The new name for the item.
+   */
+  public void updateItemName(MenuItem item, String name) {
+    item.setName(name);
+  }
+
+  /**
+   * Method to update the price of a menu item.
+   *
+   * @param item The MenuItem object to update.
+   * @param price The new price for the item.
+   */
+  public void updateItemPrice(MenuItem item, double price) {
+    item.setPrice(price);
+  }
+
+  /**
+   * Method to update the category of a menu item.
+   *
+   * @param item The MenuItem object to update.
+   * @param category The new category for the item.
+   */
+  public void updateItemCategory(MenuItem item, String category) {
+    item.setCategory(category);
+  }
+
+  /**
+   * Method to update the calorie count of a menu item.
+   *
+   * @param item The MenuItem object to update.
+   * @param calories The new calorie count for the item.
+   */
+  public void updateItemCalories(MenuItem item, int calories) {
+    item.setCalories(calories);
+  }
+
+  /**
+   * Method to update the preparation time of a menu item.
+   *
+   * @param item The MenuItem object to update.
+   * @param prepTime The new preparation time in minutes.
+   */
+  public void updateItemPrepTime(MenuItem item, int prepTime) {
+    item.setPrepTime(prepTime);
+  }
+
+  /**
+   * Method to add an allergen to a menu item.
+   *
+   * @param item The MenuItem object to update.
+   * @param allergen The Allergen object to add.
+   */
+  public void addItemAllergen(MenuItem item, Allergen allergen) {
+    item.addAllergen(allergen);
+  }
+
+  /**
+   * Method to add a dietary tag to a menu item.
+   *
+   * @param item The MenuItem object to update.
+   * @param tag The DietaryTag object to add.
+   */
+  public void addItemDietaryTag(MenuItem item, DietaryTag tag) {
+    item.addDietaryTag(tag);
+  }
+
+  /**
+   * Method to cancel an order.
+   *
+   * @param order The Order object to cancel.
+   */
+  public void cancelOrder(Order order) {
+    order.setStatus(OrderStatus.CANCELLED);
+  }
+
+  
 
   /**
    * Method to remove a specific alert object from alerts list.

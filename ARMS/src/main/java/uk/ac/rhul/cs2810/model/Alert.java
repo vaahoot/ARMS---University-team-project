@@ -1,35 +1,131 @@
 package uk.ac.rhul.cs2810.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+
 /**
- * Class for Alert systems.
+ * Represents an alert entity in the restaurant management system.
  */
+@Entity
+@Table(name = "alert")
 public class Alert {
 
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Integer id;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "type", length = 50)
   private AlertType type;
-  private int id;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "table_id", nullable = false)
   private RestaurantTable table;
-  // private final LocalDateTime time;
 
-  private static int nextId = 1;
+  @Column(name = "status", length = 50)
+  private String status = "Pending";
 
-  /** Constructor. **/
+  @CreationTimestamp
+  @Column(name = "time", updatable = false)
+  private LocalDateTime time;
+
+  /** Default constructor. */
+  public Alert() {}
+
+  /**
+   * Constructs an Alert with the given type and table.
+   *
+   * @param type the alert type
+   * @param table the restaurant table
+   */
   public Alert(AlertType type, RestaurantTable table) {
     this.type = type;
-    this.id = nextId;
     this.table = table;
-    // this.time = LocalDateTime.now()
+    this.status = "Pending";
   }
 
+  // Getters and Setters
+
+  /**
+   * Returns the alert ID.
+   *
+   * @return the id
+   */
+  public Integer getId() {
+    return id;
+  }
+
+  /**
+   * Returns the alert type.
+   *
+   * @return the type
+   */
   public AlertType getType() {
     return type;
   }
 
-  public int getId() {
-    return id;
+  /**
+   * Sets the alert type.
+   *
+   * @param type the type to set
+   */
+  public void setType(AlertType type) {
+    this.type = type;
   }
 
+  /**
+   * Returns the restaurant table.
+   *
+   * @return the table
+   */
   public RestaurantTable getTable() {
     return table;
   }
 
+  /**
+   * Sets the restaurant table.
+   *
+   * @param table the table to set
+   */
+  public void setTable(RestaurantTable table) {
+    this.table = table;
+  }
+
+  /**
+   * Returns the alert status.
+   *
+   * @return the status
+   */
+  public String getStatus() {
+    return status;
+  }
+
+  /**
+   * Sets the alert status.
+   *
+   * @param status the status to set
+   */
+  public void setStatus(String status) {
+    this.status = status;
+  }
+
+  /**
+   * Returns the alert time.
+   *
+   * @return the time
+   */
+  public LocalDateTime getTime() {
+    return time;
+  }
 }
