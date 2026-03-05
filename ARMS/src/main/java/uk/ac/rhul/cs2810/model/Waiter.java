@@ -176,12 +176,4 @@ public class Waiter extends Staff {
   public void removeAlert(Alert alert) {
     alerts.remove(alert);
   }
-
-  public Long getStaffId() {
-    return staffId;
-  }
-
-  public void setStaffId(Long staffId) {
-    this.staffId = staffId;
-  }
 }
