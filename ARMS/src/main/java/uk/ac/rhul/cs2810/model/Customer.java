@@ -81,6 +81,17 @@ public class Customer {
     waiter.addAlert(alert);
   }
 
+  /**
+   * Method to obtain the order status for a specific order.
+   *
+   * @param order to get order status from
+   * @return status of the order
+   */
+  public OrderStatus requestOrderStatus(Order order) {
+    OrderStatus status = order.getStatus();
+    return status;
+  }
+
 
 
   // Getters and setters.

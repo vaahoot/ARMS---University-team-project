@@ -136,3 +136,39 @@ nav a:hover {
  align-items:center;
 
 }
+
+
+
+
+.dropdown {
+  position: relative; 
+  display: inline-block;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;       
+  left: 0;         
+  background-color: #ece9e9;
+  min-width: 150px; 
+  box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+  display: none;
+  border-radius: 4px;
+  z-index: 1000;
+}
+
+.dropdown-menu .dropdown-item {
+  padding: 10px 20px;
+  display: block; 
+  white-space: nowrap;
+}
+
+.dropdown-menu .dropdown-item:hover {
+  background-color: #000000;
+  color: #fff;
+}
+
+.dropdown.active .dropdown-menu {
+  display: block;
+}
+
