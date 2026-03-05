@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
  */
 public class KitchenStaff extends Staff {
   private Order currentOrder;
+  private UserStatus status;
 
   /**
    * Default Constructor for Kitchen Staff.
@@ -14,6 +15,7 @@ public class KitchenStaff extends Staff {
 
   public KitchenStaff() {
     super();
+    this.status = UserStatus.KITCHEN;
   }
 
   /**
@@ -24,6 +26,7 @@ public class KitchenStaff extends Staff {
    */
   public KitchenStaff(String name, boolean isWorking) {
     super(name, isWorking);
+    this.status = UserStatus.KITCHEN;
   }
 
   /**
@@ -84,6 +87,14 @@ public class KitchenStaff extends Staff {
 
   public void setCurrentOrder(Order currentOrder) {
     this.currentOrder = currentOrder;
+  }
+
+  public UserStatus getStatus() {
+    return status;
+  }
+
+  public void setStatus(UserStatus status) {
+    this.status = status;
   }
 
 }
