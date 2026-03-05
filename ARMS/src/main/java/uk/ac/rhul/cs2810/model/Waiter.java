@@ -10,7 +10,6 @@ import java.util.List;
 public class Waiter extends Staff {
   private List<Order> readyOrders;
   private List<Alert> alerts;
-  private UserStatus status;
 
   /**
    * Default Constructor for Waiter. Initialises empty ArrayList for readyOrders and alerts.
@@ -18,7 +17,7 @@ public class Waiter extends Staff {
   public Waiter() {
     this.readyOrders = new ArrayList<Order>();
     this.alerts = new ArrayList<Alert>();
-    this.status = UserStatus.WAITER;
+    this.setStatus(UserStatus.WAITER);
   }
 
   /**
@@ -31,7 +30,7 @@ public class Waiter extends Staff {
     super(name, isWorking);
     this.readyOrders = new ArrayList<Order>();
     this.alerts = new ArrayList<Alert>();
-    this.status = UserStatus.WAITER;
+    this.setStatus(UserStatus.WAITER);
   }
 
   /**
@@ -156,13 +155,5 @@ public class Waiter extends Staff {
    */
   public void removeAlert(Alert alert) {
     alerts.remove(alert);
-  }
-
-  public UserStatus getStatus() {
-    return status;
-  }
-
-  public void setStatus(UserStatus status) {
-    this.status = status;
   }
 }

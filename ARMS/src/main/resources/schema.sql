@@ -22,7 +22,8 @@ CREATE TABLE staff (
 
 CREATE TABLE customer (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(50) NOT NULL
+    name VARCHAR(50) NOT NULL,
+    status VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE ingredient (
