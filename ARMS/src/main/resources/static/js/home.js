@@ -24,24 +24,22 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   
-  const homereload = document.getElementById("homereload");
-  homereload.addEventListener("click", function(event) {
-    event.preventDefault();     
-    window.location.reload(); 
-  });
+ 
 
  
-  const dropdownToggle = document.querySelector(".dropdown-toggle");
-  const dropdown = document.querySelector(".dropdown");
+const dropdownToggle = document.querySelector(".dropdown-toggle");
+const dropdown = document.querySelector(".dropdown");
 
+if (dropdownToggle && dropdown) {
   dropdownToggle.addEventListener("click", (e) => {
-    e.stopPropagation(); 
-    dropdown.classList.toggle("active"); 
+    e.stopPropagation();
+    dropdown.classList.toggle("active");
   });
 
   window.addEventListener("click", (event) => {
     if (!dropdown.contains(event.target)) {
-      dropdown.classList.remove("active"); 
+      dropdown.classList.remove("active");
     }
   });
-});
+}
+  });
