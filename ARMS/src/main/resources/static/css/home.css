@@ -33,6 +33,11 @@ header .title {
     margin: 0;
 }
 
+.title-link{
+    text-decoration: none;
+    color: inherit;
+}
+
 
 nav a,
 .loginbutton,
