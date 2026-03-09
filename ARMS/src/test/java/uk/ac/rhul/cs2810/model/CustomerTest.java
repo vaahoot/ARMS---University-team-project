@@ -50,7 +50,7 @@ public class CustomerTest {
     table.setWaiter(waiter); // remove after table is fixed
     Customer customer = new Customer(1, "Juno");
 
-    customer.callWaiter(table);
+    customer.callWaiter(waiter, table);
 
     assertEquals(1, waiter.getAlerts().size());
     Alert a = waiter.getAlerts().get(0);
@@ -62,7 +62,8 @@ public class CustomerTest {
   public void waiterWhenTableIsNull() {
     Customer customer = new Customer(1, "Juno");
     RestaurantTable table = null;
-    customer.callWaiter(table);
+    Waiter waiter = null;
+    customer.callWaiter(waiter, table);
   }
 
   @Test
@@ -73,7 +74,7 @@ public class CustomerTest {
 
     Customer customer = new Customer(1, "Juno");
 
-    customer.callWaiter(table);
+    customer.callWaiter(table.getWaiter(), table);
   }
 
 
@@ -135,21 +136,21 @@ public class CustomerTest {
     assertEquals(OrderStatus.PENDING, order.getStatus());
   }
 
-  @Test
-  public void defaultStatusTest() {
-    Customer customer = new Customer();
+  // @Test
+  // public void defaultStatusTest() {
+  // Customer customer = new Customer();
 
-    assertEquals(UserStatus.CUSTOMER, customer.getStatus());
-  }
+  // assertEquals(UserStatus.CUSTOMER, customer.getStatus());
+  // }
 
-  @Test
-  public void setStatusTest() {
-    Customer customer = new Customer();
+  // @Test
+  // public void setStatusTest() {
+  // Customer customer = new Customer();
 
-    customer.setStatus(UserStatus.CUSTOMER);
+  // customer.setStatus(UserStatus.CUSTOMER);
 
-    assertEquals(UserStatus.CUSTOMER, customer.getStatus());
-  }
+  // assertEquals(UserStatus.CUSTOMER, customer.getStatus());
+  // }
 
   @Test
   public void viewMenuReturnsAvailableItemsOnly() {

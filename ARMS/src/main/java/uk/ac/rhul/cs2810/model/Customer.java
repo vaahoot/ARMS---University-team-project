@@ -61,12 +61,7 @@ public class Customer {
   }
 
   /** Call waiter. **/
-  public void callWaiter() {
-    if (table == null) {
-      return;
-    }
-
-    Waiter waiter = table.getWaiter();
+  public void callWaiter(Waiter waiter, RestaurantTable table) {
     if (waiter == null) {
       return;
     }
@@ -107,10 +102,12 @@ public class Customer {
 
 
   // public UserStatus getStatus() {
-  // return status; }
+  // return status;
+  // }
 
   // public void setStatus(UserStatus status) {
-  // this.status = status; }
+  // this.status = status;
+  // }
 
 
 }
