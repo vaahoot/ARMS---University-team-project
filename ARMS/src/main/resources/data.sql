@@ -17,7 +17,7 @@ INSERT INTO menu_item (name, category, calories, price, available, prep_time) VA
 
 
 INSERT INTO customer (name) VALUES ('John Doe'), ('Jane Watson');
-INSERT INTO dining_table (assigned_waiter_id) VALUES (1), (2);
+INSERT INTO restaurant_table (assigned_waiter_id) VALUES (1), (2);
 
 INSERT INTO ingredient (name, unit, stock_quantity, is_allergen) VALUES
 ('Beef Patty', 'unit', 50, false),
