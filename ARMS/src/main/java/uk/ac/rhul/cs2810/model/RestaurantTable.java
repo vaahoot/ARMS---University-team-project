@@ -12,7 +12,7 @@ import jakarta.persistence.Transient;
  * Class for a table in the restaurant.
  */
 @Entity
-@Table(name = "dining_table")
+@Table(name = "restaurant_table")
 public class RestaurantTable {
   @Id
   @GeneratedValue

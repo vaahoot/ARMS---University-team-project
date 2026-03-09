@@ -63,7 +63,7 @@ CREATE TABLE menu_item (
     prep_time INT DEFAULT 0
 );
 
-CREATE TABLE dining_table (
+CREATE TABLE restaurant_table (
     id SERIAL PRIMARY KEY,
     assigned_waiter_id INT REFERENCES waiter(staff_id) ON DELETE SET NULL
 );
