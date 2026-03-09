@@ -5,23 +5,18 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
+import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 
 /**
  * Parent class for staff.
  */
 @Entity
-@Inheritance(strategy = InheritanceType.JOINED)
 @Table(name = "Staff")
-public class Staff {
-
-  @Id
-  @GeneratedValue
-  private Long id;
-  // private role role;
+@PrimaryKeyJoinColumn(name = "user_id")
+public class Staff extends User{
   private String name;
   private boolean isWorking;
-  private UserStatus status;
 
   /**
    * Default constructor for Staff with no parameters.
