@@ -21,23 +21,18 @@ public class Customer {
 
   private String name;
 
-  @ManyToOne
-  @JoinColumn(name = "table_id")
-  private RestaurantTable table;
-
-  private UserStatus status;
+  // private UserStatus status;
 
   /** Empty constructor. **/
   public Customer() {
-    this.status = UserStatus.CUSTOMER;
+    // this.status = UserStatus.CUSTOMER;
   }
 
   /** Constructor. **/
-  public Customer(int id, String name, RestaurantTable table) {
+  public Customer(int id, String name) {
     this.id = id;
     this.name = name;
-    this.table = table;
-    this.status = UserStatus.CUSTOMER;
+    // this.status = UserStatus.CUSTOMER;
   }
 
 
@@ -49,7 +44,7 @@ public class Customer {
   }
 
   /** Place order. **/
-  public void placeOrder(Order order) {
+  public void placeOrder(Order order, RestaurantTable table) {
     if (order == null || table == null) {
       return;
     }
@@ -69,7 +64,7 @@ public class Customer {
   }
 
   /** Call waiter. **/
-  public void callWaiter() {
+  public void callWaiter(RestaurantTable table) {
     // TODO: will finish later because of waiter class
     if (table == null) {
       return;
@@ -106,14 +101,6 @@ public class Customer {
     this.id = id;
   }
 
-  public RestaurantTable getTable() {
-    return table;
-  }
-
-  public void setTable(RestaurantTable table) {
-    this.table = table;
-  }
-
   public String getName() {
     return name;
   }
@@ -122,12 +109,12 @@ public class Customer {
     this.name = name;
   }
 
-  public UserStatus getStatus() {
-    return status;
-  }
 
-  public void setStatus(UserStatus status) {
-    this.status = status;
-  }
+  // public UserStatus getStatus() {
+  // return status; }
+
+  // public void setStatus(UserStatus status) {
+  // this.status = status; }
+
 
 }

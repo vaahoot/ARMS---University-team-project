@@ -34,7 +34,7 @@ public class OrderTest {
     Order emptyOrder = new Order();
     assertEquals(null, emptyOrder.getItems());
 
-    Customer testCustomer = new Customer(1, "Mark", testTable);
+    Customer testCustomer = new Customer(1, "Mark");
     emptyOrder.setCustomer(testCustomer);
     assertEquals(testCustomer, emptyOrder.getCustomer());
   }

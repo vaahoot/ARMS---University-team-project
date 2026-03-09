@@ -14,18 +14,16 @@ public class CustomerTest {
 
     assertEquals(0, customer.getId());
     assertNull(customer.getName());
-    assertNull(customer.getTable());
   }
 
   @Test
   public void constructorTest() {
     Waiter waiter = new Waiter();
     RestaurantTable table = new RestaurantTable(1, waiter);
-    Customer customer = new Customer(1, "Juno Ferraro", table);
+    Customer customer = new Customer(1, "Juno Ferraro");
 
     assertEquals(1, customer.getId());
     assertEquals("Juno Ferraro", customer.getName());
-    assertSame(table, customer.getTable());
   }
 
   @Test
@@ -37,51 +35,48 @@ public class CustomerTest {
 
     customer.setId(67);
     customer.setName("Juno");
-    customer.setTable(table);
 
     assertEquals(67, customer.getId());
     assertEquals("Juno", customer.getName());
-    assertSame(table, customer.getTable());
   }
-  
-  
-  
-  
+
+
+
   // callWaiter tests
   @Test
   public void addsAlertToWaiter() {
     Waiter waiter = new Waiter();
     RestaurantTable table = new RestaurantTable(1, waiter);
     table.setWaiter(waiter); // remove after table is fixed
-    Customer customer = new Customer(1, "Juno", table);
+    Customer customer = new Customer(1, "Juno");
 
-    customer.callWaiter();
+    customer.callWaiter(table);
 
     assertEquals(1, waiter.getAlerts().size());
     Alert a = waiter.getAlerts().get(0);
     assertEquals(AlertType.CALL_WAITER, a.getType());
     assertSame(table, a.getTable());
   }
-  
+
   @Test
   public void waiterWhenTableIsNull() {
-    Customer customer = new Customer(1, "Juno", null);
-
-    customer.callWaiter();
+    Customer customer = new Customer(1, "Juno");
+    RestaurantTable table = null;
+    customer.callWaiter(table);
   }
-  
+
   @Test
   public void waiterWhenWaiterIsNull() {
     RestaurantTable table = new RestaurantTable();
     table.setId(1);
     table.setWaiter(null);
 
-    Customer customer = new Customer(1, "Juno", table);
+    Customer customer = new Customer(1, "Juno");
 
-    customer.callWaiter();
+    customer.callWaiter(table);
   }
-  
-  
+
+
   // placeOrder tests
   @Test
   public void setTableAndOrderAlert() {
@@ -89,11 +84,11 @@ public class CustomerTest {
     RestaurantTable table = new RestaurantTable(1, waiter);
     table.setWaiter(waiter); // remove after table is fixed
 
-    Customer customer = new Customer(1, "Juno", table);
+    Customer customer = new Customer(1, "Juno");
 
     Order order = new Order(10, null); // table will be set by placeOrder
 
-    customer.placeOrder(order);
+    customer.placeOrder(order, table);
 
     assertSame(table, order.getTable());
     assertEquals(OrderStatus.PENDING, order.getStatus());
@@ -104,23 +99,23 @@ public class CustomerTest {
     assertSame(table, a.getTable());
   }
 
-  @Test 
+  @Test
   public void whenOrderIsNull() {
     Waiter waiter = new Waiter();
     RestaurantTable table = new RestaurantTable(1, waiter);
-    Customer customer = new Customer(1, "Juno", table);
+    Customer customer = new Customer(1, "Juno");
 
-    customer.placeOrder(null);
+    customer.placeOrder(null, null);
 
     assertTrue(waiter.getAlerts().isEmpty());
   }
 
   @Test
   public void orderWhenTableIsNull() {
-    Customer customer = new Customer(1, "Juno", null);
+    Customer customer = new Customer(1, "Juno");
     Order order = new Order(10, null);
 
-    customer.placeOrder(order);
+    customer.placeOrder(order, null);
 
     assertNull(order.getTable());
     // assertTrue(order.getStatus() == OrderStatus.PENDING || true);
@@ -132,10 +127,10 @@ public class CustomerTest {
     table.setId(1);
     table.setWaiter(null);
 
-    Customer customer = new Customer(1, "Juno", table);
+    Customer customer = new Customer(1, "Juno");
     Order order = new Order(10, null);
 
-    customer.placeOrder(order);
+    customer.placeOrder(order, table);
 
     assertSame(table, order.getTable());
     assertEquals(OrderStatus.PENDING, order.getStatus());

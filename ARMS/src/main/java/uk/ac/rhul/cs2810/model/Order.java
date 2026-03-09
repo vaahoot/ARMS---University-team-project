@@ -35,7 +35,8 @@ public class Order {
   private List<OrderItem> items;
   private OrderStatus status;
 
-  private LocalDateTime orderTime;
+  private LocalDateTime createdAt;
+  private LocalDateTime deliveredAt;
 
   /**
    * Empty constructor class.
@@ -54,7 +55,6 @@ public class Order {
     this.items = new ArrayList<OrderItem>();
     status = OrderStatus.PENDING;
 
-    orderTime = null;
   }
 
   // METHODS
@@ -131,7 +131,7 @@ public class Order {
     Waiter waiterToSend = table.getWaiter();
     waiterToSend.getReadyOrders().add(this);
     setStatus(OrderStatus.PENDING);
-    orderTime = LocalDateTime.now();
+    createdAt = LocalDateTime.now();
 
   }
 
@@ -232,17 +232,35 @@ public class Order {
    * @param time of the order
    */
   public void setOrderTime(LocalDateTime time) {
-    orderTime = time;
+    createdAt = time;
   }
 
 
   /**
    * Getter method for the time of order.
    *
-   * @return orderTime of the order placed
+   * @return time of the order placed
    */
   public LocalDateTime getOrderTime() {
-    return orderTime;
+    return createdAt;
+  }
+
+  /**
+   * Getter method for deliveredAtTime.
+   *
+   * @return deliveryTime
+   */
+  public LocalDateTime getDeliveredAt() {
+    return deliveredAt;
+  }
+
+  /**
+   * Setter method for the deliveredAt time.
+   *
+   * @param deliveredAt time to change to
+   */
+  public void setDeliveredAt(LocalDateTime deliveredAt) {
+    this.deliveredAt = deliveredAt;
   }
 
 }
