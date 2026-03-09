@@ -65,7 +65,7 @@ public class Order {
    * @param MenuItem to add to order
    * @param int of quantity
    */
-  void addItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
+  public void addItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
     if (item == null) {
       throw new NoMenuItemAvailable("No Menu Item Specified!");
     }
@@ -90,7 +90,7 @@ public class Order {
    * @param MenuItem to remove
    * @param int of quantity
    */
-  void removeItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
+  public void removeItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
     if (item != null) {
       for (OrderItem itemToRemove : items) {
         if (itemToRemove.getItem().equals(item)) {
@@ -111,7 +111,7 @@ public class Order {
    *
    * @return float of total price
    */
-  double calculateTotal() {
+  public double calculateTotal() {
     double total = 0.0;
     for (OrderItem item : items) {
       total += (item.getItem().getPrice() * item.getQuantity());
@@ -126,7 +126,7 @@ public class Order {
   /**
    * Method to submit an order.
    */
-  void submitOrder() {
+  public void submitOrder() {
     Waiter waiterToSend = table.getWaiter();
     waiterToSend.getReadyOrders().add(this);
     setStatus(OrderStatus.PENDING);
