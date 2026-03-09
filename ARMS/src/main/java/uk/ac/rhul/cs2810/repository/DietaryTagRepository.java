@@ -5,7 +5,7 @@ import org.springframework.stereotype.Repository;
 import uk.ac.rhul.cs2810.model.DietaryTag;
 
 /**
- * GradeRepository interface.
+ * DietaryTagRepository interface.
  */
 @Repository
 public interface DietaryTagRepository extends CrudRepository<DietaryTag, Long> {
