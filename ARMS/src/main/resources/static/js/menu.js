@@ -165,11 +165,22 @@ async function loadMenu() {
     })
   })
 
+function incrementBasketCount(count){
+  const countVal = document.querySelector('.basket-count');
+  let value = parseInt(countVal.textContent) || 0;
+  value += count;
+  if (value < 0){
+    value = 0;
+  }
+  countVal.textContent = value;
+}
+
   //Add To Cart Button logic
   document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
   btn.addEventListener("click", () => {
       const itemId = btn.dataset.id
       addToCart(itemId)
+      incrementBasketCount(1);
   })
 })
 }
