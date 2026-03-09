@@ -34,9 +34,9 @@ CREATE TABLE ingredient (
 
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(255),
-    email VARCHAR(255) DEFAULT NULL,
-    password_hash VARCHAR(255) DEFAULT NULL,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
     permissions VARCHAR(20) NOT NULL CHECK (permissions IN ('WAITER', 'KITCHEN', 'CUSTOMER', 'ADMIN'))
 );
 
@@ -76,7 +76,7 @@ CREATE TABLE restaurant_table (
 CREATE TABLE alert (
     id SERIAL PRIMARY KEY,
     table_id INT NOT NULL REFERENCES restaurant_table(id) ON DELETE CASCADE,
-    waiter_id INT REFERENCES waiter(staff_id) ON DELETE SET NULL,
+    waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL,
     type VARCHAR(50) NOT NULL,
     time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(50) DEFAULT 'PENDING'

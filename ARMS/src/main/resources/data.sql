@@ -1,16 +1,56 @@
-INSERT INTO users (name, permissions) VALUES
-('Alice Johnson', 'WAITER'),
-('Bob Smith', 'WAITER'),
-('Charlie Davis', 'KITCHEN'),
-('Diana Evans', 'CUSTOMER');
+INSERT INTO users (name, email, password_hash, permissions) VALUES
+  (
+    'Alice Johnson',
+    'alice_johnson@gmail.com',
+    '$2a$10$6V0wD6sIoIYTDxhlbz16bOup60LRcK5PdcJU7cjqBvfMAGzpobFDO',
+    'WAITER'
+  ),
+  (
+    'Bob Smith',
+    'bob_smith@gmail.com',
+    '$2a$10$TOBnRk1aVQ2zIj3AyJC2WuaT1G1vh9PeCA2zIdDPhtAqpvA4//Rbq',
+    'WAITER'
+  ),
+  (
+    'Charlie Davis',
+    'charlie_davis@gmail.com',
+    '$2a$10$13xHhmcd4X9eLevQtzssK.uuGL7i8lLOVnjIxHVECIdsEQTI/pfSS',
+    'KITCHEN'
+  ),
+  (
+    'Ethan Hunt',
+    'ethan_hunt@gmail.com',
+    '$2a$10$Lq0HxEqlTJxLPBzFLo3s3ONKLrO1NYTIfjRczHSFDdYjYDKV4fEo2',
+    'KITCHEN'
+  ),
+  (
+    'Diana Evans',
+    'diana_evans@gmail.com',
+    '$2a$10$qHNPOC15JKLC8wEukyvwMuCphMIbwfVtu18l1PY/H85NKg6n3I76S',
+    'CUSTOMER'
+  ),
+  (
+    'Fiona Gallagher',
+    'fiona_gallagher@gmail.com',
+    '$2a$10$bBojFsEN7TB6FqlpKjadZOeU0fv6VslqwtZbchXBY17dZMzf0/C5.',
+    'CUSTOMER'
+  ),
+  (
+    'Gordon Ramsay',
+    'gordon_ramsay@gmail.com',
+    '$2a$10$NRRo/2qNGfbKzaMvAsWNxuqqfiwrlPfRtGVh9PW6t9XVH2rsh79Uq',
+    'ADMIN'
+  );
 
 INSERT INTO staff (user_id, is_working) VALUES
 (1, true),
 (2, false),
-(3, true);
+(3, true),
+(4, false),
+(7, true);
 
 INSERT INTO waiter (user_id) VALUES (1), (2);
-INSERT INTO kitchen_staff (user_id) VALUES (3);
+INSERT INTO kitchen_staff (user_id) VALUES (3), (4);
 
 INSERT INTO menu_item (name, category, calories, price, available, prep_time) VALUES
 ('Garlic Bread', 'Starter', 210, 4.50, true, 5),
@@ -21,7 +61,7 @@ INSERT INTO menu_item (name, category, calories, price, available, prep_time) VA
 ('Bottled Water', 'Drink', 0, 1.99, true, 5);
 
 
-INSERT INTO customer (user_id) VALUES (4);
+INSERT INTO customer (user_id) VALUES (5), (6);
 INSERT INTO restaurant_table (assigned_waiter_id) VALUES (1), (2);
 
 INSERT INTO ingredient (name, unit, stock_quantity, is_allergen) VALUES
