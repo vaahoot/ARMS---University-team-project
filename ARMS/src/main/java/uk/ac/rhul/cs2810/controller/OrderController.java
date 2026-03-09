@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.controller;
 
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,6 +35,20 @@ public class OrderController {
   }
 
   /**
+   * Gets the current order, if none exists make one.
+   *
+   * @return Order
+   */
+  @GetMapping("/current")
+  public Order getCurrentOrder() {
+    for (Order order : orderRepo.findAll()) {
+      return order; // return first existing order
+    }
+    // no orders exist, create one
+    return orderRepo.save(new Order());
+  }
+
+  /**
    * Endpoint to add an orderItem.
    *
    * @param itemId item to add an menuItem to
@@ -43,14 +58,18 @@ public class OrderController {
   public Order addItem(@PathVariable long orderId, @PathVariable long itemId,
       @PathVariable int quantity) throws NoMenuItemAvailable {
 
-    Order order =
-        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+    Order order = orderRepo.findById(orderId).orElseGet(() -> {
+      Order newOrder = new Order();
+      return orderRepo.save(newOrder);
+    });
+
+    if (order == null) {
+      order = new Order();
+      order = orderRepo.save(order);
+    }
+
     MenuItem item =
         itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("MenuItem not found"));
-
-    if (order.getId() == 0L) {
-      orderRepo.save(order);
-    }
 
     order.addItem(item, quantity);
 

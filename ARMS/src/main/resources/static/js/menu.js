@@ -1,4 +1,5 @@
 const ENDPOINT = "/menuItems"
+let currentOrderId = null;
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -92,7 +93,7 @@ async function loadMenu() {
 
     const addToCartButton = `
           <div class="item-hover-details">
-                  <button class="add-to-cart-btn">
+                  <button class="add-to-cart-btn" data-id="${item.id}">
                       <i class="fas fa-shopping-basket">Add to Cart</i>
                   </button>
           </div>
@@ -122,23 +123,6 @@ async function loadMenu() {
             </div>
           </div>
         `
-
-       /** Details Button logic **/ 
-  document.querySelectorAll(".details-btn").forEach(btn => {
-    btn.addEventListener("click",async () => {
-      const id = btn.dataset.id;
-
-      const response = await fetch(`/menuItem/${id}/nutrition`);
-      if (!response.ok){
-        alert("Could not fetch item details");
-        return;
-      }
-      const info = await response.text();
-      alert(info);
-    })
-  })
-
-
     const category = item.category.toLowerCase()
 
     switch (category) {
@@ -156,6 +140,59 @@ async function loadMenu() {
         break
     }
   })
+
+
+  async function fetchCurrentOrder(){
+    const res = await fetch('/order/current');
+    const order = await res.json();
+    currentOrderId = order.id;
+  }
+
+  fetchCurrentOrder();
+
+       /** Details Button logic **/ 
+  document.querySelectorAll(".details-btn").forEach(btn => {
+    btn.addEventListener("click",async () => {
+      const id = btn.dataset.id;
+
+      const response = await fetch(`/menuItem/${id}/nutrition`);
+      if (!response.ok){
+        alert("Could not fetch item details");
+        return;
+      }
+      const info = await response.text();
+      alert(info);
+    })
+  })
+
+  //Add To Cart Button logic
+  document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+      const itemId = btn.dataset.id
+      addToCart(itemId)
+  })
+})
+}
+
+function addToCart(itemId){
+  if (!currentOrderId){
+    console.error("No order ID available.");
+    return;
+  }
+
+  fetch(`/order/${currentOrderId}/addItem/${itemId}/1`, {
+      method: "PUT"
+  })
+  .then(response => {
+      if (response.ok) {
+          console.log("Added to basket");
+      } else {
+          console.error("Failed to add item");
+      }
+  });
+
 }
 
 loadMenu()
+
+
