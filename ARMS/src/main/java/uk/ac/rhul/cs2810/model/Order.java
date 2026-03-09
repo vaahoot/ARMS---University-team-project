@@ -17,7 +17,7 @@ import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
  * Class which contains Order information.
  */
 @Entity
-@Table(name = "resturant_order")
+@Table(name = "restaurant_order")
 public class Order {
   @Id
   @GeneratedValue
@@ -62,8 +62,9 @@ public class Order {
   /**
    * Method to add an item to the orderlist.
    *
-   * @param MenuItem to add to order
-   * @param int of quantity
+   * @param item to add to order
+   * @param quantity of quantity
+   * @throws NoMenuItemAvailable if menuItem doesnt exist
    */
   public void addItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
     if (item == null) {
@@ -87,8 +88,8 @@ public class Order {
   /**
    * Method to remove item from orders.
    *
-   * @param MenuItem to remove
-   * @param int of quantity
+   * @param item to remove
+   * @param quantity of item
    */
   public void removeItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
     if (item != null) {
@@ -126,7 +127,7 @@ public class Order {
   /**
    * Method to submit an order.
    */
-  public void submitOrder() {
+  void submitOrder() {
     Waiter waiterToSend = table.getWaiter();
     waiterToSend.getReadyOrders().add(this);
     setStatus(OrderStatus.PENDING);
