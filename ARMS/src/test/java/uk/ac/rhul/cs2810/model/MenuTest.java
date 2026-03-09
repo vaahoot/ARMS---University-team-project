@@ -70,4 +70,25 @@ public class MenuTest {
     menu.removeItem(soup);
     assertEquals(1, menu.getItems().size());
   }
+
+  // Constructor test
+  @Test
+  void constructorTestWithItems() {
+    List<MenuItem> items = new ArrayList<>();
+    items.add(soup);
+    items.add(salad);
+
+    Menu testMenu = new Menu(items);
+
+    assertEquals(2, testMenu.getItems().size());
+    assertEquals("soup", testMenu.getItems().get(0).getName());
+    assertEquals("salad", testMenu.getItems().get(1).getName());
+  }
+
+  // Empty constructor test
+  @Test
+  void emptyConstructorTest() {
+    Menu testMenu = new Menu();
+    assertEquals(0, testMenu.getItems().size());
+  }
 }
