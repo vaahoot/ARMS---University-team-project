@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.controller;
 
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -70,5 +71,10 @@ public class MenuItemController {
 
     item.addDietaryTag(tag);
     return itemRepo.save(item);
+  }
+
+  @GetMapping("/{itemId}")
+  public MenuItem getMenuItem(@PathVariable Long itemId) {
+    return itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
   }
 }
