@@ -57,20 +57,16 @@ public class Customer {
     order.setTable(table);
     order.setStatus(OrderStatus.PENDING);
 
-    // TODO: table.addOrder(order); --> in table class??
-
     Waiter waiter = table.getWaiter();
     if (waiter == null) {
       return;
     }
 
     waiter.addAlert(new Alert(AlertType.ORDER, table));
-    // TODO: waiter.confirmOrder()
   }
 
   /** Call waiter. **/
   public void callWaiter() {
-    // TODO: will finish later because of waiter class
     if (table == null) {
       return;
     }
