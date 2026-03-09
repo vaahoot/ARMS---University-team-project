@@ -109,6 +109,11 @@ async function loadMenu() {
 
               ${item.available ? addToCartButton : ""}
             </div>
+
+            <div class="item-details">
+              <span> Details </span>
+            </div>
+            
             <div class="item-price ${checkAvailability}">
               ${item.available ? `£${item.price.toFixed(2)}` : `<span>SOLD OUT</span>`}
             </div>
