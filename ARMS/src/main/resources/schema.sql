@@ -71,6 +71,7 @@ CREATE TABLE restaurant_table (
 CREATE TABLE alert (
     id SERIAL PRIMARY KEY,
     table_id INT NOT NULL REFERENCES restaurant_table(id) ON DELETE CASCADE,
+    waiter_id INT REFERENCES waiter(staff_id) ON DELETE SET NULL,
     type VARCHAR(50) NOT NULL,
     time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(50) DEFAULT 'PENDING'
@@ -79,6 +80,7 @@ CREATE TABLE alert (
 CREATE TABLE restaurant_order (
     id SERIAL PRIMARY KEY,
     table_id INT NOT NULL REFERENCES restaurant_table(id) ON DELETE CASCADE,
+    waiter_id INT REFERENCES waiter(staff_id) ON DELETE SET NULL,
     customer_id INT NOT NULL REFERENCES customer(id) ON DELETE CASCADE,
     status VARCHAR(50) DEFAULT 'PLACED',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
