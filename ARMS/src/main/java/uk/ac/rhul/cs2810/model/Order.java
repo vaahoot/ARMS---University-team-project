@@ -1,6 +1,10 @@
 package uk.ac.rhul.cs2810.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -31,8 +35,11 @@ public class Order {
   @JoinColumn(name = "customer_id")
   private Customer customer;
 
-  @OneToMany(mappedBy = "order")
-  private List<OrderItem> items;
+  @JsonManagedReference
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+  private List<OrderItem> items = new ArrayList<>();
+
+  @Enumerated(EnumType.STRING)
   private OrderStatus status;
 
   private LocalDateTime createdAt;
@@ -49,7 +56,7 @@ public class Order {
    * @param id of table
    * @param table The pointer to the tables Table class
    */
-  public Order(int id, RestaurantTable table) {
+  public Order(long id, RestaurantTable table) {
     this.id = id;
     this.table = table;
     this.items = new ArrayList<OrderItem>();
@@ -80,9 +87,9 @@ public class Order {
       }
     }
 
-    OrderItem orderItemToAdd = new OrderItem(item, quantity);
-    orderItemToAdd.setOrder(this);
-    items.add(orderItemToAdd);
+    OrderItem newItem = new OrderItem(this, item, quantity);
+    items.add(newItem);
+
   }
 
   /**

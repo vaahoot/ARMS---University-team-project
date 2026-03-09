@@ -80,7 +80,7 @@ CREATE TABLE restaurant_order (
     id SERIAL PRIMARY KEY,
     table_id INT NOT NULL REFERENCES dining_table(id) ON DELETE CASCADE,
     customer_id INT NOT NULL REFERENCES customer(id) ON DELETE CASCADE,
-    status VARCHAR(50) DEFAULT 'PLACED',
+    status VARCHAR(50) DEFAULT 'PENDING',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     delivered_at TIMESTAMP
 );

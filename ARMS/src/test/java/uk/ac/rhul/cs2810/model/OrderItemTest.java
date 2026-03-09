@@ -10,6 +10,7 @@ public class OrderItemTest {
 
   @Test
   public void constructorTest() {
+    Order order = new Order();
     OrderItem emptyOrder = new OrderItem();
     MenuItem menuItem1 = new MenuItem(1l, "HUGE burger", "main", 9999, 10.99, 1);
     emptyOrder.setItem(menuItem1);
@@ -21,7 +22,7 @@ public class OrderItemTest {
     // TEST 2 : checkinh setquantity works correctly.
     assertEquals(3, emptyOrder.getQuantity());
 
-    OrderItem filledOrder = new OrderItem(menuItem1, 5);
+    OrderItem filledOrder = new OrderItem(order, menuItem1, 5);
     // TEST 3 : a constructor with parameters works properly.
     assertEquals(5, filledOrder.getQuantity());
     assertEquals(menuItem1, filledOrder.getItem());

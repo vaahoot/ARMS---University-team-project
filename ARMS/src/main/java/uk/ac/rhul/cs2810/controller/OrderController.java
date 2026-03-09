@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
+import uk.ac.rhul.cs2810.model.OrderItem;
+import uk.ac.rhul.cs2810.model.OrderItemId;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
 
@@ -38,14 +40,20 @@ public class OrderController {
    * @throws NoMenuItemAvailable if menuItem doesnt exist
    */
   @PutMapping("/{orderId}/addItem/{itemId}/{quantity}")
-  public Order addItem(@PathVariable Long orderId, @PathVariable Long itemId,
+  public Order addItem(@PathVariable long orderId, @PathVariable long itemId,
       @PathVariable int quantity) throws NoMenuItemAvailable {
+
     Order order =
-        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Item not found"));
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
     MenuItem item =
-        itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
+        itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("MenuItem not found"));
+
+    if (order.getId() == 0L) {
+      orderRepo.save(order);
+    }
 
     order.addItem(item, quantity);
+
     return orderRepo.save(order);
   }
 }

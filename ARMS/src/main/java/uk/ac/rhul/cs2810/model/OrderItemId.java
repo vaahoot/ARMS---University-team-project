@@ -1,0 +1,60 @@
+package uk.ac.rhul.cs2810.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+import java.io.Serializable;
+import java.util.Objects;
+
+/**
+ * Class which contains the ID definitions for Order and OrderItem.
+ */
+@Embeddable
+public class OrderItemId implements Serializable {
+
+
+  private long orderId;
+
+  private long itemId;
+
+  public OrderItemId() {}
+
+  public OrderItemId(long orderId, long itemId) {
+    this.orderId = orderId;
+    this.itemId = itemId;
+  }
+
+
+  // getters and setters
+  public long getOrderId() {
+    return orderId;
+  }
+
+  public void setOrderId(long orderId) {
+    this.orderId = orderId;
+  }
+
+  public long getItemId() {
+    return itemId;
+  }
+
+  public void setItemId(long itemId) {
+    this.itemId = itemId;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (!(o instanceof OrderItemId)) {
+      return false;
+    }
+    OrderItemId that = (OrderItemId) o;
+    return this.orderId == that.orderId && this.itemId == that.itemId;
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(orderId, itemId);
+  }
+}
