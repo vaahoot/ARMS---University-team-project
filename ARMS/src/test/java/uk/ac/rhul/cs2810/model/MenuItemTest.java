@@ -107,4 +107,35 @@ public class MenuItemTest {
 
     assertEquals(expected, item.getNutritionalInfo());
   }
+
+  @Test
+  void nutritionalInfoMultiDietaryTags() {
+    item.addDietaryTag(new DietaryTag(1L, "no gluten"));
+    item.addDietaryTag(new DietaryTag(2L, "vegan"));
+
+    String expected = "Calories: 1000\nDietary Tags: no gluten, vegan";
+
+    assertEquals(expected, item.getNutritionalInfo());
+  }
+
+  @Test
+  void settersAndGettersTest() {
+    MenuItem testItem = new MenuItem();
+
+    testItem.setId(67L);
+    testItem.setName("Bread sticks");
+    testItem.setCategory("Side");
+    testItem.setCalories(9999);
+    testItem.setPrice(799.00);
+    testItem.setAvailable(false);
+    testItem.setPrepTime(100);
+
+    assertEquals(67L, testItem.getId());
+    assertEquals("Bread sticks", testItem.getName());
+    assertEquals("Side", testItem.getCategory());
+    assertEquals(9999, testItem.getCalories());
+    assertEquals(799.00, testItem.getPrice());
+    assertEquals(false, testItem.isAvailable());
+    assertEquals(100, testItem.getPrepTime());
+  }
 }
