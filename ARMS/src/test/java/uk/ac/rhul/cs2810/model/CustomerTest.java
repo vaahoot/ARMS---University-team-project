@@ -87,11 +87,10 @@ public class CustomerTest {
   public void setTableAndOrderAlert() {
     Waiter waiter = new Waiter();
     RestaurantTable table = new RestaurantTable(1, waiter);
-    table.setWaiter(waiter); // remove after table is fixed
 
     Customer customer = new Customer(1, "Juno", table);
 
-    Order order = new Order(10, null); // table will be set by placeOrder
+    Order order = new Order(10, null);
 
     customer.placeOrder(order);
 
@@ -123,7 +122,7 @@ public class CustomerTest {
     customer.placeOrder(order);
 
     assertNull(order.getTable());
-    // assertTrue(order.getStatus() == OrderStatus.PENDING || true);
+    assertEquals(OrderStatus.PENDING, order.getStatus());
   }
 
   @Test
@@ -139,5 +138,47 @@ public class CustomerTest {
 
     assertSame(table, order.getTable());
     assertEquals(OrderStatus.PENDING, order.getStatus());
+  }
+
+  @Test
+  public void defaultStatusTest() {
+    Customer customer = new Customer();
+
+    assertEquals(UserStatus.CUSTOMER, customer.getStatus());
+  }
+
+  @Test
+  public void setStatusTest() {
+    Customer customer = new Customer();
+
+    customer.setStatus(UserStatus.CUSTOMER);
+
+    assertEquals(UserStatus.CUSTOMER, customer.getStatus());
+  }
+
+  @Test
+  public void viewMenuReturnsAvailableItemsOnly() {
+    Menu menu = new Menu();
+
+    MenuItem soup = new MenuItem(1L, "Soup", "Main", 100, 5.99, 10);
+    MenuItem salad = new MenuItem(2L, "Salad", "Side", 50, 4.99, 5);
+    salad.setAvailable(false);
+
+    menu.addItem(soup);
+    menu.addItem(salad);
+
+    Customer customer = new Customer();
+
+    assertEquals(1, customer.viewMenu(menu).size());
+    assertEquals("Soup", customer.viewMenu(menu).get(0).getName());
+  }
+
+  @Test
+  public void requestOrderStatusTest() {
+    Customer customer = new Customer();
+    Order order = new Order(10, null);
+    order.setStatus(OrderStatus.PENDING);
+
+    assertEquals(OrderStatus.PENDING, customer.requestOrderStatus(order));
   }
 }
