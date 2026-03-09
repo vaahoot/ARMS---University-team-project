@@ -92,33 +92,52 @@ async function loadMenu() {
 
     const addToCartButton = `
           <div class="item-hover-details">
-              <div class="item-bottom-row">
                   <button class="add-to-cart-btn">
                       <i class="fas fa-shopping-basket">Add to Cart</i>
                   </button>
-              </div>
           </div>
     `
 
+    const detailsButton = `
+            <div class="item-hover-details">
+                <button class = "details-btn" data-id= "${item.id}">
+                  <i class="details-query"> Details </i>
+                </button>
+            </div>
+            `
+            
     const itemHTML = `
           <div class="menu-item ">
             <img src="/assets/foodImages/${imageFilename}.png" class="item-image"/ onerror="this.src='/assets/foodImages/placeholder.png'">
             <div class="item-left ${checkAvailability}">
               <h4 class="item-name">${item.name}</h4>
               <p class="item-description">${item.calories} Cal | Prep Time: ${item.prepTime}m</p>
-
-              ${item.available ? addToCartButton : ""}
+                 <div class="item-bottom-row">
+                  ${detailsButton}
+                  ${item.available ? addToCartButton : ""}
+                </div>
             </div>
-
-            <div class="item-details">
-              <span> Details </span>
-            </div>
-            
             <div class="item-price ${checkAvailability}">
               ${item.available ? `£${item.price.toFixed(2)}` : `<span>SOLD OUT</span>`}
             </div>
           </div>
         `
+
+       /** Details Button logic **/ 
+  document.querySelectorAll(".details-btn").forEach(btn => {
+    btn.addEventListener("click",async () => {
+      const id = btn.dataset.id;
+
+      const response = await fetch(`/menuItem/${id}/nutrition`);
+      if (!response.ok){
+        alert("Could not fetch item details");
+        return;
+      }
+      const info = await response.text();
+      alert(info);
+    })
+  })
+
 
     const category = item.category.toLowerCase()
 

@@ -238,6 +238,7 @@
 .item-bottom-row {
     display: flex;
     justify-content: flex-end;
+    margin-left: 1px;
     align-items: center;
     margin-top: 5px;
 }
@@ -266,6 +267,33 @@
 .add-to-cart-btn:hover {
     background: #3a5241;
     transform: scale(1.05);
+}
+
+.details-btn {
+    background: #ffffff;
+    color: rgb(0, 0, 0);
+    border: none;
+    padding: 8px 24px;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    border: 1px solid #ebc88b;
+    transition: all 0.2s;
+    font-family: 'Georgia', serif;
+}
+
+.details-btn i {
+    font-size: 0.9rem;
+}
+
+.details-btn:hover {
+    background: #000000;
+    transform: scale(1.05);
+    color: white;
 }
 
 @keyframes slideDown {
