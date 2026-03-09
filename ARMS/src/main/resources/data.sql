@@ -22,7 +22,7 @@ INSERT INTO menu_item (name, category, calories, price, available, prep_time) VA
 
 
 INSERT INTO customer (user_id) VALUES (4);
-INSERT INTO dining_table (assigned_waiter_id) VALUES (1), (2);
+INSERT INTO restaurant_table (assigned_waiter_id) VALUES (1), (2);
 
 INSERT INTO ingredient (name, unit, stock_quantity, is_allergen) VALUES
 ('Beef Patty', 'unit', 50, false),
@@ -32,7 +32,7 @@ INSERT INTO ingredient (name, unit, stock_quantity, is_allergen) VALUES
 INSERT INTO allergen (name) VALUES ('Dairy'), ('Gluten'), ('Nuts');
 
 INSERT INTO menu_item_ingredient (item_id, ingredient_id, quantity_required) VALUES 
-(3, 1, 1), 
+(3, 1, 1),
 (3, 2, 1);
 
 

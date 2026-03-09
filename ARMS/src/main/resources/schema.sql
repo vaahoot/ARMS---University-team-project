@@ -4,7 +4,7 @@ DROP TABLE IF EXISTS menu_item_allergen CASCADE;
 DROP TABLE IF EXISTS menu_item_dietary_tag CASCADE;
 DROP TABLE IF EXISTS alert CASCADE;
 DROP TABLE IF EXISTS restaurant_order CASCADE;
-DROP TABLE IF EXISTS dining_table CASCADE;
+DROP TABLE IF EXISTS restaurant_table CASCADE;
 DROP TABLE IF EXISTS waiter CASCADE;
 DROP TABLE IF EXISTS kitchen_staff CASCADE;
 DROP TABLE IF EXISTS staff CASCADE;
@@ -68,14 +68,15 @@ CREATE TABLE menu_item (
     prep_time INT DEFAULT 0
 );
 
-CREATE TABLE dining_table (
+CREATE TABLE restaurant_table (
     id SERIAL PRIMARY KEY,
     assigned_waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL
 );
 
 CREATE TABLE alert (
     id SERIAL PRIMARY KEY,
-    table_id INT NOT NULL REFERENCES dining_table(id) ON DELETE CASCADE,
+    table_id INT NOT NULL REFERENCES restaurant_table(id) ON DELETE CASCADE,
+    waiter_id INT REFERENCES waiter(staff_id) ON DELETE SET NULL,
     type VARCHAR(50) NOT NULL,
     time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(50) DEFAULT 'PENDING'
@@ -83,8 +84,9 @@ CREATE TABLE alert (
 
 CREATE TABLE restaurant_order (
     id SERIAL PRIMARY KEY,
-    table_id INT NOT NULL REFERENCES dining_table(id) ON DELETE CASCADE,
     customer_id INT NOT NULL REFERENCES customer(user_id) ON DELETE CASCADE,
+    table_id INT NOT NULL REFERENCES restaurant_table(id) ON DELETE CASCADE,
+    waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL,
     status VARCHAR(50) DEFAULT 'PLACED',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     delivered_at TIMESTAMP
