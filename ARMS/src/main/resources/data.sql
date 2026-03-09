@@ -1,11 +1,16 @@
-INSERT INTO staff (name, role, is_working) VALUES
-('Alice Johnson', 'Waiter', true),
-('Bob Smith', 'Waiter', true),
-('Charlie Davis', 'Kitchen Staff', true),
-('Diana Evans', 'Kitchen Staff', true);
+INSERT INTO users (name, permissions) VALUES
+('Alice Johnson', 'WAITER'),
+('Bob Smith', 'WAITER'),
+('Charlie Davis', 'KITCHEN'),
+('Diana Evans', 'CUSTOMER');
 
-INSERT INTO waiter (staff_id) VALUES (1), (2);
-INSERT INTO kitchen_staff (staff_id) VALUES (3), (4);
+INSERT INTO staff (user_id, is_working) VALUES
+(1, true),
+(2, false),
+(3, true);
+
+INSERT INTO waiter (user_id) VALUES (1), (2);
+INSERT INTO kitchen_staff (user_id) VALUES (3);
 
 INSERT INTO menu_item (name, category, calories, price, available, prep_time) VALUES
 ('Garlic Bread', 'Starter', 210, 4.50, true, 5),
@@ -16,7 +21,7 @@ INSERT INTO menu_item (name, category, calories, price, available, prep_time) VA
 ('Bottled Water', 'Drink', 0, 1.99, true, 5);
 
 
-INSERT INTO customer (name) VALUES ('John Doe'), ('Jane Watson');
+INSERT INTO customer (user_id) VALUES (4);
 INSERT INTO dining_table (assigned_waiter_id) VALUES (1), (2);
 
 INSERT INTO ingredient (name, unit, stock_quantity, is_allergen) VALUES
