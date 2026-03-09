@@ -5,7 +5,7 @@ import org.springframework.stereotype.Repository;
 import uk.ac.rhul.cs2810.model.User;
 
 /**
- * MenuItemRepository interface.
+ * UserRepository interface.
  */
 @Repository
 public interface UserRepository extends CrudRepository<User, Long> {

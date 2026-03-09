@@ -5,7 +5,7 @@ import org.springframework.stereotype.Repository;
 import uk.ac.rhul.cs2810.model.Waiter;
 
 /**
- * GradeRepository interface.
+ * WaiterRepository interface.
  */
 @Repository
 public interface WaiterRepository extends CrudRepository<Waiter, Long> {

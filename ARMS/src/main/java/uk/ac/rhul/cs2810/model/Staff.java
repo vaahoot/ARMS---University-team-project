@@ -12,10 +12,9 @@ import jakarta.persistence.Table;
  * Parent class for staff.
  */
 @Entity
-@Table(name = "Staff")
+@Table(name = "staff")
 @PrimaryKeyJoinColumn(name = "user_id")
-public class Staff extends User{
-  private String name;
+public class Staff extends User {
   private boolean isWorking;
 
   /**
@@ -31,7 +30,7 @@ public class Staff extends User{
    * @param isWorking The boolean object if the Staff is working.
    */
   public Staff(String name, boolean isWorking) {
-    this.name = name;
+    this.setName(name);
     this.isWorking = isWorking;
   }
 
@@ -43,17 +42,9 @@ public class Staff extends User{
    * @param isWorking The boolean object if the Staff is working.
    */
   public Staff(Long id, String name, boolean isWorking) {
-    this.id = id;
-    this.name = name;
+    this.setId(id);
+    this.setName(name);
     this.isWorking = isWorking;
-  }
-
-  public String getName() {
-    return name;
-  }
-
-  public void setName(String name) {
-    this.name = name;
   }
 
   public boolean isWorking() {
@@ -64,11 +55,4 @@ public class Staff extends User{
     this.isWorking = isWorking;
   }
 
-  public void setStatus(UserStatus status) {
-    this.status = status;
-  }
-
-  public UserStatus getStatus() {
-    return status;
-  }
 }
