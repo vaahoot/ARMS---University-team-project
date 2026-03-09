@@ -27,29 +27,34 @@ CREATE TABLE dietary_tag (
 CREATE TABLE ingredient (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
-    unit VARCHAR(20), 
+    unit VARCHAR(20),
     stock_quantity DECIMAL(10, 2) DEFAULT 0.00,
     is_allergen BOOLEAN DEFAULT FALSE
 );
 
-CREATE TABLE customer (
+CREATE TABLE users (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(50) NOT NULL
+    name VARCHAR(255),
+    email VARCHAR(255) DEFAULT NULL,
+    password_hash VARCHAR(255) DEFAULT NULL,
+    permissions VARCHAR(20) NOT NULL CHECK (permissions IN ('WAITER', 'KITCHEN', 'CUSTOMER', 'ADMIN'))
+);
+
+CREATE TABLE customer (
+    user_id SERIAL PRIMARY KEY
 );
 
 CREATE TABLE staff (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(50) NOT NULL,
-    role VARCHAR(20) NOT NULL CHECK (role IN ('Waiter', 'Kitchen Staff', 'Admin')),
+    user_id SERIAL PRIMARY KEY,
     is_working BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE waiter (
-    staff_id INT PRIMARY KEY REFERENCES staff(id) ON DELETE CASCADE
+    user_id INT PRIMARY KEY REFERENCES staff(user_id) ON DELETE CASCADE
 );
 
 CREATE TABLE kitchen_staff (
-    staff_id INT PRIMARY KEY REFERENCES staff(id) ON DELETE CASCADE
+    user_id INT PRIMARY KEY REFERENCES staff(user_id) ON DELETE CASCADE
 );
 
 CREATE TABLE menu_item (
@@ -65,7 +70,7 @@ CREATE TABLE menu_item (
 
 CREATE TABLE dining_table (
     id SERIAL PRIMARY KEY,
-    assigned_waiter_id INT REFERENCES waiter(staff_id) ON DELETE SET NULL
+    assigned_waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL
 );
 
 CREATE TABLE alert (
@@ -79,7 +84,7 @@ CREATE TABLE alert (
 CREATE TABLE restaurant_order (
     id SERIAL PRIMARY KEY,
     table_id INT NOT NULL REFERENCES dining_table(id) ON DELETE CASCADE,
-    customer_id INT NOT NULL REFERENCES customer(id) ON DELETE CASCADE,
+    customer_id INT NOT NULL REFERENCES customer(user_id) ON DELETE CASCADE,
     status VARCHAR(50) DEFAULT 'PLACED',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     delivered_at TIMESTAMP
@@ -110,3 +115,6 @@ CREATE TABLE order_item (
     quantity INT NOT NULL DEFAULT 1,
     PRIMARY KEY (order_id, item_id)
 );
+
+
+
