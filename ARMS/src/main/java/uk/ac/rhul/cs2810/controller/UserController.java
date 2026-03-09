@@ -46,9 +46,9 @@ public class UserController {
    */
   @PostMapping("/register")
   public ResponseEntity<String> register(@RequestBody Map<String, String> request) {
-    String name = request.get("name");
-    String email = request.get("email");
-    String rawPassword = request.get("password");
+    final String email = request.get("email");
+    final String rawPassword = request.get("password");
+    final String name = request.get("name");
 
     String permissionsInput = request.getOrDefault("permissions", "CUSTOMER").toUpperCase();
 
@@ -59,11 +59,11 @@ public class UserController {
     UserStatus permissions;
     permissions = UserStatus.valueOf(permissionsInput);
 
-    String hashedPassword = passwordEncoder.encode(rawPassword);
+    final String hashedPassword = passwordEncoder.encode(rawPassword);
 
     User user;
 
-    switch(permissions) {
+    switch (permissions) {
       case WAITER:
         user = new Waiter();
         break;
@@ -106,7 +106,7 @@ public class UserController {
       return ResponseEntity.badRequest().body("User not found");
     }
 
-    if ( passwordEncoder.matches(rawPassword, user.getPasswordHash()) ) {
+    if (passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
       return ResponseEntity.ok("Login success");
     } else {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
