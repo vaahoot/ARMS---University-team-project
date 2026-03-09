@@ -1,7 +1,7 @@
 package uk.ac.rhul.cs2810.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 
@@ -60,7 +60,7 @@ public class OrderTest {
     assertEquals(2, testOrder.getItems().size());
 
 
-    // TEST 4 : removing items funcitonality
+    // TEST 4 : removing items functionality
     testOrder.removeItem(menuItem2, 1);
     assertEquals(1, testOrder.getItems().size());
   }
@@ -100,5 +100,84 @@ public class OrderTest {
 
     testOrder.submitOrder();
     assertEquals(1, waiter.getReadyOrders().size());
+  }
+
+  // Added tests
+  @Test
+  void addNullItemThrowsTest() {
+    Order order = new Order(1, null);
+
+    assertThrows(NoMenuItemAvailable.class, () -> order.addItem(null, 1));
+  }
+
+  @Test
+  void itemWithNoQuantity() throws NoMenuItemAvailable {
+    Order order = new Order(1, null);
+    MenuItem item = new MenuItem(1L, "HUMUNGOUS MEGA ULTRA BURGER", "Main", 9999999, 1.90, 30);
+
+    order.addItem(item, 0);
+
+    assertEquals(0, order.getItems().size());
+  }
+
+  @Test
+  void increaseAndDecreaseQuantityTest() throws NoMenuItemAvailable {
+    Order order = new Order(1, null);
+    MenuItem item = new MenuItem(1L, "Slop", "Main", 1, 5.99, 10);
+
+    // Increases the quantity
+    order.addItem(item, 2);
+    order.addItem(item, 3);
+
+    assertEquals(1, order.getItems().size());
+    assertEquals(5, order.getItems().get(0).getQuantity());
+
+    // decreases the quantity
+    order.removeItem(item, 2);
+
+    assertEquals(1, order.getItems().size());
+    assertEquals(3, order.getItems().get(0).getQuantity());
+  }
+  
+  @Test
+  void removeMissingItemThrowsTest() {
+    Order order = new Order(1, null);
+    MenuItem item = new MenuItem(1L, "Soup", "Main", 100, 5.99, 10);
+
+    assertThrows(NoMenuItemAvailable.class, () -> order.removeItem(item, 1));
+  }
+  
+  @Test
+  void removeNullItemThrowsTest() {
+    Order order = new Order(1, null);
+
+    assertThrows(NoMenuItemAvailable.class, () -> order.removeItem(null, 1));
+  }
+  
+  @Test
+  void submitOrderSetsStatusAndTimeTest() {
+    Waiter waiter = new Waiter();
+    RestaurantTable table = new RestaurantTable(1, waiter);
+    table.setWaiter(waiter);
+
+    Order order = new Order(1, table);
+    order.setStatus(OrderStatus.CANCELLED);
+
+    order.submitOrder();
+
+    assertEquals(OrderStatus.PENDING, order.getStatus());
+    assertEquals(1, waiter.getReadyOrders().size());
+    assertEquals(order, waiter.getReadyOrders().get(0));
+    assertNotNull(order.getOrderTime());
+  }
+  
+  @Test
+  void setOrderTimeTest() {
+    Order order = new Order();
+    LocalDateTime time = LocalDateTime.of(2026, 3, 9, 12, 0);
+
+    order.setOrderTime(time);
+
+    assertEquals(time, order.getOrderTime());
   }
 }

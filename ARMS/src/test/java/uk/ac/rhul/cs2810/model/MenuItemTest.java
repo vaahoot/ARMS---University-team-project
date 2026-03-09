@@ -38,6 +38,8 @@ public class MenuItemTest {
 
     assertEquals("wheat", allergen.getName());
     assertEquals("no gluten", tag.getName());
+
+    assertEquals(true, item.isAvailable());
   }
 
   // Need Ingredients table to exist.
@@ -70,5 +72,70 @@ public class MenuItemTest {
                       "Dietary Tags: no gluten";
 
     assertEquals(expected, item.getNutritionalInfo());
+  }
+
+
+  @Test
+  void emptyConstructorTest() {
+    MenuItem empty = new MenuItem();
+
+    assertEquals(0, empty.getAllergens().size());
+    assertEquals(0, empty.getDietaryTags().size());
+  }
+
+
+  @Test
+  void getNutritionalInfoOnlyCalories() {
+    assertEquals("Calories: 1000\n", item.getNutritionalInfo());
+  }
+
+  @Test
+  void getNutritionalInfoAllergensOnly() {
+    item.addAllergen(allergen);
+
+    String expected = "Calories: 1000\nAllergens: wheat\n";
+
+    assertEquals(expected, item.getNutritionalInfo());
+  }
+
+  @Test
+  void nutritionalInfoMultiAllergens() {
+    item.addAllergen(new Allergen(1L, "wheat"));
+    item.addAllergen(new Allergen(2L, "milk"));
+
+    String expected = "Calories: 1000\nAllergens: wheat, milk\n";
+
+    assertEquals(expected, item.getNutritionalInfo());
+  }
+
+  @Test
+  void nutritionalInfoMultiDietaryTags() {
+    item.addDietaryTag(new DietaryTag(1L, "no gluten"));
+    item.addDietaryTag(new DietaryTag(2L, "vegan"));
+
+    String expected = "Calories: 1000\nDietary Tags: no gluten, vegan";
+
+    assertEquals(expected, item.getNutritionalInfo());
+  }
+
+  @Test
+  void settersAndGettersTest() {
+    MenuItem testItem = new MenuItem();
+
+    testItem.setId(67L);
+    testItem.setName("Bread sticks");
+    testItem.setCategory("Side");
+    testItem.setCalories(9999);
+    testItem.setPrice(799.00);
+    testItem.setAvailable(false);
+    testItem.setPrepTime(100);
+
+    assertEquals(67L, testItem.getId());
+    assertEquals("Bread sticks", testItem.getName());
+    assertEquals("Side", testItem.getCategory());
+    assertEquals(9999, testItem.getCalories());
+    assertEquals(799.00, testItem.getPrice());
+    assertEquals(false, testItem.isAvailable());
+    assertEquals(100, testItem.getPrepTime());
   }
 }

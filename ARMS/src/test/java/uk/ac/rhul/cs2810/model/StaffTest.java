@@ -27,4 +27,23 @@ public class StaffTest {
     assertEquals(test1.isWorking(), isWorking1);
   }
 
+  @Test
+  public void finalConstructorTestWithId() {
+    Long id = 1L;
+    String name = "test1";
+    boolean isWorking = true;
+
+    Staff test1 = new Staff(id, name, isWorking);
+
+    assertEquals(name, test1.getName());
+    assertEquals(isWorking, test1.isWorking());
+  }
+
+  @Test
+  public void userStatusTest() {
+    Staff test1 = new Staff();
+    UserStatus status = UserStatus.WAITER;
+    test1.setStatus(status);
+    assertEquals(status, test1.getStatus());
+  }
 }
