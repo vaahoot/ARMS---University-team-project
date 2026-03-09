@@ -46,6 +46,7 @@ public class UserController {
    */
   @PostMapping("/register")
   public ResponseEntity<String> register(@RequestBody Map<String, String> request) {
+    String name = request.get("name");
     String email = request.get("email");
     String rawPassword = request.get("password");
 
@@ -80,6 +81,7 @@ public class UserController {
         break;
     }
 
+    user.setName(name);
     user.setEmail(email);
     user.setPasswordHash(hashedPassword);
     user.setPermissions(permissions);
