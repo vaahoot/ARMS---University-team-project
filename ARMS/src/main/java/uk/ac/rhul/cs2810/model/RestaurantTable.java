@@ -6,21 +6,19 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 
 /**
  * Class for a table in the restaurant.
  */
 @Entity
-@Table(name = "dining_table")
+@Table(name = "restaurant_table")
 public class RestaurantTable {
   @Id
   @GeneratedValue
   private long id; // Table number
 
-  // @ManyToOne
-  // @JoinColumn(name = "staff_id")
-  @Transient // remove when waiter added
+  @ManyToOne
+  @JoinColumn(name = "staff_id")
   private Waiter waiter;
 
   /**

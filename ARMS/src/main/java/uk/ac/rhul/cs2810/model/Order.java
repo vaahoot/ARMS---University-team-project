@@ -51,6 +51,10 @@ public class Order {
   private LocalDateTime createdAt;
   private LocalDateTime deliveredAt;
 
+  @ManyToOne
+  @JoinColumn(name = "waiter_id")
+  private Waiter waiter;
+
   /**
    * Empty constructor class.
    */
