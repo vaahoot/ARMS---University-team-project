@@ -160,6 +160,18 @@
     gap: 20px;
 }
 
+.dropdown-section {
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.dropdown-section-head{
+    max-width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+}
+
 /* Main Container */
 .menu-container {
     max-width: 80%;

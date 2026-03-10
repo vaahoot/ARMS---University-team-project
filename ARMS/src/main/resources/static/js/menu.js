@@ -1,5 +1,6 @@
 const ENDPOINT = "/menuItems"
 let currentOrderId = null;
+let basketData = [];
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -165,22 +166,11 @@ async function loadMenu() {
     })
   })
 
-function incrementBasketCount(count){
-  const countVal = document.querySelector('.basket-count');
-  let value = parseInt(countVal.textContent) || 0;
-  value += count;
-  if (value < 0){
-    value = 0;
-  }
-  countVal.textContent = value;
-}
-
   //Add To Cart Button logic
   document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
   btn.addEventListener("click", () => {
       const itemId = btn.dataset.id
       addToCart(itemId)
-      incrementBasketCount(1);
   })
 })
 
@@ -192,17 +182,59 @@ function addToCart(itemId){
     return;
   }
 
+  const item = document.querySelector(`.add-to-cart-btn[data-id="${itemId}"]`).closest('.menu-item');
+  const itemName = item.querySelector('.item-name').textContent;
+  const itemPriceText = item.querySelector('.item-price').textContent;
+  const itemPrice = parseFloat(itemPriceText.replace('£','')) || 0;
+
+
   fetch(`/order/${currentOrderId}/addItem/${itemId}/1`, {
       method: "PUT"
   })
   .then(response => {
       if (response.ok) {
           console.log("Added to basket");
+            const existingItem = basketData.find(i => i.id == itemId);
+            if (existingItem){
+              existingItem.quantity += 1;
+            } else{
+            basketData.push({id: itemId, name: itemName, price: itemPrice});
+            }
+            incrementBasketCount(1);
+          renderBasketItems();
       } else {
           console.error("Failed to add item");
       }
   });
 
+}
+
+function incrementBasketCount(count){
+  const countVal = document.querySelector('.basket-count');
+  let value = parseInt(countVal.textContent) || 0;
+  value += count;
+  if (value < 0){
+    value = 0;
+  }
+  countVal.textContent = value;
+}
+
+function renderBasketItems(){
+  const basketContainer = document.getElementById("basketItems");
+
+  if (!basketData.length){
+    basketContainer.innerHTML = "<p>Nothing in basket\n\n\n</p>";
+    return;
+  }
+
+  basketContainer.innerHTML = basketData.map(item => `
+    <div class = "basket-item">
+      <span>${item.name} x ${item.quantity} | </span>
+      <span>£${item.price.toFixed(2)}</span>
+      <button class="quantityBtn" onclick="removeItem(${item.id})">-</button>
+      <button class = "quantityBtn" onclick = addToCart(${item.id})>+</button>
+      <p>\n\n\n</p>  
+    </div>`).join("");
 }
 
 //basket dropdown
@@ -238,5 +270,6 @@ function positionDropdownRightScreen() {
 }
 
 loadMenu()
+renderBasketItems();
 
 

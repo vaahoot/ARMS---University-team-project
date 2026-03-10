@@ -40,13 +40,20 @@
 </div>
 
 <!--Basket dropdown-->
-<div class = "dropdown-basket" id = "dropdown">
-  <!--orderitems go here-->
-  <div class = "basket-flexbox" id="basketFlex">
-    <a class="dropdown-basket-item" href="checkout.html">Checkout</a>
-    <a class="dropdown-basket-item" onclick="clearItems()">Clear</a>
+  <div class = "dropdown-basket" id = "dropdown">
+    <h1>Basket</h1>
+    <section class = "dropdown-section">
+    <div class ="basket-items" id="basketItems">
+        <!-- filled in JS-->
+    </div>
+  </section>
+  <section class = "dropdown-section-head">
+    <div class = "basket-flexbox" id="basketFlex">
+      <a class="dropdown-basket-item" href="checkout.html">Checkout</a>
+      <a class="dropdown-basket-item" onclick="clearItems()">Clear</a>
+    </div>
+  </section>
   </div>
-</div>
 
 
 <div class="wrapper">
