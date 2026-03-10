@@ -183,6 +183,7 @@ function incrementBasketCount(count){
       incrementBasketCount(1);
   })
 })
+
 }
 
 function addToCart(itemId){
@@ -202,6 +203,38 @@ function addToCart(itemId){
       }
   });
 
+}
+
+//basket dropdown
+const basketIcon = document.getElementById("basketIcon");
+const dropdown = document.getElementById("dropdown");
+
+basketIcon.addEventListener("click", (e) => {
+  e.stopPropagation();
+
+  dropdown.classList.toggle("show");
+  positionDropdownRightScreen();
+  console.log("dropdown clicked");
+});
+
+window.addEventListener("resize", () =>{
+  if (dropdown.classList.contains("show")){
+    positionDropdownRightScreen();
+  }
+})
+
+window.addEventListener("scroll", () =>{
+  if (dropdown.classList.contains("show")){
+    positionDropdownRightScreen();
+  }
+})
+
+
+function positionDropdownRightScreen() {
+  const dropdownWidth = dropdown.offsetWidth;
+
+  dropdown.style.top = basketIcon.getBoundingClientRect().bottom + window.scrollY + 5 + "px";
+  dropdown.style.left = window.innerWidth - dropdownWidth - 15 + "px"; 
 }
 
 loadMenu()

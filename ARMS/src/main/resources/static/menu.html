@@ -32,10 +32,19 @@
 
 
     <!--Basket Icon-->
-    <div class="basket-icon">
+    <div class="basket-icon" id = "basketIcon">
       <i class="fas fa-shopping-basket"></i>
       <span class="basket-count">0</span>
     </div>
+  </div>
+</div>
+
+<!--Basket dropdown-->
+<div class = "dropdown-basket" id = "dropdown">
+  <!--orderitems go here-->
+  <div class = "basket-flexbox" id="basketFlex">
+    <a class="dropdown-basket-item" href="checkout.html">Checkout</a>
+    <a class="dropdown-basket-item" onclick="clearItems()">Clear</a>
   </div>
 </div>
 
