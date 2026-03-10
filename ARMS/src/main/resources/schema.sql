@@ -84,9 +84,8 @@ CREATE TABLE alert (
 
 CREATE TABLE restaurant_order (
     id SERIAL PRIMARY KEY,
-    table_id INT DEFAULT NULL REFERENCES dining_table(id) ON DELETE CASCADE,
-    customer_id INT DEFAULT NULL REFERENCES customer(id) ON DELETE CASCADE,
-    kitchenStaff_id INT DEFAULT NULL REFERENCES kitchen_staff(staff_id) ON DELETE CASCADE,
+    customer_id INT DEFAULT NULL REFERENCES customer(user_id) ON DELETE CASCADE,
+    kitchenStaff_id INT DEFAULT NULL REFERENCES kitchen_staff(user_id) ON DELETE CASCADE,
     waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL,
     status VARCHAR(50) DEFAULT 'PLACED',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
