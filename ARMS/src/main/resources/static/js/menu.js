@@ -4,7 +4,7 @@ let basketData = [];
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  loadMenu()
+  init();
 
   const wrapper = document.querySelector('.wrapper');
   const loginButton = document.querySelector('.loginbutton');
@@ -142,15 +142,6 @@ async function loadMenu() {
     }
   })
 
-
-  async function fetchCurrentOrder(){
-    const res = await fetch('/order/current');
-    const order = await res.json();
-    currentOrderId = order.id;
-  }
-
-  fetchCurrentOrder();
-
        /** Details Button logic **/ 
   document.querySelectorAll(".details-btn").forEach(btn => {
     btn.addEventListener("click",async () => {
@@ -201,13 +192,23 @@ function addToCart(itemId){
             basketData.push({id: itemId, name: itemName, price: itemPrice});
             }
             incrementBasketCount(1);
-          renderBasketItems();
+            updateBasketFromServer();
+            renderBasketItems();
       } else {
           console.error("Failed to add item");
       }
   });
 
 }
+
+//fetch currentOrderid
+async function fetchCurrentOrder(){
+  const res = await fetch('/order/current');
+  const order = await res.json();
+  currentOrderId = order.id;
+}
+
+//BASKET LOGIC
 
 function incrementBasketCount(count){
   const countVal = document.querySelector('.basket-count');
@@ -219,22 +220,72 @@ function incrementBasketCount(count){
   countVal.textContent = value;
 }
 
+async function updateBasketFromServer(){
+  if (!currentOrderId){
+    return;
+  }
+  try{
+    const res = await fetch (`/order/${currentOrderId}/items`);
+    if (!res.ok) throw new Error("Failed to fetch basket item.");
+    const items = await res.json();
+
+    basketData = items;
+    renderBasketItems();
+  } catch (err){
+    console.error("Error updating basket cus: ",err);
+  }
+}
+
+async function updateBasketCountFromServer(){
+  if (!currentOrderId){
+    return;
+  }
+  total = 0;
+  try{
+    const res = await fetch (`/order/${currentOrderId}/items`);
+    if (!res.ok) throw new Error("Failed to fetch basket item.");
+    const items = await res.json();
+
+    for (const item of items){
+      total += item.quantity;
+    }
+
+    const countVal = document.querySelector('.basket-count');
+    let value = parseInt(countVal.textContent) || 0;
+    value += total;
+    if (value < 0){
+      value = 0;
+    }
+    countVal.textContent = value;
+    
+  } catch (err){
+    console.error("Error updating basket cus: ",err);
+    return;
+  }
+}
+
+function removeFromBasket(itemId){
+  return; //TODO
+}
+
 function renderBasketItems(){
   const basketContainer = document.getElementById("basketItems");
+  basketContainer.innerHTML = "";
 
-  if (!basketData.length){
-    basketContainer.innerHTML = "<p>Nothing in basket\n\n\n</p>";
+  if (!basketData.length || !basketData){
+    basketContainer.innerHTML = "<p>Nothing in basket</p>";
     return;
   }
 
-  basketContainer.innerHTML = basketData.map(item => `
+  const htmlItems = basketData.map(item =>`
     <div class = "basket-item">
       <span>${item.name} x ${item.quantity} | </span>
       <span>£${item.price.toFixed(2)}</span>
       <button class="quantityBtn" onclick="removeItem(${item.id})">-</button>
       <button class = "quantityBtn" onclick = addToCart(${item.id})>+</button>
-      <p>\n\n\n</p>  
-    </div>`).join("");
+      <p></p>  
+    </div>`);
+    basketContainer.innerHTML = htmlItems.join("");
 }
 
 //basket dropdown
@@ -261,15 +312,25 @@ window.addEventListener("scroll", () =>{
   }
 })
 
-
 function positionDropdownRightScreen() {
   const dropdownWidth = dropdown.offsetWidth;
 
   dropdown.style.top = basketIcon.getBoundingClientRect().bottom + window.scrollY + 5 + "px";
   dropdown.style.left = window.innerWidth - dropdownWidth - 15 + "px"; 
 }
+//STARTUP
+async function init(){
+  try{
+    await fetchCurrentOrder();
+    await loadMenu();
+    await updateBasketFromServer();
+    await updateBasketCountFromServer();
+  } catch(err){
+    console.error("Initialisation failed");
+  }
+}
 
-loadMenu()
-renderBasketItems();
+
+
 
 

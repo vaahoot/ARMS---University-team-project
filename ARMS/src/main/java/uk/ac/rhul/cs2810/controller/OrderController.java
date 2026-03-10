@@ -1,5 +1,7 @@
 package uk.ac.rhul.cs2810.controller;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -9,7 +11,7 @@ import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
-import uk.ac.rhul.cs2810.model.OrderItemId;
+import uk.ac.rhul.cs2810.model.BasketItem;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
 
@@ -46,6 +48,27 @@ public class OrderController {
     }
     // no orders exist, create one
     return orderRepo.save(new Order());
+  }
+
+  /**
+   * Method to obtain items in order.
+   *
+   * @param orderId of order to get items from
+   * @return Collection of the items id to use in JS
+   */
+  @GetMapping("/{orderId}/items")
+  public List<BasketItem> getOrderItems(@PathVariable long orderId) {
+    List<BasketItem> result = new ArrayList<>();
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+
+    List<OrderItem> items = order.getItems();
+    for (OrderItem oi : items) {
+      BasketItem basketitem = new BasketItem(oi.getId().getItemId(), oi.getItem().getName(),
+          oi.getItem().getPrice(), oi.getQuantity());
+      result.add(basketitem);
+    }
+    return result;
   }
 
   /**
