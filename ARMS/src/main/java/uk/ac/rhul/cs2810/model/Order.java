@@ -36,6 +36,11 @@ public class Order {
   @JoinColumn(name = "customer_id")
   private Customer customer;
 
+  @ManyToOne
+  @JoinColumn(name = "kitchen_staff_id")
+  private KitchenStaff kitchenStaff;
+
+
   @JsonManagedReference
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<OrderItem> items = new ArrayList<>();
