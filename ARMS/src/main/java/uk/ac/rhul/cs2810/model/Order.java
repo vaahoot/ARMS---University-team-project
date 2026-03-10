@@ -1,7 +1,12 @@
 package uk.ac.rhul.cs2810.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -17,10 +22,10 @@ import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
  * Class which contains Order information.
  */
 @Entity
-@Table(name = "resturant_order")
+@Table(name = "restaurant_order")
 public class Order {
   @Id
-  @GeneratedValue
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private long id;
 
   @ManyToOne
@@ -31,11 +36,15 @@ public class Order {
   @JoinColumn(name = "customer_id")
   private Customer customer;
 
-  @OneToMany(mappedBy = "order")
-  private List<OrderItem> items;
+  @JsonManagedReference
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+  private List<OrderItem> items = new ArrayList<>();
+
+  @Enumerated(EnumType.STRING)
   private OrderStatus status;
 
-  private LocalDateTime orderTime;
+  private LocalDateTime createdAt;
+  private LocalDateTime deliveredAt;
 
   /**
    * Empty constructor class.
@@ -48,13 +57,12 @@ public class Order {
    * @param id of table
    * @param table The pointer to the tables Table class
    */
-  public Order(int id, RestaurantTable table) {
+  public Order(long id, RestaurantTable table) {
     this.id = id;
     this.table = table;
     this.items = new ArrayList<OrderItem>();
     status = OrderStatus.PENDING;
 
-    orderTime = null;
   }
 
   // METHODS
@@ -62,10 +70,11 @@ public class Order {
   /**
    * Method to add an item to the orderlist.
    *
-   * @param MenuItem to add to order
-   * @param int of quantity
+   * @param item to add to order
+   * @param quantity of quantity
+   * @throws NoMenuItemAvailable if menuItem doesnt exist
    */
-  void addItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
+  public void addItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
     if (item == null) {
       throw new NoMenuItemAvailable("No Menu Item Specified!");
     }
@@ -79,18 +88,18 @@ public class Order {
       }
     }
 
-    OrderItem orderItemToAdd = new OrderItem(item, quantity);
-    orderItemToAdd.setOrder(this);
-    items.add(orderItemToAdd);
+    OrderItem newItem = new OrderItem(this, item, quantity);
+    items.add(newItem);
+
   }
 
   /**
    * Method to remove item from orders.
    *
-   * @param MenuItem to remove
-   * @param int of quantity
+   * @param item to remove
+   * @param quantity of item
    */
-  void removeItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
+  public void removeItem(MenuItem item, int quantity) throws NoMenuItemAvailable {
     if (item != null) {
       for (OrderItem itemToRemove : items) {
         if (itemToRemove.getItem().equals(item)) {
@@ -111,7 +120,7 @@ public class Order {
    *
    * @return float of total price
    */
-  double calculateTotal() {
+  public double calculateTotal() {
     double total = 0.0;
     for (OrderItem item : items) {
       total += (item.getItem().getPrice() * item.getQuantity());
@@ -130,7 +139,7 @@ public class Order {
     Waiter waiterToSend = table.getWaiter();
     waiterToSend.getReadyOrders().add(this);
     setStatus(OrderStatus.PENDING);
-    orderTime = LocalDateTime.now();
+    createdAt = LocalDateTime.now();
 
   }
 
@@ -231,17 +240,35 @@ public class Order {
    * @param time of the order
    */
   public void setOrderTime(LocalDateTime time) {
-    orderTime = time;
+    createdAt = time;
   }
 
 
   /**
    * Getter method for the time of order.
    *
-   * @return orderTime of the order placed
+   * @return time of the order placed
    */
   public LocalDateTime getOrderTime() {
-    return orderTime;
+    return createdAt;
+  }
+
+  /**
+   * Getter method for deliveredAtTime.
+   *
+   * @return deliveryTime
+   */
+  public LocalDateTime getDeliveredAt() {
+    return deliveredAt;
+  }
+
+  /**
+   * Setter method for the deliveredAt time.
+   *
+   * @param deliveredAt time to change to
+   */
+  public void setDeliveredAt(LocalDateTime deliveredAt) {
+    this.deliveredAt = deliveredAt;
   }
 
 }
