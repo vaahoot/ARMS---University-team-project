@@ -119,6 +119,12 @@ public class OrderController {
     return orderRepo.save(order);
   }
 
+  /**
+   * Endpoint to clear order items list.
+   *
+   * @param orderId of order to clear items from
+   * @return order with an empty item list
+   */
   @PutMapping("/{orderId}/removeAll")
   public Order removeAllItems(@PathVariable long orderId) {
     Order order =
