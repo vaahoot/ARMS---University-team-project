@@ -173,26 +173,14 @@ function addToCart(itemId){
     return;
   }
 
-  const item = document.querySelector(`.add-to-cart-btn[data-id="${itemId}"]`).closest('.menu-item');
-  const itemName = item.querySelector('.item-name').textContent;
-  const itemPriceText = item.querySelector('.item-price').textContent;
-  const itemPrice = parseFloat(itemPriceText.replace('£','')) || 0;
-
-
   fetch(`/order/${currentOrderId}/addItem/${itemId}/1`, {
       method: "PUT"
   })
   .then(response => {
       if (response.ok) {
           console.log("Added to basket");
-            const existingItem = basketData.find(i => i.id == itemId);
-            if (existingItem){
-              existingItem.quantity += 1;
-            } else{
-            basketData.push({id: itemId, name: itemName, price: itemPrice});
-            }
             updateBasketFromServer();
-            renderBasketItems();
+            updateBasketCountFromServer();
             updateTotalPrice();
       } else {
           console.error("Failed to add item");
@@ -240,23 +228,18 @@ async function updateBasketCountFromServer(){
   if (!currentOrderId){
     return;
   }
-  total = 0;
   try{
     const res = await fetch (`/order/${currentOrderId}/items`);
     if (!res.ok) throw new Error("Failed to fetch basket item.");
     const items = await res.json();
 
+    let total = 0;
     for (const item of items){
       total += item.quantity;
     }
 
     const countVal = document.querySelector('.basket-count');
-    let value = parseInt(countVal.textContent) || 0;
-    value += total;
-    if (value < 0){
-      value = 0;
-    }
-    countVal.textContent = value;
+    countVal.textContent = total;
     
   } catch (err){
     console.error("Error updating basket cus: ",err);
@@ -264,13 +247,13 @@ async function updateBasketCountFromServer(){
   }
 }
 
-function removeFromBasket(itemId){
+function removeFromBasket(itemId,quantity){
   if (!currentOrderId){
     console.error("No order ID available.");
     return;
   }
 
-  fetch(`/order/${currentOrderId}/removeItem/${itemId}/1`, {
+  fetch(`/order/${currentOrderId}/removeItem/${itemId}/${quantity}`, {
       method: "PUT"
   })
   .then(response => {
@@ -278,7 +261,6 @@ function removeFromBasket(itemId){
           console.log("Successfully removed from basket!");
           updateBasketCountFromServer();
           updateBasketFromServer();
-          renderBasketItems();
           updateTotalPrice();
       } else{
         console.error("Failed to remove item!");
@@ -300,7 +282,6 @@ function removeAllFromBasket(){
       console.log("Basket Successfully cleared!");
       updateBasketCountFromServer();
       updateBasketFromServer();
-      renderBasketItems();
       updateTotalPrice();
     } else{
       console.error("Failed to clear basket!");
@@ -314,16 +295,16 @@ async function updateTotalPrice(){
     return;
   }
 
-  total = 0.00;
   try{
     const res = await fetch (`/order/${currentOrderId}/getTotalPrice`);
     if (!res.ok) throw new Error("Failed to fetch total.");
-    const items = await res.json();
-
+    
+    const total = await res.json();
     const totalVal = document.querySelector('.total-price');
-    let value = parseFloat(totalVal.textContent) || 0;
-    value = total;
-    totalVal.textContent = value;
+    
+    if (totalVal){
+      totalVal.textContent = total.toFixed(2);
+    }
     
   } catch (err){
     console.error("Error updating basket cus: ",err);
@@ -350,12 +331,12 @@ function renderBasketItems(){
   const htmlItems = basketData.map(item =>`
     <div class = "basket-item">
       <span>${item.name} x ${item.quantity} | </span>
-      <span>£${item.price.toFixed(2)}</span>
+      <span>£${item.price.toFixed(2)} each</span>
       <p></p> 
       <div class = "basket-flexbox" id="basketFlex">
         <a class = "quantityBtn" onclick = addToCart(${item.id})>   +   </a>   
          |
-        <a class="quantityBtn" onclick="removeFromBasket(${item.id})">   -   </a> 
+        <a class="quantityBtn" onclick="removeFromBasket(${item.id},1)">   -   </a> 
          |
         <a class = "optionButton" onclick ="removeFromBasket(${item.id},${item.quantity})"> Remove</a>
         <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
