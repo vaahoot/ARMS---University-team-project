@@ -273,7 +273,14 @@ function renderBasketItems(){
   basketContainer.innerHTML = "";
 
   if (!basketData.length || !basketData){
-    basketContainer.innerHTML = "<p>Nothing in basket</p>";
+    basketContainer.innerHTML = `
+    <div class = "basket-item">
+      <p>There is currently nothing in your basket...</p>
+      <br>
+      <br>
+      <p> Add an item to begin your order!</p>
+    </div>`
+    ;
     return;
   }
 
@@ -281,9 +288,15 @@ function renderBasketItems(){
     <div class = "basket-item">
       <span>${item.name} x ${item.quantity} | </span>
       <span>£${item.price.toFixed(2)}</span>
-      <button class="quantityBtn" onclick="removeItem(${item.id})">-</button>
-      <button class = "quantityBtn" onclick = addToCart(${item.id})>+</button>
-      <p></p>  
+      <p></p> 
+      <div class = "basket-flexbox" id="basketFlex">
+        <a class = "quantityBtn" onclick = addToCart(${item.id})>   +   </a>   
+         |
+        <a class="quantityBtn" onclick="removeItem(${item.id})">   -   </a> 
+         |
+        <a class = "optionButton" onclick ="removeAll"> Remove</a>
+        <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
+      </div>
     </div>`);
     basketContainer.innerHTML = htmlItems.join("");
 }
