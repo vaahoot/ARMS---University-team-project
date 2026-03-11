@@ -133,4 +133,18 @@ public class OrderController {
 
     return orderRepo.save(order);
   }
+
+  /**
+   * Endpoint to fetch the total price of basket items.
+   *
+   * @param orderId to fetch total price from
+   * @return float of total price
+   */
+  @GetMapping("/{orderId}/getTotalPrice")
+  public float calculateTotal(@PathVariable long orderId) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+
+    return (float) order.calculateTotal();
+  }
 }

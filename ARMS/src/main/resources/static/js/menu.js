@@ -191,9 +191,9 @@ function addToCart(itemId){
             } else{
             basketData.push({id: itemId, name: itemName, price: itemPrice});
             }
-            incrementBasketCount(1);
             updateBasketFromServer();
             renderBasketItems();
+            updateTotalPrice();
       } else {
           console.error("Failed to add item");
       }
@@ -276,10 +276,10 @@ function removeFromBasket(itemId){
   .then(response => {
       if (response.ok) {
           console.log("Successfully removed from basket!");
-          incrementBasketCount(-1);
           updateBasketCountFromServer();
           updateBasketFromServer();
           renderBasketItems();
+          updateTotalPrice();
       } else{
         console.error("Failed to remove item!");
       }
@@ -298,18 +298,37 @@ function removeAllFromBasket(){
   .then(response =>{
     if (response.ok){
       console.log("Basket Successfully cleared!");
-      incrementBasketCount(-1);
       updateBasketCountFromServer();
       updateBasketFromServer();
       renderBasketItems();
+      updateTotalPrice();
     } else{
       console.error("Failed to clear basket!");
     }
   })
 }
 
-function calculateTotalPrice(){
-  //TODO
+async function updateTotalPrice(){
+  if (!currentOrderId){
+    console.error("No order ID available.");
+    return;
+  }
+
+  total = 0.00;
+  try{
+    const res = await fetch (`/order/${currentOrderId}/getTotalPrice`);
+    if (!res.ok) throw new Error("Failed to fetch total.");
+    const items = await res.json();
+
+    const totalVal = document.querySelector('.total-price');
+    let value = parseFloat(totalVal.textContent) || 0;
+    value = total;
+    totalVal.textContent = value;
+    
+  } catch (err){
+    console.error("Error updating basket cus: ",err);
+    return;
+  }
 }
 
 function renderBasketItems(){
@@ -336,9 +355,9 @@ function renderBasketItems(){
       <div class = "basket-flexbox" id="basketFlex">
         <a class = "quantityBtn" onclick = addToCart(${item.id})>   +   </a>   
          |
-        <a class="quantityBtn" onclick="removeItem(${item.id})">   -   </a> 
+        <a class="quantityBtn" onclick="removeFromBasket(${item.id})">   -   </a> 
          |
-        <a class = "optionButton" onclick ="removeAll"> Remove</a>
+        <a class = "optionButton" onclick ="removeFromBasket(${item.id},${item.quantity})"> Remove</a>
         <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
       </div>
     </div>`);
@@ -382,6 +401,7 @@ async function init(){
     await loadMenu();
     await updateBasketFromServer();
     await updateBasketCountFromServer();
+    await updateTotalPrice();
   } catch(err){
     console.error("Initialisation failed");
   }
