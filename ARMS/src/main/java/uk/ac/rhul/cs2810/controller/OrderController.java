@@ -98,4 +98,33 @@ public class OrderController {
 
     return orderRepo.save(order);
   }
+
+  /**
+   * Endpoint to remove an orderitem from order.
+   *
+   * @param orderId id or order to access
+   * @param itemId of item to remove
+   * @param quantity how much to remove
+   * @return order with removed item
+   */
+  @PutMapping("/{orderId}/removeItem/{itemId}/{quantity}")
+  public Order removeItem(@PathVariable long orderId, @PathVariable long itemId,
+      @PathVariable int quantity) throws NoMenuItemAvailable {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+    MenuItem item =
+        itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("MenuItem not found"));
+
+    order.removeItem(item, quantity);
+    return orderRepo.save(order);
+  }
+
+  @PutMapping("/{orderId}/removeAll")
+  public Order removeAllItems(@PathVariable long orderId) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+    order.getItems().clear();
+
+    return orderRepo.save(order);
+  }
 }

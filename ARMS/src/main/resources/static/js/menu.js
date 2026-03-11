@@ -265,7 +265,51 @@ async function updateBasketCountFromServer(){
 }
 
 function removeFromBasket(itemId){
-  return; //TODO
+  if (!currentOrderId){
+    console.error("No order ID available.");
+    return;
+  }
+
+  fetch(`/order/${currentOrderId}/removeItem/${itemId}/1`, {
+      method: "PUT"
+  })
+  .then(response => {
+      if (response.ok) {
+          console.log("Successfully removed from basket!");
+          incrementBasketCount(-1);
+          updateBasketCountFromServer();
+          updateBasketFromServer();
+          renderBasketItems();
+      } else{
+        console.error("Failed to remove item!");
+      }
+    });
+  }
+
+function removeAllFromBasket(){
+  if (!currentOrderId){
+    console.error("No order ID available.");
+    return;
+  }
+
+  fetch(`/order/${currentOrderId}/removeAll`, {
+      method: "PUT"
+  })
+  .then(response =>{
+    if (response.ok){
+      console.log("Basket Successfully cleared!");
+      incrementBasketCount(-1);
+      updateBasketCountFromServer();
+      updateBasketFromServer();
+      renderBasketItems();
+    } else{
+      console.error("Failed to clear basket!");
+    }
+  })
+}
+
+function calculateTotalPrice(){
+  //TODO
 }
 
 function renderBasketItems(){
