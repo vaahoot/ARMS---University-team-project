@@ -16,7 +16,7 @@ public class MenuTest {
   @BeforeEach
   void setUp() {
     soup = new MenuItem(1l, "soup", "main", 1000, 10.99, 20);
-    salad = new MenuItem(1l, "salad", "side", 300, 7.99, 10);
+    salad = new MenuItem(2l, "salad", "side", 300, 7.99, 10);
 
     menu = new Menu();
     menu.addItem(soup);
@@ -39,9 +39,10 @@ public class MenuTest {
     List<Allergen> allergensFilter = new ArrayList<>();
     allergensFilter.add(allergen);
 
-    menu.filterItemsByAllergens(allergensFilter);
+    List<MenuItem> filteredItems = menu.filterItemsByAllergens(allergensFilter);
 
-    assertEquals(salad.getName(), menu.filterItemsByAllergens(allergensFilter).get(0).getName());
+    assertEquals(1, filteredItems.size());
+    assertEquals(salad.getName(), filteredItems.get(0).getName());
   }
 
   @Test
@@ -69,5 +70,26 @@ public class MenuTest {
   void removeItemTest() {
     menu.removeItem(soup);
     assertEquals(1, menu.getItems().size());
+  }
+
+  // Constructor test
+  @Test
+  void constructorTestWithItems() {
+    List<MenuItem> items = new ArrayList<>();
+    items.add(soup);
+    items.add(salad);
+
+    Menu testMenu = new Menu(items);
+
+    assertEquals(2, testMenu.getItems().size());
+    assertEquals("soup", testMenu.getItems().get(0).getName());
+    assertEquals("salad", testMenu.getItems().get(1).getName());
+  }
+
+  // Empty constructor test
+  @Test
+  void emptyConstructorTest() {
+    Menu testMenu = new Menu();
+    assertEquals(0, testMenu.getItems().size());
   }
 }

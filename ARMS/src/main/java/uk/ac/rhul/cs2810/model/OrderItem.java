@@ -1,13 +1,17 @@
 package uk.ac.rhul.cs2810.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.time.Duration;
 
 /**
@@ -16,20 +20,24 @@ import java.time.Duration;
 @Entity
 @Table(name = "order_item")
 public class OrderItem {
-  @Id
-  @GeneratedValue
-  long id;
 
+  @EmbeddedId
+  private OrderItemId id;
+
+  @MapsId("orderId")
   @ManyToOne
-  @JoinColumn(name = "order_id")
+  @JsonBackReference
+  @JoinColumn(name = "order_id", nullable = false)
   private Order order;
 
-  @OneToOne
-  @JoinColumn(name = "menu_item")
+  @ManyToOne
+  @MapsId("itemId")
+  @JoinColumn(name = "item_id", nullable = false)
   MenuItem item;
 
-  int quantity;
+  int quantity = 1;
 
+  @Transient
   private Duration timeToMake;
 
   /**
@@ -45,11 +53,12 @@ public class OrderItem {
    * @param item which is being ordered
    * @param quantity of item
    */
-  public OrderItem(MenuItem item, int quantity) {
+  public OrderItem(Order order, MenuItem item, int quantity) {
+    this.order = order;
     this.item = item;
     this.quantity = quantity;
-
-    timeToMake = Duration.ofSeconds(item.getPrepTime());
+    this.id = new OrderItemId(order.getId(), item.getId());
+    this.timeToMake = Duration.ofSeconds(item.getPrepTime());
   }
 
   /**
@@ -106,6 +115,23 @@ public class OrderItem {
     this.quantity = quantity;
   }
 
+  /**
+   * Setter method for orderitem id.
+   *
+   * @param id to change to
+   */
+  public void setId(OrderItemId id) {
+    this.id = id;
+  }
+
+  /**
+   * Getter method for id.
+   *
+   * @return id
+   */
+  public OrderItemId getId() {
+    return this.id;
+  }
 
 }
 

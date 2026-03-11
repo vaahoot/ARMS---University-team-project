@@ -16,5 +16,4 @@ public class Customer extends User {
   public Customer() {
     this.setPermissions(UserStatus.CUSTOMER);
   }
-
 }
