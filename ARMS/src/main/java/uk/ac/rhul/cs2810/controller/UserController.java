@@ -97,7 +97,7 @@ public class UserController {
    * @param request data coming from frontend
    */
   @PostMapping("/login")
-  public ResponseEntity<String> login(@RequestBody Map<String, String> request) {
+  public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
     String email = request.get("email");
     String rawPassword = request.get("password");
 
@@ -107,7 +107,7 @@ public class UserController {
     }
 
     if (passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
-      return ResponseEntity.ok("Login success");
+      return ResponseEntity.ok(user);
     } else {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
     }
