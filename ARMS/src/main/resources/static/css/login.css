@@ -37,7 +37,6 @@
   text-align: center;
 }
 
-
 .input-box {
   position: relative;
   width: 100%;
@@ -91,7 +90,6 @@
   font-weight: 500;
 }
 
-
 .caption {
   font-size: 1.2em;
   text-align: center;
@@ -107,22 +105,6 @@
 
 .login-register p a:hover {
   text-decoration: underline;
-}
-
-
-.registration-form {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 35%;
-  height: auto;
-  background-color: rgb(21, 158, 144);
-  position: absolute;
-  top: 70%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
 }
 
 .icon-close{
@@ -142,11 +124,3 @@
   cursor: pointer;
 }
 
-.registration-form.active-registration,
-.active-registration {
-  display: flex;
-}
-
-.wrapper.active {
-  display: flex; 
-}
