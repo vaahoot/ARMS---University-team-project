@@ -63,9 +63,9 @@ public class OrderController {
         orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
 
     List<OrderItem> items = order.getItems();
-    for (OrderItem oi : items) {
-      BasketItem basketitem = new BasketItem(oi.getId().getItemId(), oi.getItem().getName(),
-          oi.getItem().getPrice(), oi.getQuantity());
+    for (OrderItem orderItem : items) {
+      BasketItem basketitem = new BasketItem(orderItem.getId().getItemId(),
+          orderItem.getItem().getName(), orderItem.getItem().getPrice(), orderItem.getQuantity());
       result.add(basketitem);
     }
     return result;
