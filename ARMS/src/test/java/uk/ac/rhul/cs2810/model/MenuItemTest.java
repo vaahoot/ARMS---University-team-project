@@ -129,6 +129,7 @@ public class MenuItemTest {
     testItem.setCategory("Side");
     testItem.setCalories(9999);
     testItem.setPrice(799.00);
+    testItem.setCost(50);
     testItem.setAvailable(false);
     testItem.setPrepTime(100);
 
@@ -137,6 +138,7 @@ public class MenuItemTest {
     assertEquals("Side", testItem.getCategory());
     assertEquals(9999, testItem.getCalories());
     assertEquals(799.00, testItem.getPrice());
+    assertEquals(50, testItem.getCost());
     assertEquals(false, testItem.isAvailable());
     assertEquals(100, testItem.getPrepTime());
   }
