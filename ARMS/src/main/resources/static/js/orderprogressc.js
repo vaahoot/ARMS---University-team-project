@@ -1,11 +1,20 @@
 /*commit marker*/
-const orderData = {
-    orderNumber: 112,
-    customerName: "justin time",
-    itemsCount: "Burger,Wings,Orange Juice",
-    timePlaced: "14:35",
-    status: 2 
-};
+
+
+let orderData = JSON.parse(localStorage.getItem("currentOrder"));
+
+if (!orderData) {
+    orderData = {
+        orderNumber: 112,
+        customerName: "Justin Time",
+        itemsCount: "Burger, Wings, Orange Juice",
+        timePlaced: new Date().toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit'
+        }),
+        status: 2
+    }
+}
 
 document.getElementById('orderNumber').innerText = `Your Order #${orderData.orderNumber}`;
 document.getElementById('customerName').innerText = `Customer: ${orderData.customerName}`;

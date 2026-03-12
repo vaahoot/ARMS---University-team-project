@@ -231,3 +231,14 @@ async function basketInit(){
     console.error("Initialisation failed");
   }
 }
+
+function createOrder(basketItems) {
+   const order = {
+    id: Date.now(),
+    items: basketItems,
+    timePlaced: new Date().toISOString(),
+    status: "received"
+   };
+
+   localStorage.setItem("currentOrder", JSON.stringify(order));
+}
