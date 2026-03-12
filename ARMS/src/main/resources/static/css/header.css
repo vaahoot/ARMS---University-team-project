@@ -1,0 +1,125 @@
+* {
+  margin: 0;
+  padding: 0;
+  font-family: 'PT Sans', sans-serif;
+}
+
+/* Nav */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(5px);
+
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 30px;
+}
+
+#header-placeholder {
+  display: contents;
+}
+
+.title {
+  font-size: 3.5em;
+  color: rgb(3, 0, 0);
+  margin: 0;
+}
+
+.title-link{
+  text-decoration: none;
+  color: inherit;
+}
+
+.header-flexbox-left {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+}
+
+.header-flexbox-right {
+  width: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 15px;
+}
+
+.nav-button-flexbox {
+  display: flex;
+  align-items: center;
+}
+
+.additional-flexbox {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+}
+
+/**Alert Button**/
+.alert-button>img {
+  margin-top: 10px;
+  background: transparent;
+  width: 40px;
+
+  object-fit: cover;
+  transition: 0.3s;
+}
+
+.alert-button img:hover {
+  transform: scale(1.15);
+}
+
+.nav-button {
+  font-size: 1.3em;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  color: rgb(5, 5, 5);
+  padding: 8px 15px;
+  margin-right: 10px;
+  border: 2px solid rgb(0, 0, 0);
+  border-radius: 8px;
+  transition: 0.3s;
+  background: transparent;
+  cursor: pointer;
+
+  outline: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+.nav-button:hover {
+  background-color: rgb(0, 0, 0);
+  color: rgb(255, 255, 255);
+}
+
+/* Basket Icon */
+.basket-icon {
+  display: flex;
+  align-items: center;
+
+  background: #2c3e2f;
+  color: #ffd78c;
+  padding: 9px 12px;
+  border-radius: 50px;
+  border: 1px solid #ebc88b;
+  gap: 12px;
+}
+
+.basket-count {
+  background: #cf9f4b;
+  color: #1e1e1e;
+  font-weight: bold;
+  padding: 0px 10px;
+  border-radius: 30px;
+  font-size: 1.2rem;
+}
+
+.basket-icon i {
+  font-size: 1.2rem;
+}

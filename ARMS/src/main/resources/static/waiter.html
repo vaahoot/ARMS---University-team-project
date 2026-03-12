@@ -8,51 +8,58 @@
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/waiter-style.css">
     <link rel="stylesheet" href="./css/menu.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/login.css">
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 </head>
 
 <body>
-    <div class="menu-container">
+  <div id="header-placeholder"></div>
 
-        <header class="restaurant-header">
-            <h1 class="restaurant-name">Oaxaca</h1>
-            <h2 class="menu-title">Waiter Control Panel</h2>
-        </header>
+  <div class="menu-container">
 
-        <section class="category-section">
-            <h3 class="category-title">Starters</h3>
-            <div id="starters-container"></div>
-        </section>
+    <header class="restaurant-header">
+      <h1 class="restaurant-name">Oaxaca</h1>
+      <h2 class="menu-title">Waiter Control Panel</h2>
+    </header>
 
-        <section class="category-section">
-            <h3 class="category-title">Main Courses</h3>
-            <div id="mains-container"></div>
-        </section>
+    <section class="category-section">
+      <h3 class="category-title">Starters</h3>
+      <div id="starters-container"></div>
+    </section>
+
+    <section class="category-section">
+      <h3 class="category-title">Main Courses</h3>
+      <div id="mains-container"></div>
+    </section>
 
 
-        <section class="category-section">
-           <h3 class="category-title">Desserts</h3>
-           <div id="desserts-container"></div>
-        </section>
+    <section class="category-section">
+      <h3 class="category-title">Desserts</h3>
+      <div id="desserts-container"></div>
+    </section>
 
-        <section class="category-section">
-            <h3 class="category-title">Drinks</h3>
-            <div id="drinks-container"></div>
-        </section>
+    <section class="category-section">
+      <h3 class="category-title">Drinks</h3>
+      <div id="drinks-container"></div>
+    </section>
 
-        <div class="waiter-action-bar">
-            <button class="sync-btn" id="syncBtn">
-                <i class="fas fa-sync-alt"></i> Sync changes to Customers
-            </button>
-            <button class="reset-btn" id="resetBtn">
-                <i class="fas fa-undo"></i> Reset All
-            </button>
-        </div>
-
-        <footer class="menu-footer">
-            <p>Oaxaca Restaurant • Waiter Panel • Changes sync to customer view </p>
-        </footer>
+    <div class="waiter-action-bar">
+      <button class="sync-btn" id="syncBtn">
+        <i class="fas fa-sync-alt"></i> Sync changes to Customers
+      </button>
+      <button class="reset-btn" id="resetBtn">
+        <i class="fas fa-undo"></i> Reset All
+      </button>
     </div>
 
-    <script src="./js/waiter.js"></script>
+    <footer class="menu-footer">
+      <p>Oaxaca Restaurant • Waiter Panel • Changes sync to customer view </p>
+    </footer>
+  </div>
+
+  <script src="./js/loadHeader.js"></script>
+  <script src="./js/waiter.js"></script>
 </body>
 </html>

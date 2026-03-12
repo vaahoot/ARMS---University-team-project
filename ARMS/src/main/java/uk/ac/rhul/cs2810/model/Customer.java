@@ -9,7 +9,6 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "customer")
-
 @PrimaryKeyJoinColumn(name = "user_id")
 public class Customer extends User {
 
@@ -17,6 +16,4 @@ public class Customer extends User {
   public Customer() {
     this.setPermissions(UserStatus.CUSTOMER);
   }
-
-
 }
