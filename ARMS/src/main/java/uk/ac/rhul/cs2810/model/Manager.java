@@ -2,6 +2,8 @@ package uk.ac.rhul.cs2810.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Represents a Manager member of staff.
@@ -138,4 +140,73 @@ public class Manager extends Staff {
   public void addDietaryTagToMenuItem(MenuItem item, DietaryTag tag) {
     item.addDietaryTag(tag);
   }
+
+  // USER STORY ISSUE 83:
+
+    /**
+   * Returns all waiters currently working from a list of staff.
+   *
+   * @param allStaff The full list of staff members.
+   * @return A list of Waiter objects who are currently working.
+   */
+  public List<Waiter> getWorkingWaiters(List<Staff> allStaff) {
+    return allStaff.stream()
+      .filter(s -> s instanceof Waiter && s.isWorking())
+      .map(s -> (Waiter) s)
+      .collect(Collectors.toList());
+  }
+
+  /**
+   * Returns all kitchen staff currently working from a list of staff.
+   *
+   * @param allStaff The full list of staff members.
+   * @return A list of KitchenStaff objects who are currently working.
+   */
+  public List<KitchenStaff> getWorkingKitchenStaff(List<Staff> allStaff) {
+    return allStaff.stream()
+      .filter(s -> s instanceof KitchenStaff && s.isWorking())
+      .map(s -> (KitchenStaff) s)
+      .collect(Collectors.toList());
+  }
+
+  /**
+   * Calculates the total value from a list of orders.
+   *
+   * @param orders The list of orders to sum.
+   * @return The total sales as a double.
+   */
+  public double getTotalSales(List<Order> orders) {
+    return orders.stream()
+      .filter(o -> o.getStatus() == OrderStatus.DELIVERED)
+      .flatMap(o -> o.getItems().stream())
+      .mapToDouble(i -> i.getItem().getPrice() * i.getQuantity())
+      .sum();
+  }
+
+  /**
+   * Return all orders handled by a specific waiter's table assignments.
+   *
+   * @param waiter The waiter to retrieve sales for.
+   * @param allOrders The full list of orders.
+   * @return A list of delivered orders associated with the waiter.
+   */
+  public List<Order> getOrdersByWaiter(Waiter waiter, List<Order> allOrders) {
+    return allOrders.stream()
+      .filter(o -> o.getStatus() == OrderStatus.DELIVERED // Only consider delivered orders
+          && o.getTable() != null
+          && waiter.equals(o.getTable().getWaiter()))
+      .collect(Collectors.toList());
+  }
+
+  /**
+   * Calculates the total sales attributed to a specific waiter.
+   *
+   * @param waiter    The waiter to calculate sales for.
+   * @param allOrders The full list of orders.
+   * @return The total sales value for that waiter.
+   */
+  public double getWaiterSales(Waiter waiter, List<Order> allOrders) {
+    return getTotalSales(getOrdersByWaiter(waiter, allOrders));
+  }
+
 }
