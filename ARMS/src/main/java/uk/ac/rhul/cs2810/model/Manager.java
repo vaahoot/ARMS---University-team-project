@@ -22,19 +22,19 @@ public class Manager extends Staff {
   /**
    * Constructor for Manager with name and working status.
    *
-   * @param name     
-   * @param isWorking 
+   * @param name the name of the manager
+   * @param isWorking whether the manager is currently working
    */
   public Manager(String name, boolean isWorking) {
     super(name, isWorking);
   }
 
   /**
-   * Constructor for Manager with id, name and working status
+   * Constructor for Manager with id, name and working status.
    *
-   * @param id       
-   * @param name      
-   * @param isWorking 
+   * @param id        the unique identifier of the manager
+   * @param name      the name of the manager
+   * @param isWorking whether the manager is currently working
    */
   public Manager(Long id, String name, boolean isWorking) {
     super(id, name, isWorking);
@@ -43,8 +43,8 @@ public class Manager extends Staff {
   /**
    * Add new item to menu.
    *
-   * @param menu 
-   * @param item 
+   * @param menu the menu to add the item to
+   * @param item the menu item to add
    */
   public void addMenuItem(Menu menu, MenuItem item) {
     menu.addItem(item);
@@ -53,9 +53,9 @@ public class Manager extends Staff {
   /**
    * Remove existing item from menu.
    *
-   * @param menu 
-   * @param item 
-   * @return 
+   * @param menu the menu to remove the item from
+   * @param item the menu item to remove
+   * @return true if the item was removed, false otherwise
    */
   public boolean removeMenuItem(Menu menu, MenuItem item) {
     return menu.removeItem(item);
@@ -64,8 +64,8 @@ public class Manager extends Staff {
   /**
    * Update availability of menu item.
    *
-   * @param item      
-   * @param available 
+   * @param item      the menu item to update
+   * @param available the new availability status
    */
   public void setMenuItemAvailability(MenuItem item, boolean available) {
     item.setAvailable(available);
@@ -74,8 +74,8 @@ public class Manager extends Staff {
   /**
    * Update price of menu item.
    *
-   * @param item     
-   * @param newPrice 
+   * @param item     the menu item to update
+   * @param newPrice the new price to set
    */
   public void setMenuItemPrice(MenuItem item, double newPrice) {
     item.setPrice(newPrice);
@@ -84,8 +84,8 @@ public class Manager extends Staff {
   /**
    * Update name of menu item.
    *
-   * @param item    
-   * @param newName 
+   * @param item    the menu item to update
+   * @param newName the new name to set
    */
   public void setMenuItemName(MenuItem item, String newName) {
     item.setName(newName);
@@ -94,8 +94,8 @@ public class Manager extends Staff {
   /**
    * Update calories of menu item.
    *
-   * @param item     
-   * @param calories 
+   * @param item     the menu item to update
+   * @param calories the new calorie count to set
    */
   public void setMenuItemCalories(MenuItem item, int calories) {
     item.setCalories(calories);
@@ -104,8 +104,8 @@ public class Manager extends Staff {
   /**
    * Update preparation time of menu item.
    *
-   * @param item     
-   * @param prepTime
+   * @param item     the menu item to update
+   * @param prepTime the new preparation time in minutes
    */
   public void setMenuItemPrepTime(MenuItem item, int prepTime) {
     item.setPrepTime(prepTime);
@@ -114,8 +114,8 @@ public class Manager extends Staff {
   /**
    * Updates category of menu item.
    *
-   * @param item     
-   * @param category 
+   * @param item     the menu item to update
+   * @param category the new category to set
    */
   public void setMenuItemCategory(MenuItem item, String category) {
     item.setCategory(category);
@@ -124,8 +124,8 @@ public class Manager extends Staff {
   /**
    * Add allergen to menu item.
    *
-   * @param item   
-   * @param allergen 
+   * @param item     the menu item to update
+   * @param allergen the allergen to add
    */
   public void addAllergenToMenuItem(MenuItem item, Allergen allergen) {
     item.addAllergen(allergen);
@@ -134,8 +134,8 @@ public class Manager extends Staff {
   /**
    * Add dietary tag to a menu item.
    *
-   * @param item 
-   * @param tag  
+   * @param item the menu item to update
+   * @param tag  the dietary tag to add
    */
   public void addDietaryTagToMenuItem(MenuItem item, DietaryTag tag) {
     item.addDietaryTag(tag);
@@ -143,7 +143,7 @@ public class Manager extends Staff {
 
   // USER STORY ISSUE 83:
 
-    /**
+  /**
    * Returns all waiters currently working from a list of staff.
    *
    * @param allStaff The full list of staff members.
@@ -186,7 +186,7 @@ public class Manager extends Staff {
   /**
    * Return all orders handled by a specific waiter's table assignments.
    *
-   * @param waiter The waiter to retrieve sales for.
+   * @param waiter    The waiter to retrieve sales for.
    * @param allOrders The full list of orders.
    * @return A list of delivered orders associated with the waiter.
    */
