@@ -59,7 +59,7 @@ public class MenuItem {
    * @param cost production cost of the item.
    * @param prepTime preparation time in minutes.
    */
-  public MenuItem(Long id, String name, String category, int calories, double price, int prepTime) {
+  public MenuItem(Long id, String name, String category, int calories, double price, double cost, int prepTime) {
     this.id = id;
     this.name = name;
     this.category = category;
