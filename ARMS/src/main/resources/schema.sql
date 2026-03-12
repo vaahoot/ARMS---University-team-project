@@ -40,7 +40,7 @@ CREATE TABLE customer (
 CREATE TABLE staff (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
-    role VARCHAR(20) NOT NULL CHECK (role IN ('Waiter', 'Kitchen Staff', 'Admin')),
+    role VARCHAR(20) NOT NULL CHECK (role IN ('Waiter', 'Kitchen Staff', 'Admin', 'Manager')),
     is_working BOOLEAN NOT NULL DEFAULT TRUE
 );
 
@@ -62,6 +62,7 @@ CREATE TABLE menu_item (
     category VARCHAR(255) NOT NULL DEFAULT 'Main',
     calories INT NOT NULL DEFAULT 0,
     price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    cost DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     available BOOLEAN DEFAULT false,
     stock_quantity INT DEFAULT 0,
     prep_time INT DEFAULT 0
