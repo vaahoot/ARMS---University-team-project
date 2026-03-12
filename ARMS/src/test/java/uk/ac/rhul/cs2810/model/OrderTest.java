@@ -34,11 +34,7 @@ public class OrderTest {
     Order emptyOrder = new Order();
     assertEquals(0, emptyOrder.getItems().size());
 
-<<<<<<< HEAD
-    Customer testCustomer = new Customer(1, "Mark");
-=======
     Customer testCustomer = new Customer();
->>>>>>> issue-76-login
     emptyOrder.setCustomer(testCustomer);
     assertEquals(testCustomer, emptyOrder.getCustomer());
   }
