@@ -20,6 +20,7 @@ public class MenuItemTest {
         "Main",     // Category
         1000,       // Calories
         10.99,      // Price
+        3.99,       // Cost
         20          // Preparation Time in minutes
     );
 
@@ -34,6 +35,7 @@ public class MenuItemTest {
     assertEquals("Main", item.getCategory());
     assertEquals(1000, item.getCalories());
     assertEquals(10.99, item.getPrice());
+    assertEquals(3.99, item.getCost());
     assertEquals(20, item.getPrepTime());
 
     assertEquals("wheat", allergen.getName());
