@@ -1,8 +1,8 @@
 package uk.ac.rhul.cs2810.model;
 
-// import jakarta.persistence.Entity;
-// import jakarta.persistence.OneToMany;
-// import jakarta.persistence.Table;
+import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,12 +11,13 @@ import java.util.List;
 /**
  * Inherited staff class which is for Waiters.
  */
-// @Entity
-// @Table(name = "waiter")
+@Entity
+@Table(name = "waiter")
 public class Waiter extends Staff {
-  private List<Order> readyOrders;
-  // @OneToMany
-  private List<Alert> alerts;
+  @OneToMany(mappedBy = "waiter")
+  private List<Order> readyOrders = new ArrayList<Order>();
+  @OneToMany(mappedBy = "waiter")
+  private List<Alert> alerts = new ArrayList<Alert>();
 
 
 
@@ -26,7 +27,7 @@ public class Waiter extends Staff {
   public Waiter() {
     this.readyOrders = new ArrayList<Order>();
     this.alerts = new ArrayList<Alert>();
-    this.setStatus(UserStatus.WAITER);
+    this.setPermissions(UserStatus.WAITER);
   }
 
   /**
@@ -39,7 +40,7 @@ public class Waiter extends Staff {
     super(id, name, isWorking);
     this.readyOrders = new ArrayList<Order>();
     this.alerts = new ArrayList<Alert>();
-    this.setStatus(UserStatus.WAITER);
+    this.setPermissions(UserStatus.WAITER);
   }
 
   /**

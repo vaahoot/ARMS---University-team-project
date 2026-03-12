@@ -40,6 +40,10 @@ public class Alert {
   @Column(name = "time", updatable = false)
   private LocalDateTime time;
 
+  @ManyToOne
+  @JoinColumn(name = "waiter_id")
+  private Waiter waiter;
+
   /** Default constructor. */
   public Alert() {}
 
