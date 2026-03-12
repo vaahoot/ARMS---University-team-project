@@ -11,16 +11,9 @@ public class CustomerTest {
 
   @Test
   public void emptyConstructorTest() {
-<<<<<<< HEAD
-
-=======
->>>>>>> issue-76-login
     // Test 1
     Customer test = new Customer();
     assertEquals(test.getPermissions(), UserStatus.CUSTOMER);
+
   }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> issue-76-login
