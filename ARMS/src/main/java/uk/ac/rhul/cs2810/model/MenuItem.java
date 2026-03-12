@@ -25,6 +25,7 @@ public class MenuItem {
   private String category;
   private int calories;
   private double price;
+  private double cost;
   private boolean available;
 
   @ManyToMany()
@@ -55,6 +56,7 @@ public class MenuItem {
    * @param category item category (e.g. main).
    * @param calories calories in Kcal.
    * @param price item price.
+   * @param cost production cost of the item.
    * @param prepTime preparation time in minutes.
    */
   public MenuItem(Long id, String name, String category, int calories, double price, int prepTime) {
@@ -63,6 +65,7 @@ public class MenuItem {
     this.category = category;
     this.calories = calories;
     this.price = price;
+    this.cost = cost;
     this.prepTime = prepTime;
 
     this.available = true;
@@ -139,8 +142,16 @@ public class MenuItem {
     return this.price;
   }
 
+  public double getCost() {
+    return cost;
+  }
+
   public void setPrice(double price) {
     this.price = price;
+  }
+
+  public void setCost(double cost) {
+    this.cost = cost;
   }
 
   public boolean isAvailable() {
