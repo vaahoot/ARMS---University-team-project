@@ -40,7 +40,14 @@ INSERT INTO users (name, email, password_hash, permissions) VALUES
     'gordon_ramsay@gmail.com',
     '$2a$10$NRRo/2qNGfbKzaMvAsWNxuqqfiwrlPfRtGVh9PW6t9XVH2rsh79Uq',
     'ADMIN'
+  ),
+  (
+    'Admin',
+    'a@a.a',
+    '$2a$10$rFrytCab.275KSBUNPZCc.eb6NV/rvDTrP2x0L2zjJksSj2XcM.zC',
+    'ADMIN'
   );
+  
 
 INSERT INTO staff (user_id, is_working) VALUES
 (1, true),
