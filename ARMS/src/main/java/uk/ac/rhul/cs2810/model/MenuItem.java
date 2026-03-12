@@ -49,6 +49,20 @@ public class MenuItem {
   public MenuItem() {}
 
   /**
+   * Fallback constructor for MenuItem without cost (defaults cost to 0.0).
+   *
+   * @param id item id.
+   * @param name item name.
+   * @param category item category (e.g. main).
+   * @param calories calories in Kcal.
+   * @param price item price.
+   * @param prepTime preparation time in minutes.
+   */
+  public MenuItem(Long id, String name, String category, int calories, double price, int prepTime) {
+    this(id, name, category, calories, price, 0.0, prepTime);
+  }
+  
+  /**
    * Constructor for MenuItem.
    *
    * @param id item id.
