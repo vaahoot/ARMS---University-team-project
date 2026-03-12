@@ -1,4 +1,56 @@
-async function handleLogin(email, password) {}
+function checkAuthStatus() {
+    const loginBtn = document.getElementById("loginBtn");
+    const loggedInState = document.getElementById("loggedInState");
+    const userNameDisplay = document.getElementById("userNameDisplay");
+    const controlPanel = document.getElementById("controlPanel");
+
+    const savedUserString = localStorage.getItem("current_user");
+
+    loggedInState.style.display = "none";
+    controlPanel.style.display = "none";
+
+    if (savedUserString) {
+        const user = JSON.parse(savedUserString);
+
+        loginBtn.style.display = "none";
+        loggedInState.style.display = "block";
+
+        firstName = user.name.split(' ')[0];
+        userNameDisplay.textContent = `Hello, ${firstName}`;
+
+        switch(user.permissions) {
+          case "ADMIN":
+            if (!window.pathname)
+            if(!window.location.pathname.toLowerCase().includes('waiter.html')) {
+              controlPanel.style.display = "block";
+            }
+            break;
+        }
+    } else {
+        loginBtn.style.display = "block";
+        loggedInState.style.display = "none";
+    }
+}
+
+async function handleLogin(email, password) {
+  const response = await fetch("/user/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email, password: password })
+  });
+
+  if (response.ok) {
+    const userData = await response.json();
+
+    localStorage.setItem("current_user", JSON.stringify(userData));
+    document.getElementById("loginModal").style.display = "none";
+    checkAuthStatus();
+
+  } else {
+    const serverMessage = await response.text();
+    alert(serverMessage);
+  }
+}
 
 async function handleRegistration(name, email, password, permissions) {
   const requestBody = {
@@ -19,9 +71,12 @@ async function handleRegistration(name, email, password, permissions) {
 
   if (response.ok) {
     alert("Registered Successfully");
+    document.getElementById("registerModal").style.display = "none";
+    document.getElementById("registerForm").reset();
+    handleLogin(email, password);
   } else {
-    alert(response.text());
-    return response.text().then(text => {throw new Error(text)})
+    const responseText = await response.text();
+    alert(responseText);
   }
 }
 
@@ -30,6 +85,7 @@ function initializeHeaderModals() {
   const registerModal = document.getElementById("registerModal");
 
   const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
   const switchToLoginBtn = document.getElementById("switchToLogin");
   const registerBtn = document.getElementById("registerBtn");
 
@@ -43,6 +99,11 @@ function initializeHeaderModals() {
   switchToLogin.onclick = function() {
     loginModal.style.display = "block";
     registerModal.style.display = "none";
+  }
+
+  logoutBtn.onclick = function() {
+    localStorage.removeItem("current_user");
+    checkAuthStatus();
   }
 
   registerBtn.onclick = function() {
@@ -67,6 +128,26 @@ function initializeHeaderModals() {
     }
   };
 
+  const userDropdownBtn = document.getElementById("userDropdownBtn");
+  const userDropdownMenu = document.getElementById("userDropdownMenu");
+
+  if (userDropdownBtn && userDropdownMenu) {
+    userDropdownBtn.onclick = function(event) {
+      event.stopPropagation();
+      userDropdownMenu.classList.toggle("show-dropdown");
+    };
+  }
+
+  window.addEventListener('click', function(event) {
+    if (userDropdownMenu && userDropdownMenu.classList.contains("show-dropdown")) {
+      if (!event.target.closest('#loggedInState')) {
+        userDropdownMenu.classList.remove("show-dropdown");
+      }
+    }
+  });
+
+  checkAuthStatus();
+
   const registerForm = document.getElementById("register-form")
   registerForm.addEventListener("submit", async function(event) {
     event.preventDefault();
@@ -85,6 +166,17 @@ function initializeHeaderModals() {
 
     handleRegistration(fullName, email, password, "CUSTOMER");
   });
+
+  const loginForm = document.getElementById("login-form");
+  loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const formData = new FormData(event.target);
+    const email = formData.get("email");
+    const password = formData.get("password");
+
+    handleLogin(email, password);
+  });
 }
 
 async function loadHeader() {
@@ -92,6 +184,18 @@ async function loadHeader() {
   const htmlString = await response.text();
 
   document.getElementById('header-placeholder').innerHTML = htmlString;
+
+  const menuBtn = document.getElementById('menuBtn');
+  if (menuBtn && window.location.pathname.toLowerCase().includes('menu.html')) {
+    menuBtn.style.display = 'none';
+  }
+
+  const controlPanel = document.getElementById('controlPanel');
+  console.log(controlPanel);
+  if (controlPanel && window.location.pathname.toLowerCase().includes('waiter.html')) {
+    console.log("Got here btw");
+    controlPanel.style.display = 'none';
+  }
 
   initializeHeaderModals();
 }
