@@ -52,6 +52,10 @@ CREATE TABLE kitchen_staff (
     staff_id INT PRIMARY KEY REFERENCES staff(id) ON DELETE CASCADE
 );
 
+CREATE TABLE manager (
+    staff_id INT PRIMARY KEY REFERENCES staff(id) ON DELETE CASCADE
+);
+
 CREATE TABLE menu_item (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
