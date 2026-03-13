@@ -43,7 +43,7 @@ public class StaffTest {
   public void userStatusTest() {
     Staff test1 = new Staff();
     UserStatus status = UserStatus.WAITER;
-    test1.setStatus(status);
-    assertEquals(status, test1.getStatus());
+    test1.setPermissions(status);
+    assertEquals(status, test1.getPermissions());
   }
 }

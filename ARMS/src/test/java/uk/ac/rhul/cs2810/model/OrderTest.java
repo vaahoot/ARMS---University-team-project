@@ -34,7 +34,7 @@ public class OrderTest {
     Order emptyOrder = new Order();
     assertEquals(0, emptyOrder.getItems().size());
 
-    Customer testCustomer = new Customer(1, "Mark");
+    Customer testCustomer = new Customer();
     emptyOrder.setCustomer(testCustomer);
     assertEquals(testCustomer, emptyOrder.getCustomer());
   }
@@ -43,8 +43,7 @@ public class OrderTest {
   public void addRemoveItemsTest() throws NoMenuItemAvailable {
     RestaurantTable testTable = new RestaurantTable(1, null);
     Order testOrder = new Order(2, testTable);
-    MenuItem menuItem1 = new MenuItem(1l, "HUGE burger", "main", 9999, 10.99, 1);
-    MenuItem menuItem2 = new MenuItem(2l, "Test", "side", 10, 1.40, 2);
+    MenuItem menuItem1 = new MenuItem(1L, "HUGE burger", "main", 9999, 10.99, 1);
 
     // TEST 1 : empty item list
     assertEquals(0, testOrder.getItems().size());
@@ -53,6 +52,8 @@ public class OrderTest {
 
     // TEST 2 : adding order item changes orderitems pointer correctly to original order
     assertEquals(testOrder, testOrder.getItems().get(0).getOrder());
+
+    MenuItem menuItem2 = new MenuItem(2L, "Test", "side", 10, 1.40, 2);
 
     testOrder.addItem(menuItem2, 1);
 
