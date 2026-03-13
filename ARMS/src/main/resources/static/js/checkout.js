@@ -1,43 +1,60 @@
-//basketIcon.style.display = "none"; //REMOVE BASKETICON
-
 let checkoutBasketData = [];
+let totalPrice = 0;
 
 async function checkoutInit(){
   try{
-
     await loadCheckout();
     await renderCheckoutItems();
     await setPrepTimes();
     await calculateETA();
-    
-
   } catch(err){
     console.error("Initialisation failed: ", err);
   }
 }
 
+async function updateTotalPrice(items) {
+  const priceTag = document.getElementById("priceTag");
+
+  for(let item of items) {
+    const response = await fetch(`/menuItems/${item.id}`);
+    const data = await response.json();
+
+    totalPrice += data.price * item.quantity;
+  }
+
+  priceTag.textContent = totalPrice.toFixed(2);
+}
+
+async function sendOrderToServer(order) {
+  
+}
+
 function loadCheckout() {
-    const stored = localStorage.getItem("basket");
+  const basketIcon = document.getElementById("basketIcon"); //REMOVE BASKETICON
+  basketIcon.style.display = "none";
+  const storedItems = localStorage.getItem("basket");
 
-    if (stored) {
-        try {
-            const parsed = JSON.parse(stored);
+  if (storedItems) {
+    try {
+      const items = JSON.parse(storedItems);
 
-            //only keep valid items
-            if (Array.isArray(parsed)) {
-                checkoutBasketData = parsed.filter(item => 
-                    item && item.id != null && item.name && typeof item.price === "number" && item.quantity > 0
-                );
-            } else {
-                checkoutBasketData = [];
-            }
-        } catch (err) {
-            console.warn("Malformed basket data in localStorage, resetting.", err);
-            checkoutBasketData= [];
-        }
-    } else {
+      //only keep valid items
+      if (Array.isArray(items)) {
+        updateTotalPrice(items);
+
+        checkoutBasketData = items.filter(item => 
+          item && item.id != null && item.name && typeof item.price === "number" && item.quantity > 0
+        );
+      } else {
         checkoutBasketData = [];
+      }
+    } catch (err) {
+      console.warn("Malformed basket data in localStorage, resetting.", err);
+      checkoutBasketData = [];
     }
+  } else {
+    checkoutBasketData = [];
+  }
 
 }
 
@@ -63,7 +80,7 @@ function renderCheckoutItems(){
         <a class="prep-time"> Prep Time: <span class = "time"> 0</span>mins </a>
       </div>
     </div>`);
-    checkoutContainer.innerHTML = htmlItems.join("");
+  checkoutContainer.innerHTML = htmlItems.join("");
 
 }
 
@@ -112,3 +129,4 @@ async function getOverallMenuItemPrepTime(itemData){
     return totalPrepTime;
     
 }
+

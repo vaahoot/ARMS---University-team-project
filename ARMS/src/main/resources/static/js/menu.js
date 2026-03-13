@@ -28,11 +28,11 @@ async function checkPermissions() {
       case "ADMIN":
         hideAll(addToCartBtns);
         break;
+      case "CUSTOMER":
+        break;
       default:
-        document.body.innerHTML = accessDeniedText;
+        break;
     }
-  } else {
-    document.body.innerHTML = accessDeniedText;
   }
 }
 
