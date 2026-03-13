@@ -85,3 +85,7 @@ function calculateETA(){
 function calculateTotalPriceServer(){
     return; //TODO
 }
+
+function placeOrder(){
+    return; //TODO
+}
