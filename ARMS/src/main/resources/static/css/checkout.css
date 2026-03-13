@@ -47,6 +47,7 @@
     color: #ebc88b;
     border: 1px solid #ebc88b;
     background: #2c3e2f;
+    margin-bottom: 10px;
 }
 
 /* Field for total price*/
@@ -69,4 +70,22 @@
 
 .checkout-basket-items{
     border-top: 1px dashed #ffd78c;
+}
+
+.details-button,.prep-time{
+    display:inline-block;
+    color: #ffd78c;
+    background: #2c3e2f;
+    padding: 8px;
+    text-decoration: none;
+    cursor:pointer; 
+}
+
+.prep-time{
+    cursor:auto;
+    font-weight: bold;
+}
+
+.details-button:hover{
+    background: #1b251c;
 }
