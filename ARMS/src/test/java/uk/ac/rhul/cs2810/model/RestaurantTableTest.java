@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Unit tests for class Table
+ * Unit tests for class Table.
  */
 public class RestaurantTableTest {
 
