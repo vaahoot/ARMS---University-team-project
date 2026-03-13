@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "kitchen_staff")
 public class KitchenStaff extends Staff {
-  
+
   @ManyToOne
   private Order currentOrder;
 
