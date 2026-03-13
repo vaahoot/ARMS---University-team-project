@@ -50,6 +50,10 @@
     margin-bottom: 10px;
 }
 
+.table-number-input:focus{
+    outline:none;
+}
+
 /* Field for total price*/
 .total{
     font-weight: bold;

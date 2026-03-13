@@ -1,12 +1,12 @@
 let checkoutBasketData = [];
 let totalPrice = 0;
 
-function checkoutInit(){
+async function checkoutInit(){
   try{
-
-    loadCheckout();
-    renderCheckoutItems();
-
+    await loadCheckout();
+    await renderCheckoutItems();
+    await setPrepTimes();
+    await calculateETA();
   } catch(err){
     console.error("Initialisation failed: ", err);
   }
@@ -68,42 +68,65 @@ function renderCheckoutItems(){
   }
 
   const htmlItems = checkoutBasketData.map(item =>`
-    <div class = "basket-item">
+    <div class = "basket-item" id="item-${item.id}">
       <span>${item.name} x ${item.quantity} | </span>
       <span>£${item.price.toFixed(2)} each</span>
       <p></p> 
       <div class = "basket-flexbox" id="basketFlex">
         <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
          |
-        <a class = "details-button" onclick ="console.log("this gives items")> Details </a>
+        <a class = "details-button" onclick =console.log("this gives items")> Details </a>
          |
-        <a class="prep-time"> Prep Time: ${item.prepTime}  </a>
+        <a class="prep-time"> Prep Time: <span class = "time"> 0</span>mins </a>
       </div>
     </div>`);
   checkoutContainer.innerHTML = htmlItems.join("");
 
-  //alternative to large inline html js for + icon
-  document.querySelectorAll('.plus-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      addToCart({
-        id: btn.dataset.id,
-        name: btn.dataset.name,
-        price: parseFloat(btn.dataset.price),
-        quantity: 1
-      });
-    });
-  });
-
 }
 
-function calculateETA(){
-    return; //TODO
-}
+async function calculateETA(){
+    const time = await getOverallMenuItemPrepTime(checkoutBasketData);
+    const ETAtime = document.getElementById("ETA")
+        if (!ETAtime){
+            console.log("No ETA found!");
+        }
+        ETAtime.innerHTML = time;
+    }
 
-function calculateTotalPriceServer(){
-    return; //TODO
+async function setPrepTimes(){
+    for(const item of checkoutBasketData){
+        const prepTime = await getMenuItemPrepTime(item.id);
+        const timeToUpdate = document.querySelector(`#item-${item.id} .time`);
+        timeToUpdate.innerHTML=prepTime;
+    }
+
 }
 
 function placeOrder(){
     return; //TODO
 }
+
+async function getMenuItemPrepTime(itemId){
+    const res = await fetch (`/menuItems/${itemId}`);
+    if (!res.ok) throw new Error("Failed to fetch MenuItem.");
+    const data = await res.json();
+
+    let prepTime = data.prepTime;
+    return prepTime;
+}
+
+async function getOverallMenuItemPrepTime(itemData){
+    let totalPrepTime = 0;
+    for(const item of itemData){
+        const res = await fetch (`/menuItems/${item.id}`);
+        if (!res.ok) throw new Error("Failed to fetch MenuItem.");
+        data = await res.json();
+        let prepTime = data.prepTime;
+        if (prepTime && typeof prepTime === "number"){
+            totalPrepTime += prepTime;
+        }
+    }
+    return totalPrepTime;
+    
+}
+

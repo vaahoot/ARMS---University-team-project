@@ -51,7 +51,7 @@ function loadBasket() {
             //only keep valid items
             if (Array.isArray(parsed)) {
                 basketData = parsed.filter(item => 
-                    item && item.id != null && item.name && typeof item.price === "number" && item.quantity > 0
+                    item && item.id && item.name && typeof item.price === "number" && item.quantity > 0
                 );
             } else {
                 basketData = [];
@@ -92,7 +92,7 @@ function renderBasketItems(){
       <span>£${item.price.toFixed(2)} each</span>
       <p></p> 
       <div class = "basket-flexbox" id="basketFlex">
-        <a class = "quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}">   +   </a>   
+        <a class = "quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-prepTime="${item.prepTime}">   +   </a>   
          |
         <a class="quantityBtn minus-btn" onclick="removeFromBasket(${item.id},1)">   -   </a> 
          |
@@ -109,7 +109,8 @@ function renderBasketItems(){
         id: btn.dataset.id,
         name: btn.dataset.name,
         price: parseFloat(btn.dataset.price),
-        quantity: 1
+        quantity: 1,
+        prepTime: btn.dataset.prepTime
         });
     });
     });
@@ -126,7 +127,8 @@ function addToCart(item){
         id: item.id,
         name: item.name,
         price: item.price,
-        quantity: 1
+        quantity: 1,
+        prepTime: item.prepTime
     });
   }
 
