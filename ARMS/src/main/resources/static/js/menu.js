@@ -57,7 +57,7 @@ async function loadMenu() {
 
     const addToCartButton = `
           <div class="item-hover-details">
-                  <button class="add-to-cart-btn" data-id="${item.id}">
+                  <button class="add-to-cart-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}">
                       <i class="fas fa-shopping-basket">Add to Cart</i>
                   </button>
           </div>
@@ -124,7 +124,15 @@ async function loadMenu() {
   document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
   btn.addEventListener("click", () => {
       const itemId = btn.dataset.id
-      addToCart(itemId)
+      const itemName = btn.dataset.name;
+      const itemPrice = parseFloat(btn.dataset.price);
+
+      addToCart({
+        id: itemId,
+        name: itemName,
+        price: itemPrice,
+        quantity: 1
+      });
   })
 })
 

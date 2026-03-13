@@ -207,6 +207,10 @@ async function loadHeader() {
   document.getElementById('header-placeholder').innerHTML = htmlString;
 
   initializeHeaderModals();
+
+  if (typeof basketInit === "function"){
+    basketInit();
+  }
 }
 
 document.addEventListener('DOMContentLoaded', loadHeader);

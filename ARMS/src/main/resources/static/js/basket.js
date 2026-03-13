@@ -1,15 +1,14 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-  basketInit();
-
 });
 
-let currentOrderId = null;
 let basketData = [];
+let basketIcon;
+let dropdown;
 
 function setupBasketDropdown(){
-const basketIcon = document.getElementById("basketIcon");
-const dropdown = document.getElementById("dropdown");
+basketIcon = document.getElementById("basketIcon");
+dropdown = document.getElementById("dropdown");
 
 basketIcon.addEventListener("click", (e) => {
   e.stopPropagation();
@@ -32,7 +31,191 @@ window.addEventListener("scroll", () =>{
 })
 }
 
-function addToCart(itemId){
+function loadBasket() {
+    const stored = localStorage.getItem("basket");
+
+    if (stored) {
+        try {
+            const parsed = JSON.parse(stored);
+
+            //only keep valid items
+            if (Array.isArray(parsed)) {
+                basketData = parsed.filter(item => 
+                    item && item.id != null && item.name && typeof item.price === "number" && item.quantity > 0
+                );
+            } else {
+                basketData = [];
+            }
+        } catch (err) {
+            console.warn("Malformed basket data in localStorage, resetting.", err);
+            basketData = [];
+        }
+    } else {
+        basketData = [];
+    }
+
+}
+
+function saveBasket(){
+    localStorage.setItem("basket", JSON.stringify(basketData));
+}
+
+function renderBasketItems(){
+  const basketContainer = document.getElementById("basketItems");
+  basketContainer.innerHTML = "";
+
+  if (!basketData || basketData.length === 0 ){
+    basketContainer.innerHTML = `
+    <div class = "basket-item">
+      <p>There is currently nothing in your basket...</p>
+      <br>
+      <br>
+      <p> Add an item to begin your order!</p>
+    </div>`
+    ;
+    return;
+  }
+
+  const htmlItems = basketData.map(item =>`
+    <div class = "basket-item">
+      <span>${item.name} x ${item.quantity} | </span>
+      <span>£${item.price.toFixed(2)} each</span>
+      <p></p> 
+      <div class = "basket-flexbox" id="basketFlex">
+        <a class = "quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}">   +   </a>   
+         |
+        <a class="quantityBtn minus-btn" onclick="removeFromBasket(${item.id},1)">   -   </a> 
+         |
+        <a class = "optionButton" onclick ="removeFromBasket(${item.id},${item.quantity})"> Remove</a>
+        <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
+      </div>
+    </div>`);
+    basketContainer.innerHTML = htmlItems.join("");
+
+    //alternative to large inline html js for + icon
+    document.querySelectorAll('.plus-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        addToCart({
+        id: btn.dataset.id,
+        name: btn.dataset.name,
+        price: parseFloat(btn.dataset.price),
+        quantity: 1
+        });
+    });
+    });
+}
+
+
+function addToCart(item){
+  const existing = basketData.find(foundItem => foundItem.id == item.id);
+
+  if (existing){
+    existing.quantity++;
+  } else{
+    basketData.push({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: 1
+    });
+  }
+
+  saveBasket();
+  loadBasket();
+  renderBasketItems();
+  updateBasketCount();
+  updateTotalPrice();
+}
+
+function removeFromBasket(itemId,quantity){
+    const item = basketData.find(foundItem => foundItem.id == itemId);
+    if (!item){
+        return;
+    }
+    item.quantity -= quantity;
+
+    if(item.quantity <= 0){
+        basketData = basketData.filter(items => items.id !== itemId);
+    }
+
+    saveBasket();
+    loadBasket();
+    renderBasketItems();
+    updateBasketCount();
+    updateTotalPrice();
+  }
+
+function updateBasketCount(){
+  let total = 0;
+  basketData.forEach(item =>{
+    total += item.quantity;
+  });
+
+  const countVal = document.querySelector('.basket-count');
+  countVal.textContent = total;
+}
+
+function updateTotalPrice(){
+  let total = 0;
+
+  basketData.forEach(item =>{
+    total += item.price * item.quantity;
+  });
+
+  const totalVal = document.querySelector('.total-price');
+
+  if (totalVal){
+    totalVal.textContent = total.toFixed(2);
+  }
+}
+
+
+function removeAllFromBasket(){
+    basketData = [];
+    saveBasket();
+    loadBasket();
+    renderBasketItems();
+    updateBasketCount();
+    updateTotalPrice();
+}
+
+function positionDropdownRightScreen() {
+  const dropdownWidth = dropdown.offsetWidth;
+
+  dropdown.style.top = basketIcon.getBoundingClientRect().bottom + window.scrollY + 5 + "px";
+  dropdown.style.left = window.innerWidth - dropdownWidth - 15 + "px"; 
+}
+//startup
+async function basketInit(){
+  try{
+
+    loadBasket();
+    renderBasketItems();
+    updateBasketCount();
+    updateTotalPrice();
+
+    setupBasketDropdown();
+
+  } catch(err){
+    console.error("Initialisation failed: ", err);
+  }
+}
+
+//SERVER BASED UPDATES
+function createOrder(basketItems) {
+   const order = {
+    id: Date.now(),
+    items: basketItems,
+    timePlaced: new Date().toISOString(),
+    status: "received"
+   };
+
+   localStorage.setItem("currentOrder", JSON.stringify(order));
+}
+
+//OLD SERVER BASED
+
+function addToCartServer(itemId){
   if (!currentOrderId){
     console.error("No order ID available.");
     return;
@@ -54,14 +237,12 @@ function addToCart(itemId){
 
 }
 
-//fetch currentOrderid
 async function fetchCurrentOrder(){
   const res = await fetch('/order/current');
   const order = await res.json();
   currentOrderId = order.id;
 }
 
-//BASKET LOGIC
 
 function incrementBasketCount(count){
   const countVal = document.querySelector('.basket-count');
@@ -112,7 +293,7 @@ async function updateBasketCountFromServer(){
   }
 }
 
-function removeFromBasket(itemId,quantity){
+function removeFromBasketServer(itemId,quantity){
   if (!currentOrderId){
     console.error("No order ID available.");
     return;
@@ -133,7 +314,7 @@ function removeFromBasket(itemId,quantity){
     });
   }
 
-function removeAllFromBasket(){
+function removeAllFromBasketServer(){
   if (!currentOrderId){
     console.error("No order ID available.");
     return;
@@ -154,7 +335,7 @@ function removeAllFromBasket(){
   })
 }
 
-async function updateTotalPrice(){
+async function updateTotalPriceServer(){
   if (!currentOrderId){
     console.error("No order ID available.");
     return;
@@ -175,70 +356,4 @@ async function updateTotalPrice(){
     console.error("Error updating basket cus: ",err);
     return;
   }
-}
-
-function renderBasketItems(){
-  const basketContainer = document.getElementById("basketItems");
-  basketContainer.innerHTML = "";
-
-  if (!basketData.length || !basketData){
-    basketContainer.innerHTML = `
-    <div class = "basket-item">
-      <p>There is currently nothing in your basket...</p>
-      <br>
-      <br>
-      <p> Add an item to begin your order!</p>
-    </div>`
-    ;
-    return;
-  }
-
-  const htmlItems = basketData.map(item =>`
-    <div class = "basket-item">
-      <span>${item.name} x ${item.quantity} | </span>
-      <span>£${item.price.toFixed(2)} each</span>
-      <p></p> 
-      <div class = "basket-flexbox" id="basketFlex">
-        <a class = "quantityBtn" onclick = addToCart(${item.id})>   +   </a>   
-         |
-        <a class="quantityBtn" onclick="removeFromBasket(${item.id},1)">   -   </a> 
-         |
-        <a class = "optionButton" onclick ="removeFromBasket(${item.id},${item.quantity})"> Remove</a>
-        <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
-      </div>
-    </div>`);
-    basketContainer.innerHTML = htmlItems.join("");
-}
-
-
-function positionDropdownRightScreen() {
-  const dropdownWidth = dropdown.offsetWidth;
-
-  dropdown.style.top = basketIcon.getBoundingClientRect().bottom + window.scrollY + 5 + "px";
-  dropdown.style.left = window.innerWidth - dropdownWidth - 15 + "px"; 
-}
-//statrup
-async function basketInit(){
-  try{
-    await fetchCurrentOrder();
-    await updateBasketFromServer();
-    await updateBasketCountFromServer();
-    await updateTotalPrice();
-
-    setupBasketDropdown();
-
-  } catch(err){
-    console.error("Initialisation failed");
-  }
-}
-
-function createOrder(basketItems) {
-   const order = {
-    id: Date.now(),
-    items: basketItems,
-    timePlaced: new Date().toISOString(),
-    status: "received"
-   };
-
-   localStorage.setItem("currentOrder", JSON.stringify(order));
 }
