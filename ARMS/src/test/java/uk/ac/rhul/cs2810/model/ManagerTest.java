@@ -235,13 +235,12 @@ public class ManagerTest {
     assertEquals(10.0, sales, 0.01);
   }
 
-  private Order buildOrder(OrderStatus status, RestaurantTable table, int quantity) {
-    Order order = new Order();
-    order.setTable(table);
-    order.setStatus(status);
-    OrderItem oi = new OrderItem(itemA, quantity);
-    oi.setOrder(order);
-    order.setItems(new ArrayList<>(List.of(oi)));
-    return order;
-  }
+private Order buildOrder(OrderStatus status, RestaurantTable table, int quantity) {
+  Order order = new Order();
+  order.setTable(table);
+  order.setStatus(status);
+  OrderItem oi = new OrderItem(order, itemA, quantity);
+  order.setItems(new ArrayList<>(List.of(oi)));
+  return order;
+}
 }
