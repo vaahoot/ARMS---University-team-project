@@ -3,36 +3,50 @@ function checkAuthStatus() {
     const loggedInState = document.getElementById("loggedInState");
     const userNameDisplay = document.getElementById("userNameDisplay");
     const controlPanel = document.getElementById("controlPanel");
+    const basketIcon = document.getElementById("basketIcon");
+    const basketDropdown = document.getElementById("dropdown");
 
     const savedUserString = localStorage.getItem("current_user");
 
     loggedInState.style.display = "none";
     controlPanel.style.display = "none";
+    basketIcon.style.display = "none";
 
     if (savedUserString) {
         const user = JSON.parse(savedUserString);
 
         loginBtn.style.display = "none";
-        loggedInState.style.display = "block";
+        loggedInState.style.display = "flex";
 
         firstName = user.name.split(' ')[0];
         userNameDisplay.textContent = `Hello, ${firstName}`;
 
         switch(user.permissions) {
+          case "CUSTOMER":
+            basketIcon.style.display = "flex";
+            break;
+          case "WAITER":
+            controlPanel.style.display = "flex";
+            break;
           case "ADMIN":
-            if (!window.pathname)
-            if(!window.location.pathname.toLowerCase().includes('waiter.html')) {
-              controlPanel.style.display = "block";
-            }
+            controlPanel.style.display = "flex"; // this will later be changed to an admin panel with more controls.
             break;
         }
     } else {
+        basketIcon.style.display = "flex";
         loginBtn.style.display = "block";
         loggedInState.style.display = "none";
     }
 }
 
 async function handleLogin(email, password) {
+  if(localStorage.getItem("current_user")) {
+    alert("Already logged in!");
+    document.getElementById("loginModal").style.display = "none";
+    document.getElementById("registerModal").style.display = "none";
+    return;
+  }
+
   const response = await fetch("/user/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -44,6 +58,7 @@ async function handleLogin(email, password) {
 
     localStorage.setItem("current_user", JSON.stringify(userData));
     document.getElementById("loginModal").style.display = "none";
+    alert(`Welcome, ${userData.name}`)
     checkAuthStatus();
 
   } else {
@@ -53,6 +68,12 @@ async function handleLogin(email, password) {
 }
 
 async function handleRegistration(name, email, password, permissions) {
+  if(localStorage.getItem("current_user")) {
+    alert("Log out to create a new user!");
+    document.getElementById("registerModal").style.display = "none";
+    document.getElementById("loginModal").style.display = "none";
+    return;
+  }
   const requestBody = {
     name: name,
     email: email,
@@ -103,7 +124,7 @@ function initializeHeaderModals() {
 
   logoutBtn.onclick = function() {
     localStorage.removeItem("current_user");
-    checkAuthStatus();
+    window.location.href = "index.html";
   }
 
   registerBtn.onclick = function() {
@@ -184,18 +205,6 @@ async function loadHeader() {
   const htmlString = await response.text();
 
   document.getElementById('header-placeholder').innerHTML = htmlString;
-
-  const menuBtn = document.getElementById('menuBtn');
-  if (menuBtn && window.location.pathname.toLowerCase().includes('menu.html')) {
-    menuBtn.style.display = 'none';
-  }
-
-  const controlPanel = document.getElementById('controlPanel');
-  console.log(controlPanel);
-  if (controlPanel && window.location.pathname.toLowerCase().includes('waiter.html')) {
-    console.log("Got here btw");
-    controlPanel.style.display = 'none';
-  }
 
   initializeHeaderModals();
 }

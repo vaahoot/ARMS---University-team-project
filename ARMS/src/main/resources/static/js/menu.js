@@ -6,6 +6,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
+function hideAll(elements) {
+  elements.forEach(function(element){
+    element.style.display = 'none';
+  });
+}
+
+async function checkPermissions() {
+  const savedUserString = localStorage.getItem("current_user");
+  const menuBtn = document.getElementById("menuBtn");
+  const addToCartBtns = document.querySelectorAll(".add-to-cart-btn");
+
+  menuBtn.style.display = "none";
+
+  if(savedUserString) {
+    const user = JSON.parse(savedUserString);
+    switch(user.permissions) {
+      case "WAITER":
+        hideAll(addToCartBtns);
+        break;
+      case "ADMIN":
+        hideAll(addToCartBtns);
+        break;
+      default:
+        document.body.innerHTML = accessDeniedText;
+    }
+  } else {
+    document.body.innerHTML = accessDeniedText;
+  }
+}
+
 async function loadMenu() {
   const response = await fetch(ENDPOINT)
   const data = await response.json()
@@ -104,6 +134,7 @@ async function loadMenu() {
 async function menuInit(){
   try{
     await loadMenu();
+    checkPermissions();
   } catch(err){
     console.error("Initialisation failed");
   }
