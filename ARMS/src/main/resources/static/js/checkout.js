@@ -73,12 +73,11 @@ function renderCheckoutItems(){
       <span>£${item.price.toFixed(2)} each</span>
       <p></p> 
       <div class = "basket-flexbox" id="basketFlex">
-        <a class = "quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}">   +   </a>   
-         |
-        <a class="quantityBtn minus-btn" onclick="removeFromBasket(${item.id},1)">   -   </a> 
-         |
-        <a class = "optionButton" onclick ="removeFromBasket(${item.id},${item.quantity})"> Remove</a>
         <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
+         |
+        <a class = "details-button" onclick ="console.log("this gives items")> Details </a>
+         |
+        <a class="prep-time"> Prep Time: ${item.prepTime}  </a>
       </div>
     </div>`);
   checkoutContainer.innerHTML = htmlItems.join("");
@@ -95,4 +94,16 @@ function renderCheckoutItems(){
     });
   });
 
+}
+
+function calculateETA(){
+    return; //TODO
+}
+
+function calculateTotalPriceServer(){
+    return; //TODO
+}
+
+function placeOrder(){
+    return; //TODO
 }

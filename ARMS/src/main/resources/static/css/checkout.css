@@ -1,4 +1,5 @@
 
+
 .checkout-container{
     display: block;
     align-items: center;
@@ -43,16 +44,48 @@
     width: 30%;
     padding: 10px;
     border-radius: 10px;
+    color: #ebc88b;
     border: 1px solid #ebc88b;
     background: #2c3e2f;
+    margin-bottom: 10px;
 }
 
 /* Field for total price*/
 .total{
     font-weight: bold;
+    border-top: 0px dashed #ffd78c;
+    border-bottom: 0px dashed #ffd78c;
+}
+
+.total-time-flexbox{
+    display: flex;
+    font-weight: bold;
+    flex-direction: row;
+    text-align: center;
+    justify-content: center;
     border-bottom: 1px dashed #ffd78c;
+    gap: 20px;
+    margin-bottom: 10px;
 }
 
 .checkout-basket-items{
     border-top: 1px dashed #ffd78c;
+}
+
+.details-button,.prep-time{
+    display:inline-block;
+    color: #ffd78c;
+    background: #2c3e2f;
+    padding: 8px;
+    text-decoration: none;
+    cursor:pointer; 
+}
+
+.prep-time{
+    cursor:auto;
+    font-weight: bold;
+}
+
+.details-button:hover{
+    background: #1b251c;
 }
