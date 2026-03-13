@@ -8,16 +8,20 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 import uk.ac.rhul.cs2810.model.BasketItem;
+import uk.ac.rhul.cs2810.model.Customer;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
+import uk.ac.rhul.cs2810.model.RestaurantTable;
+import uk.ac.rhul.cs2810.repository.CustomerRepository;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
+import uk.ac.rhul.cs2810.repository.RestaurantTableRepository;
 
 /**
  * Controller for /order endpoint to add menuItem and Order.
@@ -28,6 +32,8 @@ public class OrderController {
 
   private final MenuItemRepository itemRepo;
   private final OrderRepository orderRepo;
+  private final RestaurantTableRepository tableRepo;
+  private final CustomerRepository customerRepo;
 
   /**
    * Constructor for the controller.
@@ -35,9 +41,14 @@ public class OrderController {
    * @param itemRepo menuItem repository
    * @param orderRepo order repository
    */
-  public OrderController(MenuItemRepository itemRepo, OrderRepository orderRepo) {
+  public OrderController(MenuItemRepository itemRepo,
+                        OrderRepository orderRepo,
+                        RestaurantTableRepository tableRepo,
+                        CustomerRepository customerRepo) {
     this.itemRepo = itemRepo;
     this.orderRepo = orderRepo;
+    this.tableRepo = tableRepo;
+    this.customerRepo = customerRepo;
   }
 
   /**
@@ -54,6 +65,38 @@ public class OrderController {
     return orderRepo.save(new Order());
   }
 
+  /**
+   * Method to correctly add an order.
+   *
+   * @param request body sent from frontend.
+   */
+  @PostMapping("/createOrder")
+  public ResponseEntity<?> createOrder(@RequestBody Map<String, Long> request) {
+    Long tableId = request.getOrDefault("table_id", 0L);
+    if (tableId == 0L) {
+      return ResponseEntity.badRequest().body("Table ID is required!");
+    }
+    RestaurantTable table = tableRepo.findById(tableId).orElse(null);
+    if (table == null) {
+      return ResponseEntity.badRequest().body("Table doesn't exist");
+    }
+
+    Long customerId = request.getOrDefault("customer_id", 0L);
+    if (customerId == 0L) {
+      return ResponseEntity.badRequest().body("Customer ID is required!");
+    }
+    Customer customer = customerRepo.findById(customerId).orElse(null);
+    if (customer == null) {
+      return ResponseEntity.badRequest().body("Customer doesn't exist");
+    }
+
+    Order order = new Order();
+    order.setTable(table);
+    order.setCustomer(customer);
+    orderRepo.save(order);
+
+    return ResponseEntity.ok(order);
+  }
 
   /**
    * Method to obtain items in order.
