@@ -16,7 +16,6 @@ import uk.ac.rhul.cs2810.model.BasketItem;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
-import uk.ac.rhul.cs2810.model.Table;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
 
@@ -55,11 +54,6 @@ public class OrderController {
     return orderRepo.save(new Order());
   }
 
-  @PostMapping("/addOrder")
-  public ResponseEntity<?> createOrder(@RequestBody Map<String, String> request) {
-    Order order = new Order();
-    Table table = tableRepo.findById(request.get("table_id"));
-  }
 
   /**
    * Method to obtain items in order.
