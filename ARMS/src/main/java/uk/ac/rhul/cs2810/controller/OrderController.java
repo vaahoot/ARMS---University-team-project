@@ -2,16 +2,21 @@ package uk.ac.rhul.cs2810.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 import uk.ac.rhul.cs2810.model.BasketItem;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
+import uk.ac.rhul.cs2810.model.Table;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
 
@@ -48,6 +53,12 @@ public class OrderController {
     }
     // no orders exist, create one
     return orderRepo.save(new Order());
+  }
+
+  @PostMapping("/addOrder")
+  public ResponseEntity<?> createOrder(@RequestBody Map<String, String> request) {
+    Order order = new Order();
+    Table table = tableRepo.findById(request.get("table_id"));
   }
 
   /**
