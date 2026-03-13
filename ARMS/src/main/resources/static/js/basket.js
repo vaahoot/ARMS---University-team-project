@@ -10,6 +10,7 @@ function setupBasketDropdown(){
 basketIcon = document.getElementById("basketIcon");
 dropdown = document.getElementById("dropdown");
 
+//open/close dropdown for basket when basket icon clicked on
 basketIcon.addEventListener("click", (e) => {
   e.stopPropagation();
 
@@ -18,12 +19,21 @@ basketIcon.addEventListener("click", (e) => {
   console.log("dropdown clicked");
 });
 
+//close dropdown when clicking anywhere outside
+  document.addEventListener("click", (e) => {
+    if (dropdown.classList.contains("show") && !dropdown.contains(e.target) && e.target !== basketIcon) {
+      dropdown.classList.remove("show");
+    }
+  });
+
+  //resize basket dropdown if screen is minimised
 window.addEventListener("resize", () =>{
   if (dropdown.classList.contains("show")){
     positionDropdownRightScreen();
   }
 })
 
+//moves dropdown so it remains static when the user scrolls down page
 window.addEventListener("scroll", () =>{
   if (dropdown.classList.contains("show")){
     positionDropdownRightScreen();
