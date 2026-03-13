@@ -18,11 +18,11 @@ public class RestaurantTable {
   private long id; // Table number
 
   @ManyToOne
-  @JoinColumn(name = "staff_id")
+  @JoinColumn(name = "assigned_waiter_id")
   private Waiter waiter;
 
   /**
-   * Empty constuctor.
+   * Empty constructor.
    */
   public RestaurantTable() {}
 

@@ -1,77 +1,40 @@
 const ENDPOINT = "/menuItems"
-let currentOrderId = null;
-let basketData = [];
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  init();
+  menuInit();
 
-  const wrapper = document.querySelector('.wrapper');
-  const loginButton = document.querySelector('.loginbutton');
-  const closeButton = document.querySelector('.login-close');
-  const registerLink = document.querySelector('.register-link');
-  const loginLink = document.querySelector('.login-link');
-  const registrationForm = document.querySelector('.registration-form');
-  const regCloseButton = document.querySelector('.reg-close');
+});
 
-  if (loginButton && wrapper) {
-    loginButton.addEventListener('click', () => {
-      wrapper.classList.add('active');
-      document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'none');
-    });
-  }
-
-  if (closeButton && wrapper) {
-    closeButton.addEventListener('click', () => {
-      wrapper.classList.remove('active');
-      if (!wrapper.classList.contains('active-registration') && !wrapper.classList.contains('active')) {
-        document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');}
-    });
-  }
-
-  if (registerLink && registrationForm){
-    registerLink.addEventListener('click', () => {
-    registrationForm.classList.add('active-registration');
-    document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'none');
-    });
-  }
-
-  if (registrationForm && loginLink){
-    loginLink.addEventListener('click', () => {
-    registrationForm.classList.remove('active-registration');
-    if (!wrapper.classList.contains('active-registration') && !wrapper.classList.contains('active')) {
-      document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');}
-  });
-  }
-
-  if (regCloseButton && registrationForm) {
-    regCloseButton.addEventListener('click', () => {
-    registrationForm.classList.remove('active-registration');
-    if (!wrapper.classList.contains('active-registration') && !wrapper.classList.contains('active')) {
-        document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');}
+function hideAll(elements) {
+  elements.forEach(function(element){
+    element.style.display = 'none';
   });
 }
 
-});
+async function checkPermissions() {
+  const savedUserString = localStorage.getItem("current_user");
+  const menuBtn = document.getElementById("menuBtn");
+  const addToCartBtns = document.querySelectorAll(".add-to-cart-btn");
 
-const form = document.querySelector('.registration-form');
-const formOffset = form.offsetTop;
+  menuBtn.style.display = "none";
 
-window.addEventListener('scroll',() =>{
-    if (!form.classList.contains('active-registration')) return;
-
-    const scrollTrigger = 30;
-    if (window.scrollY > scrollTrigger){
-      form.style.position = 'fixed';
-      form.style.top = '-30px';
-
+  if(savedUserString) {
+    const user = JSON.parse(savedUserString);
+    switch(user.permissions) {
+      case "WAITER":
+        hideAll(addToCartBtns);
+        break;
+      case "ADMIN":
+        hideAll(addToCartBtns);
+        break;
+      default:
+        document.body.innerHTML = accessDeniedText;
     }
-      else{
-        form.style.position = 'absolute';
-        form.style.top = '10%';
-  
-    }
-});
+  } else {
+    document.body.innerHTML = accessDeniedText;
+  }
+}
 
 async function loadMenu() {
   const response = await fetch(ENDPOINT)
@@ -167,222 +130,11 @@ async function loadMenu() {
 
 }
 
-function addToCart(itemId){
-  if (!currentOrderId){
-    console.error("No order ID available.");
-    return;
-  }
-
-  fetch(`/order/${currentOrderId}/addItem/${itemId}/1`, {
-      method: "PUT"
-  })
-  .then(response => {
-      if (response.ok) {
-          console.log("Added to basket");
-            updateBasketFromServer();
-            updateBasketCountFromServer();
-            updateTotalPrice();
-      } else {
-          console.error("Failed to add item");
-      }
-  });
-
-}
-
-//fetch currentOrderid
-async function fetchCurrentOrder(){
-  const res = await fetch('/order/current');
-  const order = await res.json();
-  currentOrderId = order.id;
-}
-
-//BASKET LOGIC
-
-function incrementBasketCount(count){
-  const countVal = document.querySelector('.basket-count');
-  let value = parseInt(countVal.textContent) || 0;
-  value += count;
-  if (value < 0){
-    value = 0;
-  }
-  countVal.textContent = value;
-}
-
-async function updateBasketFromServer(){
-  if (!currentOrderId){
-    return;
-  }
-  try{
-    const res = await fetch (`/order/${currentOrderId}/items`);
-    if (!res.ok) throw new Error("Failed to fetch basket item.");
-    const items = await res.json();
-
-    basketData = items;
-    renderBasketItems();
-  } catch (err){
-    console.error("Error updating basket cus: ",err);
-  }
-}
-
-async function updateBasketCountFromServer(){
-  if (!currentOrderId){
-    return;
-  }
-  try{
-    const res = await fetch (`/order/${currentOrderId}/items`);
-    if (!res.ok) throw new Error("Failed to fetch basket item.");
-    const items = await res.json();
-
-    let total = 0;
-    for (const item of items){
-      total += item.quantity;
-    }
-
-    const countVal = document.querySelector('.basket-count');
-    countVal.textContent = total;
-    
-  } catch (err){
-    console.error("Error updating basket cus: ",err);
-    return;
-  }
-}
-
-function removeFromBasket(itemId,quantity){
-  if (!currentOrderId){
-    console.error("No order ID available.");
-    return;
-  }
-
-  fetch(`/order/${currentOrderId}/removeItem/${itemId}/${quantity}`, {
-      method: "PUT"
-  })
-  .then(response => {
-      if (response.ok) {
-          console.log("Successfully removed from basket!");
-          updateBasketCountFromServer();
-          updateBasketFromServer();
-          updateTotalPrice();
-      } else{
-        console.error("Failed to remove item!");
-      }
-    });
-  }
-
-function removeAllFromBasket(){
-  if (!currentOrderId){
-    console.error("No order ID available.");
-    return;
-  }
-
-  fetch(`/order/${currentOrderId}/removeAll`, {
-      method: "PUT"
-  })
-  .then(response =>{
-    if (response.ok){
-      console.log("Basket Successfully cleared!");
-      updateBasketCountFromServer();
-      updateBasketFromServer();
-      updateTotalPrice();
-    } else{
-      console.error("Failed to clear basket!");
-    }
-  })
-}
-
-async function updateTotalPrice(){
-  if (!currentOrderId){
-    console.error("No order ID available.");
-    return;
-  }
-
-  try{
-    const res = await fetch (`/order/${currentOrderId}/getTotalPrice`);
-    if (!res.ok) throw new Error("Failed to fetch total.");
-    
-    const total = await res.json();
-    const totalVal = document.querySelector('.total-price');
-    
-    if (totalVal){
-      totalVal.textContent = total.toFixed(2);
-    }
-    
-  } catch (err){
-    console.error("Error updating basket cus: ",err);
-    return;
-  }
-}
-
-function renderBasketItems(){
-  const basketContainer = document.getElementById("basketItems");
-  basketContainer.innerHTML = "";
-
-  if (!basketData.length || !basketData){
-    basketContainer.innerHTML = `
-    <div class = "basket-item">
-      <p>There is currently nothing in your basket...</p>
-      <br>
-      <br>
-      <p> Add an item to begin your order!</p>
-    </div>`
-    ;
-    return;
-  }
-
-  const htmlItems = basketData.map(item =>`
-    <div class = "basket-item">
-      <span>${item.name} x ${item.quantity} | </span>
-      <span>£${item.price.toFixed(2)} each</span>
-      <p></p> 
-      <div class = "basket-flexbox" id="basketFlex">
-        <a class = "quantityBtn" onclick = addToCart(${item.id})>   +   </a>   
-         |
-        <a class="quantityBtn" onclick="removeFromBasket(${item.id},1)">   -   </a> 
-         |
-        <a class = "optionButton" onclick ="removeFromBasket(${item.id},${item.quantity})"> Remove</a>
-        <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
-      </div>
-    </div>`);
-    basketContainer.innerHTML = htmlItems.join("");
-}
-
-//basket dropdown
-const basketIcon = document.getElementById("basketIcon");
-const dropdown = document.getElementById("dropdown");
-
-basketIcon.addEventListener("click", (e) => {
-  e.stopPropagation();
-
-  dropdown.classList.toggle("show");
-  positionDropdownRightScreen();
-  console.log("dropdown clicked");
-});
-
-window.addEventListener("resize", () =>{
-  if (dropdown.classList.contains("show")){
-    positionDropdownRightScreen();
-  }
-})
-
-window.addEventListener("scroll", () =>{
-  if (dropdown.classList.contains("show")){
-    positionDropdownRightScreen();
-  }
-})
-
-function positionDropdownRightScreen() {
-  const dropdownWidth = dropdown.offsetWidth;
-
-  dropdown.style.top = basketIcon.getBoundingClientRect().bottom + window.scrollY + 5 + "px";
-  dropdown.style.left = window.innerWidth - dropdownWidth - 15 + "px"; 
-}
 //STARTUP
-async function init(){
+async function menuInit(){
   try{
-    await fetchCurrentOrder();
     await loadMenu();
-    await updateBasketFromServer();
-    await updateBasketCountFromServer();
-    await updateTotalPrice();
+    checkPermissions();
   } catch(err){
     console.error("Initialisation failed");
   }

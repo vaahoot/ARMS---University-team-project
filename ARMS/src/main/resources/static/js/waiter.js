@@ -1,4 +1,33 @@
-document.addEventListener("DOMContentLoaded", function () {
+async function checkPermissions() {
+  const savedUserString = localStorage.getItem("current_user");
+  const controlPanel = document.getElementById("controlPanel");
+  const basketIcon = document.getElementById("basketIcon");
+  const basketDropdown = document.getElementById("dropdown");
+
+  basketIcon.style.display = "none";
+  basketDropdown.style.display = "none";
+
+  controlPanel.style.display = "none";
+
+  const accessDeniedText = "<h2>Log in with a staff account to access this page. <a href='index.html'>Back to homepage</a> </h2>"
+
+  if(savedUserString) {
+    const user = JSON.parse(savedUserString);
+    switch(user.permissions) {
+      case "WAITER":
+        break;
+      case "ADMIN":
+        break;
+      default:
+        document.body.innerHTML = accessDeniedText;
+    }
+  } else {
+    document.body.innerHTML = accessDeniedText;
+  }
+}
+
+
+document.addEventListener("DOMContentLoaded", async function () {
 
     const ENDPOINT = "/menuItems";
     let menuItemsCache = [];
@@ -86,6 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("syncBtn")
       .addEventListener("click", syncChanges);
   
-    loadWaiterMenu();
+    await loadWaiterMenu();
+    checkPermissions();
   
   });

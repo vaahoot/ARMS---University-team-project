@@ -9,9 +9,24 @@
   <div class="header-flexbox-right">
     <div class="nav-button-flexbox">
       <a href="menu.html">
-        <button class="nav-button">Menu</button>
+        <button id="menuBtn" class="nav-button">Menu</button>
       </a>
       <button class="nav-button" id="loginBtn">Login</button>
+      <a href="waiter.html">
+        <button class="nav-button" id="controlPanel">Control</button>
+      </a>
+    </div>
+
+    <div id="loggedInState" class="hidden">
+
+      <button id="userDropdownBtn" class="dropdown-toggle">
+        <span id="userNameDisplay"></span>
+        <span class="chevron">▼</span> </button>
+
+      <div id="userDropdownMenu" class="dropdown-menu">
+        <button id="logoutBtn" class="dropdown-item">Log Out</button>
+      </div>
+
     </div>
 
     <div class="additional-flexbox">
@@ -20,7 +35,7 @@
       </a>
 
       <!--Basket Icon-->
-      <div class="basket-icon">
+      <div class="basket-icon" id="basketIcon">
         <i class="fas fa-shopping-basket"></i>
         <span class="basket-count">0</span>
       </div>
@@ -28,23 +43,45 @@
   </div>
 </div>
 
+<!--Basket dropdown-->
+  <div class = "dropdown-basket" id = "dropdown">
+    <div class = "basket-header">
+      <h1>Basket</h1>
+      <i class = "fas fa-shopping-basket"></i>
+    </div>
+    <div class = "total">
+      Total: £<span class ="total-price">0</span>
+    </div>
+    <section class = "dropdown-section">
+    <div class ="basket-items" id="basketItems">
+        <!-- filled in JS-->
+    </div>
+  </section>
+  <section class = "dropdown-section-head">
+    <div class = "basket-flexbox" id="basketFlex">
+      <a class="dropdown-basket-item" href="checkout.html">Checkout</a>
+      <a class="dropdown-basket-item" onclick="removeAllFromBasket()">Clear</a>
+    </div>
+  </section>
+  </div>
+
 <div id="loginModal" class="modal">
   <div class="modal-content">
     <span class="icon-close" id="closeLogin">&times;</span>
 
-    <div class="form-box login">
+    <div class="form-box login" id="login-form">
       <h2>Login</h2>
 
       <form action="#">
         <div class="input-box">
           <span class="icon"><ion-icon name="mail-outline"></ion-icon></span>
-          <input type="email" required>
+          <input type="email" name="email" required>
           <label>Email</label>
         </div>
 
         <div class="input-box">
           <span class="icon"><ion-icon name="lock-closed-outline"></ion-icon></span>
-          <input type="password" required>
+          <input type="password" name="password" required>
           <label>Password</label>
         </div>
 
@@ -60,7 +97,6 @@
 
   </div>
 </div>
-
 
 <div id="registerModal" class="modal">
   <div class="modal-content">
@@ -98,3 +134,5 @@
     </div>
   </div>
 </div>
+
+<script src="js/menu.js"></script>
