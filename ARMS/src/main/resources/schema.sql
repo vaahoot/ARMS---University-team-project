@@ -65,7 +65,7 @@ CREATE TABLE manager (
 
 CREATE TABLE menu_item (
     id SERIAL PRIMARY KEY,
-name VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NOT NULL,
     category VARCHAR(255) NOT NULL DEFAULT 'Main',
     calories INT NOT NULL DEFAULT 0,
     price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
@@ -94,7 +94,7 @@ CREATE TABLE restaurant_order (
     customer_id INT DEFAULT NULL REFERENCES customer(user_id) ON DELETE CASCADE,
     table_id INT DEFAULT NULL REFERENCES restaurant_table(id) ON DELETE CASCADE,
     waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL,
-status VARCHAR(50) DEFAULT 'PENDING',
+  status VARCHAR(50) DEFAULT 'PENDING',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     delivered_at TIMESTAMP
 );
