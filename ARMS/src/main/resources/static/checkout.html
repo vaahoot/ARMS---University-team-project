@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oaxaca</title>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+  <link rel="stylesheet" href="./css/home.css">
+  <link rel="stylesheet" href="./css/login.css">
+  <link rel="stylesheet" href="./css/header-dark.css">
+  <link rel="stylesheet" href="./css/basket.css">
+
+  <link rel="stylesheet" href="./css/checkout.css">
+</head>
+
+<body>
+<div id="header-placeholder"></div>
+
+<div class="checkout-container">
+    <div class = "checkout-header">
+      <h1>Checkout</h1>
+      <i class = "fas fa-shopping-basket"></i>
+    </div>
+  <section class="dropdown-section">
+    <div class = "table-number-container">
+        <label for="tableId" class="table-number-label">Table Number:</label>
+            <input 
+            type="number" 
+            id="tableId" 
+            name="tableNumber" 
+            min="1" 
+            placeholder="Enter your table number"
+            class="table-number-input"
+            />
+    </div>
+  </section>
+  <section class = "dropdown-section">
+    <div class ="checkout-basket-items" id="checkoutBasketItems">
+        <!-- filled in JS-->
+    </div>
+  </section>
+  <section class = "dropdown-section-bottom">
+    <div class = "total">
+      Total: £<span class ="total-price">0</span>
+    </div>
+    <div class = "basket-flexbox" id="basketFlex">
+      <a class="dropdown-basket-item" href="checkout.html">Proceed and Pay</a>
+      <a class="dropdown-basket-item" href="menu.html">Go Back</a>
+    </div>
+  </section>
+</div>
+
+<script src ="js/checkout.js"></script>
+<script src="js/loadHeader.js"></script>
+</body>
+</html>

@@ -1,3 +1,5 @@
+const currentPage = window.location.pathname.split('/').pop();
+
 function checkAuthStatus() {
     const loginBtn = document.getElementById("loginBtn");
     const loggedInState = document.getElementById("loggedInState");
@@ -210,6 +212,10 @@ async function loadHeader() {
 
   if (typeof basketInit === "function"){
     basketInit();
+  }
+
+  if (currentPage === 'checkout.html' && typeof checkoutInit === "function") {
+    checkoutInit();
   }
 }
 

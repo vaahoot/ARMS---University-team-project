@@ -1,0 +1,80 @@
+//basketIcon.style.display = "none"; //REMOVE BASKETICON
+
+let checkoutBasketData = [];
+
+function checkoutInit(){
+  try{
+
+    loadCheckout();
+    renderCheckoutItems();
+    
+    //updateTotalPrice(); do this via server side
+
+  } catch(err){
+    console.error("Initialisation failed: ", err);
+  }
+}
+
+function loadCheckout() {
+    const stored = localStorage.getItem("basket");
+
+    if (stored) {
+        try {
+            const parsed = JSON.parse(stored);
+
+            //only keep valid items
+            if (Array.isArray(parsed)) {
+                checkoutBasketData = parsed.filter(item => 
+                    item && item.id != null && item.name && typeof item.price === "number" && item.quantity > 0
+                );
+            } else {
+                checkoutBasketData = [];
+            }
+        } catch (err) {
+            console.warn("Malformed basket data in localStorage, resetting.", err);
+            checkoutBasketData= [];
+        }
+    } else {
+        checkoutBasketData = [];
+    }
+
+}
+
+function renderCheckoutItems(){
+  const checkoutContainer = document.getElementById("checkoutBasketItems");
+  checkoutContainer.innerHTML = "";
+
+  if (!checkoutBasketData || checkoutBasketData.length === 0) {
+    checkoutContainer.innerHTML = "<p>Your basket is empty.</p>";
+    return;
+  }
+
+  const htmlItems = checkoutBasketData.map(item =>`
+    <div class = "basket-item">
+      <span>${item.name} x ${item.quantity} | </span>
+      <span>£${item.price.toFixed(2)} each</span>
+      <p></p> 
+      <div class = "basket-flexbox" id="basketFlex">
+        <a class = "quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}">   +   </a>   
+         |
+        <a class="quantityBtn minus-btn" onclick="removeFromBasket(${item.id},1)">   -   </a> 
+         |
+        <a class = "optionButton" onclick ="removeFromBasket(${item.id},${item.quantity})"> Remove</a>
+        <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
+      </div>
+    </div>`);
+    checkoutContainer.innerHTML = htmlItems.join("");
+
+    //alternative to large inline html js for + icon
+    document.querySelectorAll('.plus-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        addToCart({
+        id: btn.dataset.id,
+        name: btn.dataset.name,
+        price: parseFloat(btn.dataset.price),
+        quantity: 1
+        });
+    });
+    });
+
+}
