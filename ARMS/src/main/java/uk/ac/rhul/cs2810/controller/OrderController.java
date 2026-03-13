@@ -1,0 +1,150 @@
+package uk.ac.rhul.cs2810.controller;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
+import uk.ac.rhul.cs2810.model.BasketItem;
+import uk.ac.rhul.cs2810.model.MenuItem;
+import uk.ac.rhul.cs2810.model.Order;
+import uk.ac.rhul.cs2810.model.OrderItem;
+import uk.ac.rhul.cs2810.repository.MenuItemRepository;
+import uk.ac.rhul.cs2810.repository.OrderRepository;
+
+/**
+ * Controller for /order endpoint to add menuItem and Order.
+ */
+@RestController
+@RequestMapping("/order")
+public class OrderController {
+
+  private final MenuItemRepository itemRepo;
+  private final OrderRepository orderRepo;
+
+  /**
+   * Constructor for the controller.
+   *
+   * @param itemRepo menuItem repository
+   * @param orderRepo order repository
+   */
+  public OrderController(MenuItemRepository itemRepo, OrderRepository orderRepo) {
+    this.itemRepo = itemRepo;
+    this.orderRepo = orderRepo;
+  }
+
+  /**
+   * Gets the current order, if none exists make one.
+   *
+   * @return Order
+   */
+  @GetMapping("/current")
+  public Order getCurrentOrder() {
+    for (Order order : orderRepo.findAll()) {
+      return order; // return first existing order
+    }
+    // no orders exist, create one
+    return orderRepo.save(new Order());
+  }
+
+  /**
+   * Method to obtain items in order.
+   *
+   * @param orderId of order to get items from
+   * @return Collection of the items id to use in JS
+   */
+  @GetMapping("/{orderId}/items")
+  public List<BasketItem> getOrderItems(@PathVariable long orderId) {
+    List<BasketItem> result = new ArrayList<>();
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+
+    List<OrderItem> items = order.getItems();
+    for (OrderItem orderItem : items) {
+      BasketItem basketitem = new BasketItem(orderItem.getId().getItemId(),
+          orderItem.getItem().getName(), orderItem.getItem().getPrice(), orderItem.getQuantity());
+      result.add(basketitem);
+    }
+    return result;
+  }
+
+  /**
+   * Endpoint to add an orderItem.
+   *
+   * @param itemId item to add an menuItem to
+   * @throws NoMenuItemAvailable if menuItem doesnt exist
+   */
+  @PutMapping("/{orderId}/addItem/{itemId}/{quantity}")
+  public Order addItem(@PathVariable long orderId, @PathVariable long itemId,
+      @PathVariable int quantity) throws NoMenuItemAvailable {
+
+    Order order = orderRepo.findById(orderId).orElseGet(() -> {
+      Order newOrder = new Order();
+      return orderRepo.save(newOrder);
+    });
+
+    if (order == null) {
+      order = new Order();
+      order = orderRepo.save(order);
+    }
+
+    MenuItem item =
+        itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("MenuItem not found"));
+
+    order.addItem(item, quantity);
+
+    return orderRepo.save(order);
+  }
+
+  /**
+   * Endpoint to remove an orderitem from order.
+   *
+   * @param orderId id or order to access
+   * @param itemId of item to remove
+   * @param quantity how much to remove
+   * @return order with removed item
+   */
+  @PutMapping("/{orderId}/removeItem/{itemId}/{quantity}")
+  public Order removeItem(@PathVariable long orderId, @PathVariable long itemId,
+      @PathVariable int quantity) throws NoMenuItemAvailable {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+    MenuItem item =
+        itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("MenuItem not found"));
+
+    order.removeItem(item, quantity);
+    return orderRepo.save(order);
+  }
+
+  /**
+   * Endpoint to clear order items list.
+   *
+   * @param orderId of order to clear items from
+   * @return order with an empty item list
+   */
+  @PutMapping("/{orderId}/removeAll")
+  public Order removeAllItems(@PathVariable long orderId) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+    order.getItems().clear();
+
+    return orderRepo.save(order);
+  }
+
+  /**
+   * Endpoint to fetch the total price of basket items.
+   *
+   * @param orderId to fetch total price from
+   * @return float of total price
+   */
+  @GetMapping("/{orderId}/getTotalPrice")
+  public float calculateTotal(@PathVariable long orderId) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+
+    return (float) order.calculateTotal();
+  }
+}

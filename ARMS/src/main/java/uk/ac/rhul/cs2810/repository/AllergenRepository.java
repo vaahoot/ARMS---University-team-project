@@ -5,7 +5,7 @@ import org.springframework.stereotype.Repository;
 import uk.ac.rhul.cs2810.model.Allergen;
 
 /**
- * GradeRepository interface.
+ * AllergenRepository interface.
  */
 @Repository
 public interface AllergenRepository extends CrudRepository<Allergen, Long> {

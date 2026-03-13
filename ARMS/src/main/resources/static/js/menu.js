@@ -2,74 +2,39 @@ const ENDPOINT = "/menuItems"
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  loadMenu()
+  menuInit();
 
-  const wrapper = document.querySelector('.wrapper');
-  const loginButton = document.querySelector('.loginbutton');
-  const closeButton = document.querySelector('.login-close');
-  const registerLink = document.querySelector('.register-link');
-  const loginLink = document.querySelector('.login-link');
-  const registrationForm = document.querySelector('.registration-form');
-  const regCloseButton = document.querySelector('.reg-close');
+});
 
-  if (loginButton && wrapper) {
-    loginButton.addEventListener('click', () => {
-      wrapper.classList.add('active');
-      document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'none');
-    });
-  }
-
-  if (closeButton && wrapper) {
-    closeButton.addEventListener('click', () => {
-      wrapper.classList.remove('active');
-      if (!wrapper.classList.contains('active-registration') && !wrapper.classList.contains('active')) {
-        document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');}
-    });
-  }
-
-  if (registerLink && registrationForm){
-    registerLink.addEventListener('click', () => {
-    registrationForm.classList.add('active-registration');
-    document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'none');
-    });
-  }
-
-  if (registrationForm && loginLink){
-    loginLink.addEventListener('click', () => {
-    registrationForm.classList.remove('active-registration');
-    if (!wrapper.classList.contains('active-registration') && !wrapper.classList.contains('active')) {
-      document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');}
-  });
-  }
-
-  if (regCloseButton && registrationForm) {
-    regCloseButton.addEventListener('click', () => {
-    registrationForm.classList.remove('active-registration');
-    if (!wrapper.classList.contains('active-registration') && !wrapper.classList.contains('active')) {
-        document.querySelectorAll('.menu-item').forEach(item => item.style.pointerEvents = 'auto');}
+function hideAll(elements) {
+  elements.forEach(function(element){
+    element.style.display = 'none';
   });
 }
 
-});
+async function checkPermissions() {
+  const savedUserString = localStorage.getItem("current_user");
+  const menuBtn = document.getElementById("menuBtn");
+  const addToCartBtns = document.querySelectorAll(".add-to-cart-btn");
 
-const form = document.querySelector('.registration-form');
-const formOffset = form.offsetTop;
+  menuBtn.style.display = "none";
 
-window.addEventListener('scroll',() =>{
-    if (!form.classList.contains('active-registration')) return;
-
-    const scrollTrigger = 30;
-    if (window.scrollY > scrollTrigger){
-      form.style.position = 'fixed';
-      form.style.top = '-30px';
-
+  if(savedUserString) {
+    const user = JSON.parse(savedUserString);
+    switch(user.permissions) {
+      case "WAITER":
+        hideAll(addToCartBtns);
+        break;
+      case "ADMIN":
+        hideAll(addToCartBtns);
+        break;
+      default:
+        document.body.innerHTML = accessDeniedText;
     }
-      else{
-        form.style.position = 'absolute';
-        form.style.top = '10%';
-  
-    }
-});
+  } else {
+    document.body.innerHTML = accessDeniedText;
+  }
+}
 
 async function loadMenu() {
   const response = await fetch(ENDPOINT)
@@ -92,7 +57,7 @@ async function loadMenu() {
 
     const addToCartButton = `
           <div class="item-hover-details">
-                  <button class="add-to-cart-btn">
+                  <button class="add-to-cart-btn" data-id="${item.id}">
                       <i class="fas fa-shopping-basket">Add to Cart</i>
                   </button>
           </div>
@@ -122,23 +87,6 @@ async function loadMenu() {
             </div>
           </div>
         `
-
-       /** Details Button logic **/ 
-  document.querySelectorAll(".details-btn").forEach(btn => {
-    btn.addEventListener("click",async () => {
-      const id = btn.dataset.id;
-
-      const response = await fetch(`/menuItem/${id}/nutrition`);
-      if (!response.ok){
-        alert("Could not fetch item details");
-        return;
-      }
-      const info = await response.text();
-      alert(info);
-    })
-  })
-
-
     const category = item.category.toLowerCase()
 
     switch (category) {
@@ -156,6 +104,43 @@ async function loadMenu() {
         break
     }
   })
+
+       /** Details Button logic **/ 
+  document.querySelectorAll(".details-btn").forEach(btn => {
+    btn.addEventListener("click",async () => {
+      const id = btn.dataset.id;
+
+      const response = await fetch(`/menuItem/${id}/nutrition`);
+      if (!response.ok){
+        alert("Could not fetch item details");
+        return;
+      }
+      const info = await response.text();
+      alert(info);
+    })
+  })
+
+  //Add To Cart Button logic
+  document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+      const itemId = btn.dataset.id
+      addToCart(itemId)
+  })
+})
+
 }
 
-loadMenu()
+//STARTUP
+async function menuInit(){
+  try{
+    await loadMenu();
+    checkPermissions();
+  } catch(err){
+    console.error("Initialisation failed");
+  }
+}
+
+
+
+
+
