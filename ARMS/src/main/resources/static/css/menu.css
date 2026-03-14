@@ -317,3 +317,34 @@
 #close-details:hover {
   background: #3a5241;
 }
+
+/* Filter Button */
+#filter-panel.hidden {
+  display: none;
+}
+
+.filter-section {
+  margin: 20px 0 30px 0;
+}
+
+#filter-toggle-btn {
+  padding: 8px 16px;
+  border: 1px solid #ebc88b;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#filter-panel {
+  margin-top: 15px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+}
+
+#filter-panel label {
+  display: block;
+  margin: 6px 0;
+}

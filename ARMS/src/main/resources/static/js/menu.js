@@ -2,6 +2,7 @@ const ENDPOINT = "/menuItems"
 
 document.addEventListener('DOMContentLoaded', () => {
   setupDetailsOuter();
+  setupFilterPanel();
   menuInit();
 
 });
@@ -160,5 +161,10 @@ function setupDetailsOuter() {
 }
 
 
-
+// Filter button
+function setupFilterPanel() {
+  document.getElementById("filter-toggle-btn").addEventListener("click", () => {
+    document.getElementById("filter-panel").classList.toggle("hidden");
+  });
+}
 
