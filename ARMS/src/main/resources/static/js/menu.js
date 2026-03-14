@@ -1,7 +1,7 @@
 const ENDPOINT = "/menuItems"
 
 document.addEventListener('DOMContentLoaded', () => {
-
+  setupDetailsOuter();
   menuInit();
 
 });
@@ -116,10 +116,11 @@ async function loadMenu() {
         return;
       }
       const info = await response.text();
-      alert(info);
+      document.getElementById("details-content").textContent = info;
+      document.getElementById("details-outer").classList.remove("hidden");
     })
   })
-
+ 
   //Add To Cart Button logic
   document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -136,10 +137,24 @@ async function menuInit(){
     await loadMenu();
     checkPermissions();
   } catch(err){
-    console.error("Initialisation failed");
+    console.error("Initialisation failed", err);
   }
 }
 
+// Details Button setup
+function setupDetailsOuter() {
+  document.getElementById("close-details").addEventListener("click", () => {
+    document.getElementById("details-outer").classList.add("hidden");
+  });
+
+  document.getElementById("details-outer").addEventListener("click", () => {
+    document.getElementById("details-outer").classList.add("hidden");
+  });
+
+  document.getElementById("details-box").addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+}
 
 
 
