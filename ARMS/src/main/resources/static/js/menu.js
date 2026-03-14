@@ -65,7 +65,7 @@ async function loadMenu() {
 
     const detailsButton = `
             <div class="item-hover-details">
-                <button class = "details-btn" data-id= "${item.id}">
+                <button class = "details-btn" data-id= "${item.id}" data-name="${item.name}">
                   <i class="details-query"> Details </i>
                 </button>
             </div>
@@ -109,6 +109,7 @@ async function loadMenu() {
   document.querySelectorAll(".details-btn").forEach(btn => {
     btn.addEventListener("click",async () => {
       const id = btn.dataset.id;
+      const name = btn.dataset.name;
 
       const response = await fetch(`/menuItem/${id}/nutrition`);
       if (!response.ok){
@@ -116,6 +117,8 @@ async function loadMenu() {
         return;
       }
       const info = await response.text();
+      
+      document.getElementById("details-title").textContent = name;
       document.getElementById("details-content").textContent = info;
       document.getElementById("details-outer").classList.remove("hidden");
     })
