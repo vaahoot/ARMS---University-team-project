@@ -1,7 +1,8 @@
 const ENDPOINT = "/menuItems"
 
 document.addEventListener('DOMContentLoaded', () => {
-
+  setupDetailsOuter();
+  setupFilterPanel();
   menuInit();
 
 });
@@ -65,7 +66,7 @@ async function loadMenu() {
 
     const detailsButton = `
             <div class="item-hover-details">
-                <button class = "details-btn" data-id= "${item.id}">
+                <button class = "details-btn" data-id= "${item.id}" data-name="${item.name}">
                   <i class="details-query"> Details </i>
                 </button>
             </div>
@@ -109,6 +110,7 @@ async function loadMenu() {
   document.querySelectorAll(".details-btn").forEach(btn => {
     btn.addEventListener("click",async () => {
       const id = btn.dataset.id;
+      const name = btn.dataset.name;
 
       const response = await fetch(`/menuItem/${id}/nutrition`);
       if (!response.ok){
@@ -116,10 +118,13 @@ async function loadMenu() {
         return;
       }
       const info = await response.text();
-      alert(info);
+      
+      document.getElementById("details-title").textContent = name;
+      document.getElementById("details-content").textContent = info;
+      document.getElementById("details-outer").classList.remove("hidden");
     })
   })
-
+ 
   //Add To Cart Button logic
   document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -136,11 +141,30 @@ async function menuInit(){
     await loadMenu();
     checkPermissions();
   } catch(err){
-    console.error("Initialisation failed");
+    console.error("Initialisation failed", err);
   }
 }
 
+// Details Button setup
+function setupDetailsOuter() {
+  document.getElementById("close-details").addEventListener("click", () => {
+    document.getElementById("details-outer").classList.add("hidden");
+  });
+
+  document.getElementById("details-outer").addEventListener("click", () => {
+    document.getElementById("details-outer").classList.add("hidden");
+  });
+
+  document.getElementById("details-box").addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+}
 
 
-
+// Filter button
+function setupFilterPanel() {
+  document.getElementById("filter-toggle-btn").addEventListener("click", () => {
+    document.getElementById("filter-panel").classList.toggle("hidden");
+  });
+}
 
