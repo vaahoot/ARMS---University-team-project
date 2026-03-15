@@ -66,6 +66,15 @@ function loadBasket() {
 
 }
 
+function goToCheckout(){
+    if (!basketData.length <= 0){
+        window.location.href = "checkout.html";
+    }
+    else{
+        alert("There is nothing inside of your basket!");
+    }
+}
+
 function saveBasket(){
     localStorage.setItem("basket", JSON.stringify(basketData));
 }

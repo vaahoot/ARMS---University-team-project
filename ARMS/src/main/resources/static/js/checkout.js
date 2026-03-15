@@ -7,9 +7,17 @@ async function checkoutInit(){
     await renderCheckoutItems();
     await setPrepTimes();
     await calculateETA();
+    await paramCheck();
   } catch(err){
     console.error("Initialisation failed: ", err);
   }
+}
+
+async function paramCheck(){
+    if (checkoutBasketData <= 0){
+        window.location.href = "menu.html";
+        alert("Nothing had been found in your basket, redirecting!!");
+    }
 }
 
 async function updateTotalPrice(items) {
