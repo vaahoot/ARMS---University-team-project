@@ -163,8 +163,34 @@ function setupDetailsOuter() {
 
 // Filter button
 function setupFilterPanel() {
-  document.getElementById("filter-toggle-btn").addEventListener("click", () => {
-    document.getElementById("filter-panel").classList.toggle("hidden");
+  const filterToggleBtn = document.getElementById("filter-toggle-btn");
+  const filterPanel = document.getElementById("filter-panel");
+  const filterWrapper = document.querySelector(".filter-wrapper");
+  const clearBtn = document.getElementById("filter-clear-btn");
+  const confirmBtn = document.getElementById("filter-confirm-btn");
+
+  filterToggleBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    filterPanel.classList.toggle("hidden");
+  });
+
+  filterPanel.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!filterWrapper.contains(event.target)) {
+      filterPanel.classList.add("hidden");
+    }
+  });
+
+  clearBtn.addEventListener("click", () => {
+    document.querySelectorAll("#filter-panel input[type='checkbox']").forEach(box => {
+      box.checked = false;
+    });
+  });
+
+  confirmBtn.addEventListener("click", () => {
+    filterPanel.classList.add("hidden");
   });
 }
-
