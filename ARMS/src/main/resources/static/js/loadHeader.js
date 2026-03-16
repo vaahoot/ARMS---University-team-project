@@ -1,4 +1,6 @@
-function checkAuthStatus() {
+const currentPage = window.location.pathname.split('/').pop();
+
+async function checkAuthStatus() {
     const loginBtn = document.getElementById("loginBtn");
     const loggedInState = document.getElementById("loggedInState");
     const userNameDisplay = document.getElementById("userNameDisplay");
@@ -37,6 +39,36 @@ function checkAuthStatus() {
         loginBtn.style.display = "block";
         loggedInState.style.display = "none";
     }
+}
+
+
+async function removeRedundancies(){
+  if (window.location.host != "success.html"){
+    const savedUserString = localStorage.getItem("current_user");
+    const user = JSON.parse(savedUserString);
+    const userId = user.id;
+    
+    try{
+      const orderResponse = await fetch(`/order/${userId}/getorders`);
+      const data = await orderResponse.json();
+
+      if(orderResponse.ok && orderResponse){
+        for (let order of data){
+          const removeResponse = await fetch(`/order/${order}/cancel`, {
+          method: "PUT",
+          headers: {
+          "Content-Type": "application/json"
+        }
+      });
+          removeData = await removeResponse.json();
+        }
+      }
+    } catch (err){
+      console.log("Error removing redundancies: " +err);
+    }
+  }
+return;
+  
 }
 
 async function handleLogin(email, password) {
@@ -207,6 +239,16 @@ async function loadHeader() {
   document.getElementById('header-placeholder').innerHTML = htmlString;
 
   initializeHeaderModals();
+
+  if (typeof basketInit === "function"){
+    basketInit();
+  }
+
+  if (currentPage === 'checkout.html' && typeof checkoutInit === "function") {
+    checkoutInit();
+  }
+
+  await removeRedundancies();
 }
 
 document.addEventListener('DOMContentLoaded', loadHeader);

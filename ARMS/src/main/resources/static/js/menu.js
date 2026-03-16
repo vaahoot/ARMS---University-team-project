@@ -29,11 +29,11 @@ async function checkPermissions() {
       case "ADMIN":
         hideAll(addToCartBtns);
         break;
+      case "CUSTOMER":
+        break;
       default:
-        document.body.innerHTML = accessDeniedText;
+        break;
     }
-  } else {
-    document.body.innerHTML = accessDeniedText;
   }
 }
 
@@ -58,7 +58,7 @@ async function loadMenu() {
 
     const addToCartButton = `
           <div class="item-hover-details">
-                  <button class="add-to-cart-btn" data-id="${item.id}">
+                  <button class="add-to-cart-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price} data-prepTime="${item.prepTime}">
                       <i class="fas fa-shopping-basket">Add to Cart</i>
                   </button>
           </div>
@@ -129,7 +129,17 @@ async function loadMenu() {
   document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
   btn.addEventListener("click", () => {
       const itemId = btn.dataset.id
-      addToCart(itemId)
+      const itemName = btn.dataset.name;
+      const itemPrice = parseFloat(btn.dataset.price);
+      const itemPrepTime = btn.dataset.prepTime;
+
+      addToCart({
+        id: itemId,
+        name: itemName,
+        price: itemPrice,
+        quantity: 1,
+        prepTime: itemPrepTime
+      });
   })
 })
 
