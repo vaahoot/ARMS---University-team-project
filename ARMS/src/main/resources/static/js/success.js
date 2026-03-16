@@ -8,6 +8,10 @@ const accessDeniedText = `
   </div>
 `
 
+function clearBasket() {
+  localStorage.removeItem("basket");
+}
+
 function showOrderDetails(order) {
   const orderNumberBox = document.getElementById("orderNumber");
   const waiterNameBox = document.getElementById("waiterName");
@@ -25,10 +29,10 @@ async function markOrderPaid(orderId) {
 async function initSuccessScreen() {
   if (savedOrderString) {
     const order = JSON.parse(savedOrderString);
-    console.log(order.table);
 
     showOrderDetails(order);
-    await markOrderPaid(order.id);
+    localStorage.removeItem("basket");
+    markOrderPaid(order.id);
   } else {
     body.innerHTML = accessDeniedText;
   }
