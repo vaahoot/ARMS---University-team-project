@@ -7,10 +7,14 @@ async function deleteOrder(id) {
   });
 }
 
-const savedOrderString = localStorage.getItem("order");
-const order = JSON.parse(savedOrderString);
+async function cancelPayment() {
+  const savedOrderString = localStorage.getItem("order");
+  const order = JSON.parse(savedOrderString);
 
-deleteOrder(order.id);
-localStorage.removeItem("order");
-window.location.href = "checkout.html";
+  await deleteOrder(order.id);
+  localStorage.removeItem("order");
+  window.location.href = "checkout.html";
+}
+
+cancelPayment();
 
