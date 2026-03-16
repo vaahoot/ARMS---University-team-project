@@ -288,7 +288,7 @@ public class Order {
   /**
    * Setter method for the paid boolean.
    *
-   * @param paid condition
+   * @param isPaid condition
    */
   public void setIsPaid(boolean isPaid) {
     this.isPaid = isPaid;
