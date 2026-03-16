@@ -172,10 +172,14 @@ async function placeOrder(){
 
         const order = await res.json();
         const orderId = order.id;
+        for (item of checkoutBasketData){   
+            await addToOrderServer(orderId,item.id,item.quantity);
+            }
         console.log("Order created: ", order);
         alert("Redirecting to checkout..");
-        redirectUrl = generateCheckoutURL(orderId);
-        //window.location.href = redirectUrl;
+        const redirectUrl = await generateCheckoutURL(orderId);
+        console.log(redirectUrl);
+        window.location.href = redirectUrl;
     } catch (err){
         console.error("Order error: ", err);
         alert("Something went wrong.");
@@ -201,7 +205,7 @@ async function generateCheckoutURL(orderId){
 
         const URL = await res.json();
 
-        return URL.stringify; 
+        return URL.url; 
         } catch (err){
         console.error("URL error: ", err);
         alert("Something went wrong.");
@@ -230,5 +234,24 @@ async function getOverallMenuItemPrepTime(itemData){
     }
     return totalPrepTime;
     
+}
+
+function addToOrderServer(orderId,itemId,quantity){
+  if (!orderId || !itemId){
+    console.error("No order ID available.");
+    return;
+  }
+
+  fetch(`/order/${orderId}/addItem/${itemId}/${quantity}`, {
+      method: "PUT"
+  })
+  .then(response => {
+      if (response.ok) {
+        console.log("populating items");
+      } else {
+          console.error("Failed to add item");
+      }
+  });
+
 }
 

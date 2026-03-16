@@ -70,23 +70,20 @@ public class OrderController {
    */
   @PostMapping("/createOrder")
   public ResponseEntity<?> createOrder(@RequestBody Map<String, Long> request) {
-    Long tableId = request.getOrDefault("table_id", 0L);
-    if (tableId == 0L) {
+    Long tableId = request.get("table_id");
+    if (tableId == null || tableId <= 0) {
       return ResponseEntity.badRequest().body("Table ID is required!");
     }
+
     RestaurantTable table = tableRepo.findById(tableId).orElse(null);
     if (table == null) {
       return ResponseEntity.badRequest().body("Table doesn't exist");
     }
 
-    Long customerId = request.getOrDefault("customer_id", 0L);
-
+    Long customerId = request.get("customer_id");
     Customer customer = null;
 
-    if (customerId != null) {
-      if (customerId == 0L) {
-        return ResponseEntity.badRequest().body("Customer ID is required!");
-      }
+    if (customerId != null && customerId > 0) {
       customer = customerRepo.findById(customerId).orElse(null);
       if (customer == null) {
         return ResponseEntity.badRequest().body("Customer doesn't exist");
@@ -199,3 +196,5 @@ public class OrderController {
     return (float) order.calculateTotal();
   }
 }
+
+
