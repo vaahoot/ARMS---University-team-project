@@ -46,6 +46,13 @@ async function paramCheck(){
     if (checkoutBasketData <= 0){
         window.location.href = "menu.html";
         alert("Nothing had been found in your basket, redirecting!!");
+        return;
+    }
+    savedUserString = localStorage.getItem("current_user");
+    if (!savedUserString || savedUserString == null){
+        window.location.href = "menu.html";
+        alert("You are not Logged in, please log in to continue to this page.");
+        return;
     }
 }
 

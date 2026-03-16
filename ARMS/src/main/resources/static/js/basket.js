@@ -66,12 +66,20 @@ function loadBasket() {
 }
 
 function goToCheckout(){
-    if (!basketData.length <= 0){
-        window.location.href = "checkout.html";
-    }
-    else{
-        alert("There is nothing inside of your basket!");
-    }
+  const savedUserString = localStorage.getItem("current_user");
+  const user = JSON.parse(savedUserString);
+  if (!savedUserString || savedUserString === null){  
+    const loginModal = document.getElementById("loginModal");
+    loginModal.style.display = "block";
+    return;
+  }
+
+  if (!basketData.length <= 0){
+    window.location.href = "checkout.html";
+  }
+  else{
+    alert("There is nothing inside of your basket!");
+  }
 }
 
 function saveBasket(){
