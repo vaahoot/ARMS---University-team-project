@@ -9,36 +9,35 @@ let dropdown;
 function setupBasketDropdown(){
 basketIcon = document.getElementById("basketIcon");
 dropdown = document.getElementById("dropdown");
+basketItems = document.getElementById("basketItems");
 
-//open/close dropdown for basket when basket icon clicked on
-basketIcon.addEventListener("click", (e) => {
-  e.stopPropagation();
+ // toggle dropdown when basket icon is clicked
+  basketIcon.addEventListener("click", (e) => {
+    e.stopPropagation(); 
+    dropdown.classList.toggle("show");
+    positionDropdownRightScreen();
+  });
 
-  dropdown.classList.toggle("show");
-  positionDropdownRightScreen();
-  console.log("dropdown clicked");
-});
-
-//close dropdown when clicking anywhere outside
+  // close dropdown when clicking outside
   document.addEventListener("click", (e) => {
-    if (dropdown.classList.contains("show") && !dropdown.contains(e.target) && e.target !== basketIcon) {
+    if (!dropdown.contains(e.target) && !basketIcon.contains(e.target)) {
       dropdown.classList.remove("show");
     }
   });
 
-  //resize basket dropdown if screen is minimised
-window.addEventListener("resize", () =>{
-  if (dropdown.classList.contains("show")){
-    positionDropdownRightScreen();
-  }
-})
+  // prevent clicks inside dropdown from bubbling
+  dropdown.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
 
-//moves dropdown so it remains static when the user scrolls down page
-window.addEventListener("scroll", () =>{
-  if (dropdown.classList.contains("show")){
-    positionDropdownRightScreen();
-  }
-})
+  // resize / scroll handlers
+  window.addEventListener("resize", () => {
+    if (dropdown.classList.contains("show")) positionDropdownRightScreen();
+  });
+
+  window.addEventListener("scroll", () => {
+    if (dropdown.classList.contains("show")) positionDropdownRightScreen();
+  });
 }
 
 function loadBasket() {
@@ -100,7 +99,7 @@ function renderBasketItems(){
       <span>${item.name} x ${item.quantity} | </span>
       <span>£${item.price.toFixed(2)} each</span>
       <p></p> 
-      <div class = "basket-flexbox" id="basketFlex">
+      <div class = "basket-flexbox" >
         <a class = "quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-prepTime="${item.prepTime}">   +   </a>   
          |
         <a class="quantityBtn minus-btn" onclick="removeFromBasket(${item.id},1)">   -   </a> 

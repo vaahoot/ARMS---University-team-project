@@ -109,7 +109,7 @@ function renderCheckoutItems(){
       <span>${item.name} x ${item.quantity} | </span>
       <span>£${item.price.toFixed(2)} each</span>
       <p></p> 
-      <div class = "basket-flexbox" id="basketFlex">
+      <div class = "basket-flexbox">
         <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
          |
         <a class = "details-button" onclick =console.log("this gives items")> Details </a>
