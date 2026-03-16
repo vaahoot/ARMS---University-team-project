@@ -181,4 +181,12 @@ public class OrderTest {
 
     assertEquals(time, order.getOrderTime());
   }
+
+  @Test
+  void delieveredAtTest() {
+    Order order = new Order();
+    LocalDateTime time = LocalDateTime.of(2026, 3, 9, 12, 0);
+    order.setDeliveredAt(time);
+    assertEquals(time, order.getDeliveredAt());
+  }
 }

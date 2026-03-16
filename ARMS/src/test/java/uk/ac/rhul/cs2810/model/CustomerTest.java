@@ -14,5 +14,6 @@ public class CustomerTest {
     // Test 1
     Customer test = new Customer();
     assertEquals(test.getPermissions(), UserStatus.CUSTOMER);
+
   }
 }
