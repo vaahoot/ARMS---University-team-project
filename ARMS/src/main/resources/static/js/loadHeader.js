@@ -41,6 +41,13 @@ function checkAuthStatus() {
     }
 }
 
+async function removeRedundancies(customerId){
+  if (customerId == null){
+    return;
+  }
+  //REMOVE ORDERS THAT ARE UNPAID WITH CUSTOMER ID
+}
+
 async function handleLogin(email, password) {
   if(localStorage.getItem("current_user")) {
     alert("Already logged in!");
