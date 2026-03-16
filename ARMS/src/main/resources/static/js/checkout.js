@@ -140,6 +140,7 @@ async function setPrepTimes(){
 }
 
 async function placeOrder(){
+
     const tableId = Number(document.getElementById("tableId")?.value);
     savedUserString = localStorage.getItem("current_user");
     const user = JSON.parse(savedUserString);
@@ -151,6 +152,13 @@ async function placeOrder(){
         alert("Table number out or range or unspecified!");
         return;
     }
+
+    //make proceed button unclickable
+    const proceedButton = document.getElementById("goToPayment");
+    proceedButton.onclick = function(){
+        proceedButton.style.pointerEvents = "none";
+    };
+
     try{
         const res = await fetch("/order/createOrder", {
             method: "POST",
