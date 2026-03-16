@@ -13,6 +13,36 @@ async function checkoutInit(){
   }
 }
 
+function saveCheckoutData() {
+    const tableId = Number(document.getElementById("tableId")?.value) || null;
+    const customerId = Number(document.getElementById("customerId")?.value) || null;
+
+    const checkoutData = {
+        basket: checkoutBasketData,
+        tableId,
+        customerId
+    
+    };
+
+    localStorage.setItem("checkoutData", JSON.stringify(checkoutData));
+}
+
+function loadCheckoutData() {
+    const storedData = localStorage.getItem("checkoutData");
+    if (!storedData) return;
+
+    try {
+        const data = JSON.parse(storedData);
+
+        checkoutBasketData = Array.isArray(data.basket) ? data.basket : [];
+        document.getElementById("tableId").value = data.tableId ?? "";
+        document.getElementById("customerId").value = data.customerId ?? "";
+    } catch (err) {
+        console.warn("Malformed checkoutData in localStorage, resetting.", err);
+        checkoutBasketData = [];
+    }
+}
+
 async function paramCheck(){
     if (checkoutBasketData <= 0){
         window.location.href = "menu.html";
@@ -110,9 +140,73 @@ async function setPrepTimes(){
 
 }
 
-function placeOrder(){
-    return; //TODO
+async function placeOrder(){
+    const tableId = Number(document.getElementById("tableId")?.value);
+
+    let customerId = Number(document.getElementById("customerId")?.value);
+    if (!customerId){
+        customerId = null;
+    }
+    if (tableId <= 0 || !tableId){
+        alert("Table number out or range or unspecified!");
+        return;
+    }
+    try{
+        const res = await fetch("/order/createOrder", {
+            method: "POST",
+            headers:{
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                table_id: tableId,
+                customer_id: customerId
+            })
+        });
+
+        if (!res.ok){
+            const error = await res.text();
+            alert("Unable to create your order: " + error);
+            console.log (error);
+            return;
+        }
+
+        const order = await res.json();
+        const orderId = order.id;
+        console.log("Order created: ", order);
+        alert("Redirecting to checkout..");
+        redirectUrl = generateCheckoutURL(orderId);
+        //window.location.href = redirectUrl;
+    } catch (err){
+        console.error("Order error: ", err);
+        alert("Something went wrong.");
+    }
 }
+
+async function generateCheckoutURL(orderId){
+    try{
+        const res = await fetch(`/checkout/createSession/${orderId}`,{
+
+        method: "POST",
+                headers:{
+                    "Content-Type": "application/json"
+                },
+            });
+
+        if (!res.ok){
+            const error = await res.text();
+            alert("Unable to generate URL: " + error);
+            console.log (error);
+            return;
+        }
+
+        const URL = await res.json();
+
+        return URL.stringify; 
+        } catch (err){
+        console.error("URL error: ", err);
+        alert("Something went wrong.");
+        }
+    }
 
 async function getMenuItemPrepTime(itemId){
     const res = await fetch (`/menuItems/${itemId}`);

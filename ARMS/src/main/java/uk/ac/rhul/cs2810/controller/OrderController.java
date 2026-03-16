@@ -41,10 +41,8 @@ public class OrderController {
    * @param itemRepo menuItem repository
    * @param orderRepo order repository
    */
-  public OrderController(MenuItemRepository itemRepo,
-                        OrderRepository orderRepo,
-                        RestaurantTableRepository tableRepo,
-                        CustomerRepository customerRepo) {
+  public OrderController(MenuItemRepository itemRepo, OrderRepository orderRepo,
+      RestaurantTableRepository tableRepo, CustomerRepository customerRepo) {
     this.itemRepo = itemRepo;
     this.orderRepo = orderRepo;
     this.tableRepo = tableRepo;
@@ -82,12 +80,17 @@ public class OrderController {
     }
 
     Long customerId = request.getOrDefault("customer_id", 0L);
-    if (customerId == 0L) {
-      return ResponseEntity.badRequest().body("Customer ID is required!");
-    }
-    Customer customer = customerRepo.findById(customerId).orElse(null);
-    if (customer == null) {
-      return ResponseEntity.badRequest().body("Customer doesn't exist");
+
+    Customer customer = null;
+
+    if (customerId != null) {
+      if (customerId == 0L) {
+        return ResponseEntity.badRequest().body("Customer ID is required!");
+      }
+      customer = customerRepo.findById(customerId).orElse(null);
+      if (customer == null) {
+        return ResponseEntity.badRequest().body("Customer doesn't exist");
+      }
     }
 
     Order order = new Order();
