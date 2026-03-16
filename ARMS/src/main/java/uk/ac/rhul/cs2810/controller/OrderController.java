@@ -107,6 +107,26 @@ public class OrderController {
   }
 
   /**
+   * Method to mark order as paid.
+   *
+   * @param orderId id of the order.
+   */
+  @PutMapping("/pay/{orderId}")
+  public ResponseEntity<String> pay(@PathVariable long orderId) {
+    Order order = orderRepo.findById(orderId).orElse(null);
+
+    if (order == null) {
+      return ResponseEntity.badRequest().body("Order doesn't exist");
+    }
+
+    order.setStatus(OrderStatus.PREPARING);
+    order.setIsPaid(true);
+    orderRepo.save(order);
+
+    return ResponseEntity.ok("Order status changed successfully");
+  }
+
+  /**
    * Endpoint to remove incomplete orders from the database.
    *
    * @param orderId for order to check
