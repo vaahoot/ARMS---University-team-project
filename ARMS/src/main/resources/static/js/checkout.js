@@ -21,7 +21,6 @@ function saveCheckoutData() {
         basket: checkoutBasketData,
         tableId,
         customerId
-    
     };
 
     localStorage.setItem("checkoutData", JSON.stringify(checkoutData));
@@ -171,6 +170,7 @@ async function placeOrder(){
         }
 
         const order = await res.json();
+        localStorage.setItem("order", JSON.stringify(order));
         const orderId = order.id;
         for (item of checkoutBasketData){   
             await addToOrderServer(orderId,item.id,item.quantity);
