@@ -2,6 +2,7 @@ package uk.ac.rhul.cs2810.controller;
 
 import com.stripe.Stripe;
 import com.stripe.model.checkout.Session;
+import com.stripe.net.RequestOptions;
 import com.stripe.param.checkout.SessionCreateParams;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,8 +44,6 @@ public class PaymentController {
    */
   @PostMapping("/createSession/{orderId}")
   public ResponseEntity<?> createCheckoutSession(@PathVariable long orderId) {
-    Stripe.apiKey = stripeApiKey;
-
     try {
       List<BasketItem> basketItems = orderController.getOrderItems(orderId);
       List<SessionCreateParams.LineItem> stripeLineItems = new ArrayList<>();
@@ -61,16 +60,17 @@ public class PaymentController {
             .build());
       }
 
-      // Need to make success page, it will open when the payment goes through.
-      // Probably change menu.html redirect to checkout.html later, this opens if the user presses
-      // the back arrow.
       SessionCreateParams params =
           SessionCreateParams.builder().setMode(SessionCreateParams.Mode.PAYMENT)
               .setSuccessUrl("http://localhost:2810/success.html")
               .setCancelUrl("http://localhost:2810/cancel.html").addAllLineItem(stripeLineItems)
               .build();
 
-      Session session = Session.create(params);
+      RequestOptions requestOptions = RequestOptions.builder()
+        .setApiKey(stripeApiKey)
+        .build();
+
+      Session session = Session.create(params, requestOptions);
       return ResponseEntity.ok(Map.of("url", session.getUrl()));
 
     } catch (Exception e) {
