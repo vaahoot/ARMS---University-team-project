@@ -160,12 +160,6 @@ async function placeOrder(){
         return;
     }
 
-    //make proceed button unclickable
-    const proceedButton = document.getElementById("goToPayment");
-    proceedButton.onclick = function(){
-        proceedButton.style.pointerEvents = "none";
-    };
-
     try{
         const res = await fetch("/order/createOrder", {
             method: "POST",
@@ -195,6 +189,12 @@ async function placeOrder(){
         const redirectUrl = await generateCheckoutURL(orderId);
         console.log(redirectUrl);
         window.location.href = redirectUrl;
+        
+        //make proceed button unclickable
+        const proceedButton = document.getElementById("goToPayment");
+        proceedButton.onclick = function(){
+        proceedButton.style.pointerEvents = "none";
+    };
     } catch (err){
         console.error("Order error: ", err);
         alert("Something went wrong.");

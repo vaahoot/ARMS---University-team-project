@@ -146,7 +146,7 @@ public class OrderController {
 
     Duration duration = Duration.between(orderTime, now);
 
-    if (duration.toMinutes() > 3) {
+    if (duration.toMinutes() > 3 && !order.getIsPaid()) {
       orderRepo.delete(order);
     }
     return ResponseEntity.ok(Map.of("message", "Order cancelled"));
