@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.controller;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -91,8 +92,11 @@ public class OrderController {
     }
 
     Order order = new Order();
+    LocalDateTime orderTime = LocalDateTime.now();
+
     order.setTable(table);
     order.setCustomer(customer);
+    order.setOrderTime(orderTime);
     orderRepo.save(order);
 
     return ResponseEntity.ok(order);
