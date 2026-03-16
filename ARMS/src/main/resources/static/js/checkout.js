@@ -176,7 +176,6 @@ async function placeOrder(){
             await addToOrderServer(orderId,item.id,item.quantity);
             }
         console.log("Order created: ", order);
-        alert("Redirecting to checkout..");
         const redirectUrl = await generateCheckoutURL(orderId);
         console.log(redirectUrl);
         window.location.href = redirectUrl;
@@ -236,13 +235,13 @@ async function getOverallMenuItemPrepTime(itemData){
     
 }
 
-function addToOrderServer(orderId,itemId,quantity){
+async function addToOrderServer(orderId,itemId,quantity){
   if (!orderId || !itemId){
     console.error("No order ID available.");
     return;
   }
 
-  fetch(`/order/${orderId}/addItem/${itemId}/${quantity}`, {
+  await fetch(`/order/${orderId}/addItem/${itemId}/${quantity}`, {
       method: "PUT"
   })
   .then(response => {
