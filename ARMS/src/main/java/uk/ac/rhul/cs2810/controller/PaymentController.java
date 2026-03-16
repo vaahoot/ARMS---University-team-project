@@ -66,9 +66,7 @@ public class PaymentController {
               .setCancelUrl("http://localhost:2810/cancel.html").addAllLineItem(stripeLineItems)
               .build();
 
-      RequestOptions requestOptions = RequestOptions.builder()
-        .setApiKey(stripeApiKey)
-        .build();
+      RequestOptions requestOptions = RequestOptions.builder().setApiKey(stripeApiKey).build();
 
       Session session = Session.create(params, requestOptions);
       return ResponseEntity.ok(Map.of("url", session.getUrl()));
