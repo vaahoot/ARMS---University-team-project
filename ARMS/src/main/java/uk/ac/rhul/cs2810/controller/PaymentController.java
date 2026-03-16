@@ -49,15 +49,16 @@ public class PaymentController {
       List<SessionCreateParams.LineItem> stripeLineItems = new ArrayList<>();
 
       for (BasketItem item : basketItems) {
-        long priceInPence = (long) (item.price * 100);
+        long priceInPence = (long) (item.getPrice() * 100);
 
-        stripeLineItems.add(SessionCreateParams.LineItem.builder().setQuantity((long) item.quantity)
-            .setPriceData(SessionCreateParams.LineItem.PriceData.builder().setCurrency("gbp")
-                .setUnitAmount(priceInPence)
-                .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                    .setName(item.name).build())
-                .build())
-            .build());
+        stripeLineItems
+            .add(SessionCreateParams.LineItem.builder().setQuantity((long) item.getQuantity())
+                .setPriceData(SessionCreateParams.LineItem.PriceData.builder().setCurrency("gbp")
+                    .setUnitAmount(priceInPence)
+                    .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
+                        .setName(item.getName()).build())
+                    .build())
+                .build());
       }
 
       SessionCreateParams params =
