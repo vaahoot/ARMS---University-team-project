@@ -103,24 +103,24 @@ CREATE TABLE menu_item_ingredient (
     item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
     ingredient_id INT REFERENCES ingredient(id) ON DELETE CASCADE,
     quantity_required DECIMAL(10, 2) NOT NULL,
-PRIMARY KEY (item_id, ingredient_id)
+    PRIMARY KEY (item_id, ingredient_id)
 );
 
 CREATE TABLE menu_item_allergen (
     item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
     allergen_id INT REFERENCES allergen(id) ON DELETE CASCADE,
-PRIMARY KEY (item_id, allergen_id)
+    PRIMARY KEY (item_id, allergen_id)
 );
 
 CREATE TABLE menu_item_dietary_tag (
     item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
     tag_id INT REFERENCES dietary_tag(id) ON DELETE CASCADE,
-PRIMARY KEY (item_id, tag_id)
+    PRIMARY KEY (item_id, tag_id)
 );
 
 CREATE TABLE order_item (
     order_id INT REFERENCES restaurant_order(id) ON DELETE CASCADE,
     item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
     quantity INT NOT NULL DEFAULT 1,
-PRIMARY KEY (order_id, item_id)
+    PRIMARY KEY (order_id, item_id)
 );
