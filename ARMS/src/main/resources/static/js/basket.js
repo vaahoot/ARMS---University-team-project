@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 document.addEventListener('DOMContentLoaded', () => {
 
 });
@@ -379,6 +378,7 @@ async function updateTotalPriceServer(){
     return;
   }
 }
+<<<<<<< HEAD
 =======
 document.addEventListener('DOMContentLoaded', () => {
 

@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.controller;
 
+import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -93,7 +94,15 @@ public class MenuItemController {
   @GetMapping("/{itemId}/nutrition")
   public String getNutritionalInfo(@PathVariable Long itemId) {
     MenuItem item =
-        itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found."));
-    return item.getNutritionalInfo();
+        itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
+
+    String allergens = item.getAllergens().isEmpty() ? "None"
+        : item.getAllergens().stream().map(Allergen::getName).collect(Collectors.joining(", "));
+
+    String dietaryTags = item.getDietaryTags().isEmpty() ? "None"
+        : item.getDietaryTags().stream().map(DietaryTag::getName).collect(Collectors.joining(", "));
+
+    return "Calories: " + item.getCalories() + "\nAllergens: " + allergens + "\nDietary Tags: "
+        + dietaryTags;
   }
 }

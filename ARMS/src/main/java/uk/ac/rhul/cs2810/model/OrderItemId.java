@@ -16,8 +16,17 @@ public class OrderItemId implements Serializable {
 
   private long itemId;
 
+  /**
+   * Empty constructor.
+   */
   public OrderItemId() {}
 
+  /**
+   * Constructor to create an OrderItemId object.
+   *
+   * @param orderId long OrderID to use.
+   * @param itemId long ItemID to use.
+   */
   public OrderItemId(long orderId, long itemId) {
     this.orderId = orderId;
     this.itemId = itemId;

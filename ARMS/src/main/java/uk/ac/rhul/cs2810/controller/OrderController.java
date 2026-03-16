@@ -110,7 +110,6 @@ public class OrderController {
    * Endpoint to remove incomplete orders from the database.
    *
    * @param orderId for order to check
-   * @param customerId the customers id to check for in the orders
    * @return a repo with a pending order entry removed
    */
   @PutMapping("/{orderId}/cancel")
