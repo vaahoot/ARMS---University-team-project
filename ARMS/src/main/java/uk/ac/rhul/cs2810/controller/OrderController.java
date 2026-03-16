@@ -18,6 +18,7 @@ import uk.ac.rhul.cs2810.model.Customer;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
+import uk.ac.rhul.cs2810.model.OrderStatus;
 import uk.ac.rhul.cs2810.model.RestaurantTable;
 import uk.ac.rhul.cs2810.repository.CustomerRepository;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
@@ -93,10 +94,12 @@ public class OrderController {
 
     Order order = new Order();
     LocalDateTime orderTime = LocalDateTime.now();
+    OrderStatus status = OrderStatus.PENDING;
 
     order.setTable(table);
     order.setCustomer(customer);
     order.setOrderTime(orderTime);
+    order.setStatus(status);
     orderRepo.save(order);
 
     return ResponseEntity.ok(order);
