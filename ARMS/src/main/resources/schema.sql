@@ -86,7 +86,6 @@ CREATE TABLE restaurant_order (
     id SERIAL PRIMARY KEY,
     customer_id INT DEFAULT NULL REFERENCES customer(user_id) ON DELETE CASCADE,
     table_id INT DEFAULT NULL REFERENCES restaurant_table(id) ON DELETE CASCADE,
-    waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL,
     status VARCHAR(50) DEFAULT 'PENDING',
     is_paid BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
