@@ -43,25 +43,32 @@ async function checkAuthStatus() {
 
 
 async function removeRedundancies(){
-  const savedUserString = localStorage.getItem("current_user");
-  const user = JSON.parse(savedUserString);
-  const userId = user.id;
-  
-  try{
-    const orderResponse = await fetch(`/order/${userId}/getorders`);
-    const data = await orderResponse.json();
+  if (window.location.host != "success.html"){
+    const savedUserString = localStorage.getItem("current_user");
+    const user = JSON.parse(savedUserString);
+    const userId = user.id;
+    
+    try{
+      const orderResponse = await fetch(`/order/${userId}/getorders`);
+      const data = await orderResponse.json();
 
-    if(orderResponse.ok && orderResponse){
-      for (let order of data){
-        removeResponse = await fetch(`/order/order/${order}/cancel`,
-          { method: "PUT" });
-        removeData = await removeResponse.json();
+      if(orderResponse.ok && orderResponse){
+        for (let order of data){
+          const removeResponse = await fetch(`/order/${order}/cancel`, {
+          method: "PUT",
+          headers: {
+          "Content-Type": "application/json"
+        }
+      });
+          removeData = await removeResponse.json();
+        }
       }
+    } catch (err){
+      console.log("Error removing redundancies: " +err);
     }
-  } catch (err){
-    console.log("Error removing redundancies: " +err);
   }
-  return;
+return;
+  
 }
 
 async function handleLogin(email, password) {

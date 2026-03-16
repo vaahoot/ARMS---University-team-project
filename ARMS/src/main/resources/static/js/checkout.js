@@ -141,8 +141,9 @@ async function setPrepTimes(){
 
 async function placeOrder(){
     const tableId = Number(document.getElementById("tableId")?.value);
-
-    let customerId = Number(document.getElementById("customerId")?.value);
+    savedUserString = localStorage.getItem("current_user");
+    const user = JSON.parse(savedUserString);
+    let customerId = user.id;
     if (!customerId){
         customerId = null;
     }
