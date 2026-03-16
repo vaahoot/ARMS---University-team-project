@@ -2,6 +2,7 @@ package uk.ac.rhul.cs2810.model;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -42,6 +43,9 @@ public class Order {
 
   @Enumerated(EnumType.STRING)
   private OrderStatus status;
+
+  @Column(nullable = false)
+  private boolean isPaid = false;
 
   private LocalDateTime createdAt;
   private LocalDateTime deliveredAt;
@@ -273,6 +277,22 @@ public class Order {
    */
   public void setDeliveredAt(LocalDateTime deliveredAt) {
     this.deliveredAt = deliveredAt;
+  }
+
+  /**
+   * Getter method for the paid boolean.
+   */
+  public boolean getIsPaid() {
+    return isPaid;
+  }
+
+  /**
+   * Setter method for the paid boolean.
+   *
+   * @param paid condition
+   */
+  public void setIsPaid(boolean isPaid) {
+    this.isPaid = isPaid;
   }
 
 }

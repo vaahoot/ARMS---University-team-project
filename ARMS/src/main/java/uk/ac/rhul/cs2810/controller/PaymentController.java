@@ -64,10 +64,11 @@ public class PaymentController {
       // Need to make success page, it will open when the payment goes through.
       // Probably change menu.html redirect to checkout.html later, this opens if the user presses
       // the back arrow.
-      SessionCreateParams params = SessionCreateParams.builder()
-          .setMode(SessionCreateParams.Mode.PAYMENT)
-          .setSuccessUrl("http://localhost:2810/success.html")
-          .setCancelUrl("http://localhost:2810/menu.html").addAllLineItem(stripeLineItems).build();
+      SessionCreateParams params =
+          SessionCreateParams.builder().setMode(SessionCreateParams.Mode.PAYMENT)
+              .setSuccessUrl("http://localhost:2810/success.html")
+              .setCancelUrl("http://localhost:2810/cancel.html").addAllLineItem(stripeLineItems)
+              .build();
 
       Session session = Session.create(params);
       return ResponseEntity.ok(Map.of("url", session.getUrl()));

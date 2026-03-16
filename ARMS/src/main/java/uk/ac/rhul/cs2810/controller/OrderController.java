@@ -99,6 +99,49 @@ public class OrderController {
   }
 
   /**
+   * Endpoint to remove incomplete orders from the database.
+   *
+   * @param orderId for order to check
+   * @param customerId the customers id to check for in the orders
+   * @return a repo with a pending order entry removed
+   */
+  @PutMapping("/{orderId}/{customerId}cancel")
+  public ResponseEntity<?> cancelOrder(@PathVariable long orderId, @PathVariable long customerId) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+    Customer customer = customerRepo.findById(customerId)
+        .orElseThrow(() -> new RuntimeException("customer not found"));
+
+    if (order.getCustomer() == null || !order.getCustomer().getId().equals(customerId)) {
+      return ResponseEntity.badRequest().body("This order does not belong to the given customer!");
+    }
+
+    if (order.getIsPaid()) {
+      return ResponseEntity.badRequest().body("Order is already completed or cancelled.");
+    }
+
+    orderRepo.delete(order);
+    return ResponseEntity.ok(Map.of("message", "Order cancelled"));
+  }
+
+  /**
+   * Endpoint to obtain all orders which have a certain customerId.
+   *
+   * @param customerId to fetch orders containing
+   * @return a list of type Long containing all orderIds which include said customer
+   */
+  @GetMapping("/order/{customerId}/getorders")
+  public List<Long> getOrdersByCustomer(@PathVariable long customerId) {
+    List<Long> orderIds = new ArrayList<>();
+    for (Order order : orderRepo.findAll()) {
+      if (order.getCustomer().getId() == customerId) {
+        orderIds.add(order.getId());
+      }
+    }
+    return orderIds;
+  }
+
+  /**
    * Method to obtain items in order.
    *
    * @param orderId of order to get items from
