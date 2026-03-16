@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.controller;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -109,22 +110,23 @@ public class OrderController {
    * @param customerId the customers id to check for in the orders
    * @return a repo with a pending order entry removed
    */
-  @PutMapping("/{orderId}/{customerId}cancel")
-  public ResponseEntity<?> cancelOrder(@PathVariable long orderId, @PathVariable long customerId) {
+  @PutMapping("/{orderId}/cancel")
+  public ResponseEntity<?> cancelOrder(@PathVariable long orderId) {
     Order order =
         orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
-    Customer customer = customerRepo.findById(customerId)
-        .orElseThrow(() -> new RuntimeException("customer not found"));
 
-    if (order.getCustomer() == null || !order.getCustomer().getId().equals(customerId)) {
-      return ResponseEntity.badRequest().body("This order does not belong to the given customer!");
+    LocalDateTime now = LocalDateTime.now();
+    LocalDateTime orderTime = order.getOrderTime();
+
+    if (orderTime == null) {
+      orderRepo.delete(order);
     }
 
-    if (order.getIsPaid()) {
-      return ResponseEntity.badRequest().body("Order is already completed or cancelled.");
-    }
+    Duration duration = Duration.between(orderTime, now);
 
-    orderRepo.delete(order);
+    if (duration.toMinutes() > 3) {
+      orderRepo.delete(order);
+    }
     return ResponseEntity.ok(Map.of("message", "Order cancelled"));
   }
 
@@ -134,11 +136,11 @@ public class OrderController {
    * @param customerId to fetch orders containing
    * @return a list of type Long containing all orderIds which include said customer
    */
-  @GetMapping("/order/{customerId}/getorders")
+  @GetMapping("/{customerId}/getorders")
   public List<Long> getOrdersByCustomer(@PathVariable long customerId) {
     List<Long> orderIds = new ArrayList<>();
     for (Order order : orderRepo.findAll()) {
-      if (order.getCustomer().getId() == customerId) {
+      if (order.getCustomer() != null && order.getCustomer().getId() == customerId) {
         orderIds.add(order.getId());
       }
     }

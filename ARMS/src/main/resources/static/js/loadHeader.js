@@ -1,6 +1,6 @@
 const currentPage = window.location.pathname.split('/').pop();
 
-function checkAuthStatus() {
+async function checkAuthStatus() {
     const loginBtn = document.getElementById("loginBtn");
     const loggedInState = document.getElementById("loggedInState");
     const userNameDisplay = document.getElementById("userNameDisplay");
@@ -41,11 +41,27 @@ function checkAuthStatus() {
     }
 }
 
-async function removeRedundancies(customerId){
-  if (customerId == null){
-    return;
+
+async function removeRedundancies(){
+  const savedUserString = localStorage.getItem("current_user");
+  const user = JSON.parse(savedUserString);
+  const userId = user.id;
+  
+  try{
+    const orderResponse = await fetch(`/order/${userId}/getorders`);
+    const data = await orderResponse.json();
+
+    if(orderResponse.ok && orderResponse){
+      for (let order of data){
+        removeResponse = await fetch(`/order/order/${order}/cancel`,
+          { method: "PUT" });
+        removeData = await removeResponse.json();
+      }
+    }
+  } catch (err){
+    console.log("Error removing redundancies: " +err);
   }
-  //REMOVE ORDERS THAT ARE UNPAID WITH CUSTOMER ID
+  return;
 }
 
 async function handleLogin(email, password) {
@@ -224,6 +240,8 @@ async function loadHeader() {
   if (currentPage === 'checkout.html' && typeof checkoutInit === "function") {
     checkoutInit();
   }
+
+  await removeRedundancies();
 }
 
 document.addEventListener('DOMContentLoaded', loadHeader);
