@@ -84,3 +84,5 @@ INSERT INTO menu_item_ingredient (item_id, ingredient_id, quantity_required) VAL
 
 
 INSERT INTO menu_item_allergen (item_id, allergen_id) VALUES (3, 1);
+
+INSERT INTO alert (id, table_id, waiter_id, type) VALUES (1,1,1,'CALL_WAITER');
