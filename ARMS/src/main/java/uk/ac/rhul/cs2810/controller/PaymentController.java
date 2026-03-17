@@ -89,8 +89,8 @@ public class PaymentController {
   public ResponseEntity<?> verify(@PathVariable String sessionId) {
     try {
       RequestOptions requestOptions = RequestOptions.builder()
-        .setApiKey(stripeApiKey)
-        .build();
+          .setApiKey(stripeApiKey)
+          .build();
 
       Session session = Session.retrieve(sessionId, requestOptions);
 
@@ -100,7 +100,7 @@ public class PaymentController {
 
         boolean isSuccessful = orderController.pay(orderId);
 
-        if(!isSuccessful) {
+        if (!isSuccessful) {
           return ResponseEntity.internalServerError().body("Error with Order");
         }
 
