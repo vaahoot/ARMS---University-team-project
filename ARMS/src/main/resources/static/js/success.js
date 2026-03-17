@@ -38,6 +38,7 @@ async function securePaymentCheck() {
     }
   } else {
     body.innerHTML = accessDeniedText;
+    document.title = "Access Denied";
   }
 }
 
