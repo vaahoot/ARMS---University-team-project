@@ -1,5 +1,3 @@
-const savedOrderString = localStorage.getItem("order");
-
 const body = document.getElementById("pageBody");
 const accessDeniedText = `
   <h2>You need to place an order to access this page.</h2>
@@ -16,26 +14,39 @@ function showOrderDetails(order) {
   const orderNumberBox = document.getElementById("orderNumber");
   const waiterNameBox = document.getElementById("waiterName");
 
-  orderNumberBox.textContent = " " + order.id;
+  orderNumberBox.textContent = order.id;
   waiterNameBox.textContent = " " + order.table.waiter.name;
 }
 
-async function markOrderPaid(orderId) {
-  const response = await fetch(`/order/pay/${orderId}`, {
-    method: "PUT"
-  });
-}
+async function securePaymentCheck() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const sessionId = urlParams.get('session_id');
 
-async function initSuccessScreen() {
-  if (savedOrderString) {
-    const order = JSON.parse(savedOrderString);
+  if (sessionId) {
+    try {
+      const response = await fetch(`/checkout/verify/${sessionId}`);
+      const data = await response.json();
 
-    showOrderDetails(order);
-    localStorage.removeItem("basket");
-    markOrderPaid(order.id);
+      if (response.ok) {
+
+        clearBasket();
+      } else {
+        console.error("Payment verification failed.");
+      }
+    } catch (error) {
+      console.error("Server error: ", error);
+    }
   } else {
     body.innerHTML = accessDeniedText;
   }
 }
 
-initSuccessScreen();
+window.addEventListener('DOMContentLoaded', async () => {
+  const savedOrderString = localStorage.getItem("order");
+  if (savedOrderString) {
+    const order = JSON.parse(savedOrderString);
+    await showOrderDetails(order);
+  }
+
+  await securePaymentCheck();
+});

@@ -107,23 +107,22 @@ public class OrderController {
   }
 
   /**
-   * Method to mark order as paid.
+   * Internal method to mark order as paid.
    *
    * @param orderId id of the order.
    */
-  @PutMapping("/pay/{orderId}")
-  public ResponseEntity<String> pay(@PathVariable long orderId) {
+  public boolean pay(long orderId) {
     Order order = orderRepo.findById(orderId).orElse(null);
 
     if (order == null) {
-      return ResponseEntity.badRequest().body("Order doesn't exist");
+      return false;
     }
 
     order.setStatus(OrderStatus.PREPARING);
     order.setIsPaid(true);
     orderRepo.save(order);
 
-    return ResponseEntity.ok("Order status changed successfully");
+    return true;
   }
 
   /**

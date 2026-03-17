@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -63,8 +64,10 @@ public class PaymentController {
 
       SessionCreateParams params =
           SessionCreateParams.builder().setMode(SessionCreateParams.Mode.PAYMENT)
-              .setSuccessUrl("http://localhost:2810/success.html")
-              .setCancelUrl("http://localhost:2810/cancel.html").addAllLineItem(stripeLineItems)
+              .setSuccessUrl("http://localhost:2810/success.html?session_id={CHECKOUT_SESSION_ID}")
+              .setCancelUrl("http://localhost:2810/cancel.html")
+              .putMetadata("order_id", String.valueOf(orderId))
+              .addAllLineItem(stripeLineItems)
               .build();
 
       RequestOptions requestOptions = RequestOptions.builder().setApiKey(stripeApiKey).build();
@@ -74,6 +77,46 @@ public class PaymentController {
 
     } catch (Exception e) {
       return ResponseEntity.internalServerError().body("Stripe Error: " + e.getMessage());
+    }
+  }
+
+  /**
+   * Verifying the payment.
+   *
+   * @param sessionId id of the stripe session.
+   */
+  @GetMapping("/verify/{sessionId}")
+  public ResponseEntity<?> verify(@PathVariable String sessionId) {
+    try {
+      RequestOptions requestOptions = RequestOptions.builder()
+        .setApiKey(stripeApiKey)
+        .build();
+
+      Session session = Session.retrieve(sessionId, requestOptions);
+
+      if ("paid".equals(session.getPaymentStatus())) {
+        String orderIdStr = session.getMetadata().get("order_id");
+        long orderId = Long.parseLong(orderIdStr);
+
+        boolean isSuccessful = orderController.pay(orderId);
+
+        if(!isSuccessful) {
+          return ResponseEntity.internalServerError().body("Error with Order");
+        }
+
+        String transactionId = session.getPaymentIntent();
+
+        return ResponseEntity.ok(Map.of(
+          "message", "Payment verified successfully!",
+          "transactionId", transactionId,
+          "orderId", orderId
+        ));
+      } else {
+        return ResponseEntity.badRequest().body("Payment not complete.");
+      }
+
+    } catch (Exception e) {
+      return ResponseEntity.internalServerError().body("Verification failed: " + e.getMessage());
     }
   }
 }
