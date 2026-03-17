@@ -13,6 +13,7 @@ DROP TABLE IF EXISTS ingredient CASCADE;
 DROP TABLE IF EXISTS allergen CASCADE;
 DROP TABLE IF EXISTS dietary_tag CASCADE;
 DROP TABLE IF EXISTS customer CASCADE;
+DROP TABLE IF EXISTS order_item_customisation CASCADE;
 
 CREATE TABLE allergen (
     id SERIAL PRIMARY KEY,
@@ -112,10 +113,18 @@ CREATE TABLE menu_item_dietary_tag (
 );
 
 CREATE TABLE order_item (
+    id SERIAL PRIMARY KEY,
     order_id INT REFERENCES restaurant_order(id) ON DELETE CASCADE,
     item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
     quantity INT NOT NULL DEFAULT 1,
-    PRIMARY KEY (order_id, item_id)
+    UNIQUE (order_id, item_id)
+);
+
+CREATE TABLE order_item_customisation (
+    id SERIAL PRIMARY KEY,
+    order_item_id INT REFERENCES order_item(id) ON DELETE CASCADE,
+    ingredient_id INT REFERENCES ingredient(id) ON DELETE CASCADE,
+    type VARCHAR(20) NOT NULL CHECK (type IN ('ADD', 'REMOVE', 'EXTRA'))
 );
 
 

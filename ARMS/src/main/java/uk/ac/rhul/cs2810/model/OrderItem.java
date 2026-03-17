@@ -13,6 +13,8 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * public class for the OrderItem.
@@ -21,21 +23,24 @@ import java.time.Duration;
 @Table(name = "order_item")
 public class OrderItem {
 
-  @EmbeddedId
-  private OrderItemId id;
+  @Id
+  @GeneratedValue
+  private long id;
 
-  @MapsId("orderId")
   @ManyToOne
   @JsonBackReference
   @JoinColumn(name = "order_id", nullable = false)
   private Order order;
 
   @ManyToOne
-  @MapsId("itemId")
   @JoinColumn(name = "item_id", nullable = false)
   MenuItem item;
 
   int quantity = 1;
+
+  @OneToMany(mappedBy = "orderItem")
+  private List<Customisation> customisations = new ArrayList<>();
+
 
   @Transient
   private Duration timeToMake;
@@ -57,8 +62,27 @@ public class OrderItem {
     this.order = order;
     this.item = item;
     this.quantity = quantity;
-    this.id = new OrderItemId(order.getId(), item.getId());
     this.timeToMake = Duration.ofSeconds(item.getPrepTime());
+  }
+
+
+  /**
+   * Add a customisation (ADD, REMOVE, EXTRA)
+   */
+  public void addCustomisation(long ingredientId, CustomisationType type) {
+    Customisation c = new Customisation(this, ingredientId, type);
+    customisations.add(c);
+  }
+
+  /**
+   * Remove all customisations for a given ingredient
+   */
+  public void removeCustomisation(long ingredientId) {
+    customisations.removeIf(c -> c.getIngredientId() == ingredientId);
+  }
+
+  public List<Customisation> getCustomisations() {
+    return customisations;
   }
 
   /**
@@ -120,7 +144,7 @@ public class OrderItem {
    *
    * @param id to change to
    */
-  public void setId(OrderItemId id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
@@ -129,8 +153,8 @@ public class OrderItem {
    *
    * @return id
    */
-  public OrderItemId getId() {
-    return this.id;
+  public long getId() {
+    return id;
   }
 
 }
