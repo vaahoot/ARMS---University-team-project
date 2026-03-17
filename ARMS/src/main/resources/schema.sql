@@ -5,6 +5,7 @@ DROP TABLE IF EXISTS menu_item_dietary_tag CASCADE;
 DROP TABLE IF EXISTS alert CASCADE;
 DROP TABLE IF EXISTS restaurant_order CASCADE;
 DROP TABLE IF EXISTS restaurant_table CASCADE;
+DROP TABLE IF EXISTS manager CASCADE;
 DROP TABLE IF EXISTS waiter CASCADE;
 DROP TABLE IF EXISTS kitchen_staff CASCADE;
 DROP TABLE IF EXISTS staff CASCADE;
@@ -13,6 +14,7 @@ DROP TABLE IF EXISTS ingredient CASCADE;
 DROP TABLE IF EXISTS allergen CASCADE;
 DROP TABLE IF EXISTS dietary_tag CASCADE;
 DROP TABLE IF EXISTS customer CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
 
 CREATE TABLE allergen (
     id SERIAL PRIMARY KEY,
@@ -37,7 +39,7 @@ CREATE TABLE users (
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    permissions VARCHAR(20) NOT NULL CHECK (permissions IN ('WAITER', 'KITCHEN', 'CUSTOMER', 'ADMIN'))
+    permissions VARCHAR(20) NOT NULL CHECK (permissions IN ('WAITER', 'KITCHEN', 'CUSTOMER', 'ADMIN', 'MANAGER'))
 );
 
 CREATE TABLE customer (
@@ -57,12 +59,17 @@ CREATE TABLE kitchen_staff (
     user_id INT PRIMARY KEY REFERENCES staff(user_id) ON DELETE CASCADE
 );
 
+CREATE TABLE manager (
+    user_id INT PRIMARY KEY REFERENCES staff(user_id) ON DELETE CASCADE
+);
+
 CREATE TABLE menu_item (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     category VARCHAR(255) NOT NULL DEFAULT 'Main',
     calories INT NOT NULL DEFAULT 0,
     price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    cost DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     available BOOLEAN DEFAULT false,
     stock_quantity INT DEFAULT 0,
     prep_time INT DEFAULT 0
@@ -96,7 +103,7 @@ CREATE TABLE restaurant_order (
 CREATE TABLE menu_item_ingredient (
     item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
     ingredient_id INT REFERENCES ingredient(id) ON DELETE CASCADE,
-    quantity_required DECIMAL(10, 2) NOT NULL, 
+    quantity_required DECIMAL(10, 2) NOT NULL,
     PRIMARY KEY (item_id, ingredient_id)
 );
 
@@ -118,6 +125,3 @@ CREATE TABLE order_item (
     quantity INT NOT NULL DEFAULT 1,
     PRIMARY KEY (order_id, item_id)
 );
-
-
-
