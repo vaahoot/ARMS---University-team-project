@@ -9,10 +9,10 @@ async function checkAuthStatus() {
     const basketDropdown = document.getElementById("dropdown");
 
     const savedUserString = localStorage.getItem("current_user");
+    let user;
 
     loggedInState.style.display = "none";
     controlPanel.style.display = "none";
-    basketIcon.style.display = "none";
 
     if (savedUserString) {
         const user = JSON.parse(savedUserString);
@@ -25,7 +25,9 @@ async function checkAuthStatus() {
 
         switch(user.permissions) {
           case "CUSTOMER":
-            basketIcon.style.display = "flex";
+            break;
+          case "KITCHEN":
+            basketIcon.style.display = "none";
             break;
           case "WAITER":
             controlPanel.style.display = "flex";
@@ -34,8 +36,8 @@ async function checkAuthStatus() {
             controlPanel.style.display = "flex"; // this will later be changed to an admin panel with more controls.
             break;
         }
+
     } else {
-        basketIcon.style.display = "flex";
         loginBtn.style.display = "block";
         loggedInState.style.display = "none";
     }
@@ -45,9 +47,12 @@ async function checkAuthStatus() {
 async function removeRedundancies(){
   if (window.location.host != "success.html"){
     const savedUserString = localStorage.getItem("current_user");
+    if (!savedUserString) {
+      return;
+    }
     const user = JSON.parse(savedUserString);
     const userId = user.id;
-    
+
     try{
       const orderResponse = await fetch(`/order/${userId}/getorders`);
       const data = await orderResponse.json();
@@ -68,7 +73,6 @@ async function removeRedundancies(){
     }
   }
 return;
-  
 }
 
 async function handleLogin(email, password) {
@@ -99,6 +103,25 @@ async function handleLogin(email, password) {
   }
 }
 
+async function checkUserWithBackend(user) {
+  try {
+    const response = await fetch(`/users/${user.id}`, {
+      method: "GET"
+    });
+
+    if (response.ok) {
+      const userData = await response.json();
+      if (userData.name === user.name && userData.email === user.email && userData.permissions == user.permissions) {
+        return true;
+      }
+    }
+
+  } catch (error) {
+    console.log(error);
+  }
+  return false;
+}
+
 async function handleRegistration(name, email, password, permissions) {
   if(localStorage.getItem("current_user")) {
     alert("Log out to create a new user!");
@@ -125,15 +148,28 @@ async function handleRegistration(name, email, password, permissions) {
   if (response.ok) {
     alert("Registered Successfully");
     document.getElementById("registerModal").style.display = "none";
-    document.getElementById("registerForm").reset();
-    handleLogin(email, password);
+
+    const userData = await response.json();
+    localStorage.setItem("current_user", JSON.stringify(userData));
+    window.location.reload();
   } else {
     const responseText = await response.text();
     alert(responseText);
   }
 }
 
-function initializeHeaderModals() {
+async function initializeHeaderModals() {
+  const savedUserString = localStorage.getItem("current_user");
+  let user;
+  if (savedUserString) {
+    user = JSON.parse(savedUserString);
+    userExists = await checkUserWithBackend(user);
+    if (!userExists) {
+      localStorage.removeItem("current_user");
+    }
+  }
+  checkAuthStatus();
+
   const loginModal = document.getElementById("loginModal");
   const registerModal = document.getElementById("registerModal");
 
@@ -198,8 +234,6 @@ function initializeHeaderModals() {
       }
     }
   });
-
-  checkAuthStatus();
 
   const registerForm = document.getElementById("register-form")
   registerForm.addEventListener("submit", async function(event) {
