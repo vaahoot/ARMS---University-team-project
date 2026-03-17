@@ -25,6 +25,7 @@ public class MenuItem {
   private String category;
   private int calories;
   private double price;
+  private double cost;
   private boolean available;
 
   @ManyToMany()
@@ -48,7 +49,7 @@ public class MenuItem {
   public MenuItem() {}
 
   /**
-   * Constructor for MenuItem.
+   * Fallback constructor for MenuItem without cost (defaults cost to 0.0).
    *
    * @param id item id.
    * @param name item name.
@@ -58,11 +59,28 @@ public class MenuItem {
    * @param prepTime preparation time in minutes.
    */
   public MenuItem(Long id, String name, String category, int calories, double price, int prepTime) {
+    this(id, name, category, calories, price, 0.0, prepTime);
+  }
+  
+  /**
+   * Constructor for MenuItem.
+   *
+   * @param id item id.
+   * @param name item name.
+   * @param category item category (e.g. main).
+   * @param calories calories in Kcal.
+   * @param price item price.
+   * @param cost production cost of the item.
+   * @param prepTime preparation time in minutes.
+   */
+  public MenuItem(Long id, String name, String category, int calories, 
+      double price, double cost, int prepTime) {
     this.id = id;
     this.name = name;
     this.category = category;
     this.calories = calories;
     this.price = price;
+    this.cost = cost;
     this.prepTime = prepTime;
 
     this.available = true;
@@ -139,8 +157,16 @@ public class MenuItem {
     return this.price;
   }
 
+  public double getCost() {
+    return cost;
+  }
+
   public void setPrice(double price) {
     this.price = price;
+  }
+
+  public void setCost(double cost) {
+    this.cost = cost;
   }
 
   public boolean isAvailable() {

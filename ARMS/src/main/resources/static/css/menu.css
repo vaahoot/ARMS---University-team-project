@@ -62,7 +62,7 @@
     background: white;
     padding: 40px;
     border-radius: 8px;
-    box-shadow: 0 2px 10 rgba(0,0,0,0.1);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
 .menu-title {
@@ -164,17 +164,24 @@
 
 
 .item-hover-details {
-    display: none;
-    margin-top: 12px;
-    padding-top: 12px;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-top: 0;
+    padding-top: 0;
     border-top: 1px solid #ecf0f1;
     width: 100%;
     text-align: right;
+
+    /*menu item will now smoothly fade in/out when hovered.*/
+    transition: max-height 0.6s ease, opacity 0.4s ease, margin 0.4s ease, padding 0.4s ease;
 }
 
 .menu-item:hover .item-hover-details {
-    display: block;
-    animation: slideDown 0.3s ease;
+    max-height: 200px;
+    opacity: 1;
+    margin-top: 12px;
+    padding-top: 12px;
 }
 
 .hover-descritpion {
