@@ -7,10 +7,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.model.Alert;
 import uk.ac.rhul.cs2810.model.AlertType;
-import uk.ac.rhul.cs2810.model.OrderStatus;
 import uk.ac.rhul.cs2810.model.RestaurantTable;
 import uk.ac.rhul.cs2810.repository.AlertRepository;
 import uk.ac.rhul.cs2810.repository.RestaurantTableRepository;
+
 
 /**
  * Controller for /alert endpoint to add alerts.
