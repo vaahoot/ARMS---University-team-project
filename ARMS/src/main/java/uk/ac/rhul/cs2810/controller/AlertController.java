@@ -47,7 +47,6 @@ public class AlertController {
     LocalDateTime alertTime = LocalDateTime.now();
 
     alert.setTime(alertTime);
-    alert.setWaiter(restaurantTable.getWaiter());
     return alertRepo.save(alert);
   }
 }
