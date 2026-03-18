@@ -162,4 +162,22 @@ public class Alert {
   public void setResolved(boolean resolved) {
     this.resolved = resolved;
   }
+
+  /**
+   * Getter method for the alerts designated waiter.
+   *
+   * @return waiter which the alert will be sent to
+   */
+  public Waiter getWaiter() {
+    return waiter;
+  }
+
+  /**
+   * Setter method for what waiter the alert is sent to.
+   *
+   * @param waiter to update to
+   */
+  public void setWaiter(Waiter waiter) {
+    this.waiter = waiter;
+  }
 }
