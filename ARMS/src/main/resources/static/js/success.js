@@ -5,6 +5,12 @@ const accessDeniedText = `
     <a href="index.html" class="success-page-button flexbox-centered">Homepage</a>
   </div>
 `
+const verificationFailText = `
+  <h2>Please complete the payment to access this page.</h2>
+  <div class="success-page-body-item flexbox-centered full-width">
+    <a href="index.html" class="success-page-button flexbox-centered">Homepage</a>
+  </div>
+`
 
 function clearBasket() {
   localStorage.removeItem("basket");
@@ -31,6 +37,9 @@ async function securePaymentCheck() {
         clearBasket();
       } else {
         console.error("Payment verification failed.");
+
+        body.innerHTML = verificationFailText;
+        document.title = "Payment not complete";
       }
     } catch (error) {
       console.error("Server error: ", error);

@@ -118,11 +118,12 @@ public class PaymentController {
           "orderId", orderId
         ));
       } else {
-        return ResponseEntity.badRequest().body("Payment not complete.");
+        return ResponseEntity.badRequest().body(Map.of("message", "Payment not complete."));
       }
 
     } catch (Exception e) {
-      return ResponseEntity.internalServerError().body("Verification failed: " + e.getMessage());
+      return ResponseEntity.internalServerError()
+          .body(Map.of("message", "Verification failed: " + e.getMessage()));
     }
   }
 

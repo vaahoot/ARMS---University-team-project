@@ -45,7 +45,7 @@ public class UserController {
    * @param request data coming from frontend
    */
   @PostMapping("/register")
-  public ResponseEntity<String> register(@RequestBody Map<String, String> request) {
+  public ResponseEntity<?> register(@RequestBody Map<String, String> request) {
     final String email = request.get("email");
     final String rawPassword = request.get("password");
     final String name = request.get("name");
@@ -88,11 +88,11 @@ public class UserController {
 
     userRepo.save(user);
 
-    return ResponseEntity.ok("Registration success");
+    return ResponseEntity.ok(user);
   }
 
   /**
-   * Endpoint to register new user.
+   * Endpoint to verify a login.
    *
    * @param request data coming from frontend
    */
