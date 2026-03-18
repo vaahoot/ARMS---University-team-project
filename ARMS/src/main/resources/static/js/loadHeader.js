@@ -33,7 +33,9 @@ async function checkAuthStatus() {
             controlPanel.style.display = "flex";
             break;
           case "ADMIN":
-            controlPanel.style.display = "flex"; // this will later be changed to an admin panel with more controls.
+            controlPanel.style.display = "flex";
+            controlPanel.textContent = "Manager Panel";
+            controlPanel.parentElement.href = "manager-dashboard.html";
             break;
         }
 
@@ -94,10 +96,24 @@ async function handleLogin(email, password) {
 
     localStorage.setItem("current_user", JSON.stringify(userData));
     document.getElementById("loginModal").style.display = "none";
-    alert(`Welcome, ${userData.name}`)
-    checkAuthStatus();
+    alert(`Welcome, ${userData.name}`);
 
-  } else {
+    switch(userData.permissions) {
+      case "ADMIN":
+        window.location.href = "manager-dashboard.html";
+        break;
+      case "WAITER":
+        window.location.href = "waiter.html";
+        break;
+      case "KITCHEN":
+        window.location.href = "kitchen.html";
+        break;
+      default:
+        checkAuthStatus();
+        break;
+    }
+
+  } else { 
     const serverMessage = await response.text();
     alert(serverMessage);
   }
