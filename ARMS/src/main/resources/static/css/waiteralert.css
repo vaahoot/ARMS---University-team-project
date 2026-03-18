@@ -51,6 +51,11 @@ button{
   font-weight:bold;
 }
 
+button[data-confirm="true"] {
+  background-color: red;
+  color: white;
+}
+
 @keyframes pop{
   from{transform:scale(0.7);opacity:0;}
   to{transform:scale(1);opacity:1;}
