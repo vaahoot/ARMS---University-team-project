@@ -18,6 +18,39 @@ function showOrderDetails(order) {
   waiterNameBox.textContent = " " + order.table.waiter.name;
 }
 
+async function sendOrderAlert(){
+  const savedOrderString = localStorage.getItem("order");
+  const order = JSON.parse(savedOrderString);
+  
+  const alertKey = `alert_sent_${order.id}`; 
+  if (localStorage.getItem(alertKey)) {
+     console.log("Alert already sent, skipping."); 
+     return; }
+
+  if (order){
+    const tableId = order.table.id;
+    try{
+          const res = await fetch(`/alert/${tableId}/makeOrderAlert`, {
+              method: "PUT",
+              headers:{
+                  "Content-Type": "application/json"
+              },
+          });
+
+          if (!res.ok){
+              const error = await res.text();
+              alert("Unable to create your order alert: " + error);
+              console.log (error);
+              return;
+          }
+          localStorage.setItem(alertKey, "true");
+          console.log("Order alert sent!");
+        } catch (err){
+          console.log("Error sending waiter alert: " + err);
+        }
+      }
+}
+
 async function securePaymentCheck() {
   const urlParams = new URLSearchParams(window.location.search);
   const sessionId = urlParams.get('session_id');
@@ -28,7 +61,8 @@ async function securePaymentCheck() {
       const data = await response.json();
 
       if (response.ok) {
-        clearBasket();
+        await sendOrderAlert();
+        await clearBasket();
       } else {
         console.error("Payment verification failed.");
       }

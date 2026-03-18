@@ -6,6 +6,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 
 /**
@@ -16,6 +17,7 @@ import java.util.List;
 public class Waiter extends Staff {
   @OneToMany(mappedBy = "waiter")
   private List<Order> readyOrders = new ArrayList<Order>();
+  @JsonIgnore
   @OneToMany(mappedBy = "waiter")
   private List<Alert> alerts = new ArrayList<Alert>();
 
@@ -237,7 +239,7 @@ public class Waiter extends Staff {
     order.setStatus(OrderStatus.CANCELLED);
   }
 
-  
+
 
   /**
    * Method to remove a specific alert object from alerts list.
