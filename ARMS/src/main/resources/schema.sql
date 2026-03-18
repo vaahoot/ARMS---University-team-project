@@ -86,7 +86,8 @@ CREATE TABLE alert (
     waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL,
     type VARCHAR(50) NOT NULL,
     time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status VARCHAR(50) DEFAULT 'PENDING'
+    status VARCHAR(50) DEFAULT 'PENDING',
+    resolved BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE restaurant_order (
