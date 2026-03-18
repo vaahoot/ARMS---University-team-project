@@ -13,8 +13,24 @@
 
 <body>
 
-<h1>Kitchen Order Confirmation</h1>
+<!-- Header with title and alert bell only -->
+<div class="header" style="display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background-color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.08);">
+    <div class="header-left">
+        <a href="index.html" class="title-link" style="text-decoration: none; color: #333;">
+            <h1 class="title" style="margin: 0; font-size: 28px;">Oaxaca</h1>
+        </a>
+    </div>
+    <div class="header-right">
+        <a href="waiteralert.html" class="alert-button" style="position: relative; display: inline-block;">
+            <img src="./assets/nav/bell.png" alt="Alerts" style="width: 28px; height: 28px;">
+        </a>
+    </div>
+</div>
 
+<!-- Main Page Title -->
+<h1 style="text-align: center; color: #3a2f2f; font-size: 32px; margin-top: 30px; margin-bottom: 20px; letter-spacing: 1px;">Kitchen Order Confirmation</h1>
+
+<!-- Orders Container -->
 <div class="orders-container">
     
     <div class="order-card">
@@ -68,8 +84,6 @@
     </div>
 </div>
 
-
-
-</body>
 <script src="js/kconfirmorder.js"></script>
+</body>
 </html>
