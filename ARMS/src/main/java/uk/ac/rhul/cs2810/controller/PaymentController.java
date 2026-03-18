@@ -146,7 +146,8 @@ public class PaymentController {
       return ResponseEntity.ok(Map.of("message", "Session expired successfuly"));
 
     } catch (Exception e) {
-      return ResponseEntity.internalServerError().body("Error expiring the session" + e.getMessage());
+      return ResponseEntity.internalServerError()
+          .body("Error expiring the session" + e.getMessage());
     }
   }
 }
