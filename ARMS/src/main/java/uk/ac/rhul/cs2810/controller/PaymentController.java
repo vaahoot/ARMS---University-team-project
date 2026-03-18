@@ -122,7 +122,8 @@ public class PaymentController {
       }
 
     } catch (Exception e) {
-      return ResponseEntity.internalServerError().body(Map.of("message", "Verification failed: " + e.getMessage()));
+      return ResponseEntity.internalServerError()
+          .body(Map.of("message", "Verification failed: " + e.getMessage()));
     }
   }
 
