@@ -4,6 +4,8 @@ import com.stripe.Stripe;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.RequestOptions;
 import com.stripe.param.checkout.SessionCreateParams;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -62,8 +64,11 @@ public class PaymentController {
                 .build());
       }
 
+      long thirtyMinutes = Instant.now().plus(30, ChronoUnit.MINUTES).getEpochSecond();
+
       SessionCreateParams params =
           SessionCreateParams.builder().setMode(SessionCreateParams.Mode.PAYMENT)
+              .setExpiresAt(thirtyMinutes)
               .setSuccessUrl("http://localhost:2810/success.html?session_id={CHECKOUT_SESSION_ID}")
               .setCancelUrl("http://localhost:2810/cancel.html")
               .putMetadata("order_id", String.valueOf(orderId))
