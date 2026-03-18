@@ -28,7 +28,6 @@ async function securePaymentCheck() {
       const data = await response.json();
 
       if (response.ok) {
-
         clearBasket();
       } else {
         console.error("Payment verification failed.");
