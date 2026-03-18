@@ -155,7 +155,7 @@ function initializeHeaderModals() {
   }
 
   logoutBtn.onclick = function() {
-    localStorage.removeItem("current_user");
+    localStorage.clear();
     window.location.href = "index.html";
   }
 

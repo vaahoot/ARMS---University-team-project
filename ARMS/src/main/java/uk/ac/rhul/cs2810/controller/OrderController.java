@@ -107,6 +107,25 @@ public class OrderController {
   }
 
   /**
+   * Internal method to mark order as paid.
+   *
+   * @param orderId id of the order.
+   */
+  public boolean pay(long orderId) {
+    Order order = orderRepo.findById(orderId).orElse(null);
+
+    if (order == null) {
+      return false;
+    }
+
+    order.setStatus(OrderStatus.PREPARING);
+    order.setIsPaid(true);
+    orderRepo.save(order);
+
+    return true;
+  }
+
+  /**
    * Endpoint to remove incomplete orders from the database.
    *
    * @param orderId for order to check
@@ -126,7 +145,7 @@ public class OrderController {
 
     Duration duration = Duration.between(orderTime, now);
 
-    if (duration.toMinutes() > 3) {
+    if (duration.toMinutes() > 30 && !order.getIsPaid()) {
       orderRepo.delete(order);
     }
     return ResponseEntity.ok(Map.of("message", "Order cancelled"));

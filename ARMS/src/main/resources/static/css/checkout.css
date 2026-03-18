@@ -1,5 +1,3 @@
-
-
 .checkout-container{
     display: block;
     align-items: center;
@@ -48,6 +46,8 @@
     border: 1px solid #ebc88b;
     background: #2c3e2f;
     margin-bottom: 10px;
+    text-align: center;
+    font-size: 16px;
 }
 
 .table-number-input:focus{

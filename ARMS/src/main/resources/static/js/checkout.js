@@ -46,6 +46,13 @@ async function paramCheck(){
     if (checkoutBasketData <= 0){
         window.location.href = "menu.html";
         alert("Nothing had been found in your basket, redirecting!!");
+        return;
+    }
+    savedUserString = localStorage.getItem("current_user");
+    if (!savedUserString || savedUserString == null){
+        window.location.href = "menu.html";
+        alert("You are not Logged in, please log in to continue to this page.");
+        return;
     }
 }
 
@@ -109,7 +116,7 @@ function renderCheckoutItems(){
       <span>${item.name} x ${item.quantity} | </span>
       <span>£${item.price.toFixed(2)} each</span>
       <p></p> 
-      <div class = "basket-flexbox" id="basketFlex">
+      <div class = "basket-flexbox">
         <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
          |
         <a class = "details-button" onclick =console.log("this gives items")> Details </a>
@@ -153,9 +160,9 @@ async function placeOrder(){
         return;
     }
 
-    //make proceed button unclickable
-    const proceedButton = document.getElementById("goToPayment");
-    proceedButton.onclick = function(){
+        //make proceed button unclickable
+        const proceedButton = document.getElementById("goToPayment");
+        proceedButton.onclick = function(){
         proceedButton.style.pointerEvents = "none";
     };
 
@@ -188,9 +195,12 @@ async function placeOrder(){
         const redirectUrl = await generateCheckoutURL(orderId);
         console.log(redirectUrl);
         window.location.href = redirectUrl;
+        proceedButton.style.pointerEvents = "pointer";
+    
     } catch (err){
         console.error("Order error: ", err);
         alert("Something went wrong.");
+        proceedButton.style.pointerEvents = "pointer";
     }
 }
 
