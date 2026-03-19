@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -14,8 +13,6 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * public class for the OrderItem.
@@ -24,24 +21,21 @@ import java.util.List;
 @Table(name = "order_item")
 public class OrderItem {
 
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private long id;
+  @EmbeddedId
+  private OrderItemId id;
 
+  @MapsId("orderId")
   @ManyToOne
   @JsonBackReference
   @JoinColumn(name = "order_id", nullable = false)
   private Order order;
 
   @ManyToOne
+  @MapsId("itemId")
   @JoinColumn(name = "item_id", nullable = false)
   MenuItem item;
 
   int quantity = 1;
-
-  @OneToMany(mappedBy = "orderItem")
-  private List<Customisation> customisations = new ArrayList<>();
-
 
   @Transient
   private Duration timeToMake;
@@ -63,27 +57,8 @@ public class OrderItem {
     this.order = order;
     this.item = item;
     this.quantity = quantity;
+    this.id = new OrderItemId(order.getId(), item.getId());
     this.timeToMake = Duration.ofSeconds(item.getPrepTime());
-  }
-
-
-  /**
-   * Add a customisation (ADD, REMOVE, EXTRA)
-   */
-  public void addCustomisation(long ingredientId, CustomisationType type) {
-    Customisation c = new Customisation(this, ingredientId, type);
-    customisations.add(c);
-  }
-
-  /**
-   * Remove all customisations for a given ingredient
-   */
-  public void removeCustomisation(long ingredientId) {
-    customisations.removeIf(c -> c.getIngredientId() == ingredientId);
-  }
-
-  public List<Customisation> getCustomisations() {
-    return customisations;
   }
 
   /**
@@ -145,7 +120,7 @@ public class OrderItem {
    *
    * @param id to change to
    */
-  public void setId(Long id) {
+  public void setId(OrderItemId id) {
     this.id = id;
   }
 
@@ -154,8 +129,8 @@ public class OrderItem {
    *
    * @return id
    */
-  public long getId() {
-    return id;
+  public OrderItemId getId() {
+    return this.id;
   }
 
 }

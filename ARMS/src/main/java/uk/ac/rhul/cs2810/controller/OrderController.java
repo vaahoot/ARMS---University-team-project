@@ -1,21 +1,30 @@
 package uk.ac.rhul.cs2810.controller;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 import uk.ac.rhul.cs2810.model.BasketItem;
+import uk.ac.rhul.cs2810.model.Customer;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
 import uk.ac.rhul.cs2810.model.OrderStatus;
+import uk.ac.rhul.cs2810.model.RestaurantTable;
+import uk.ac.rhul.cs2810.repository.CustomerRepository;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
+import uk.ac.rhul.cs2810.repository.RestaurantTableRepository;
 
 /**
  * Controller for /order endpoint to add menuItem and Order.
@@ -26,6 +35,8 @@ public class OrderController {
 
   private final MenuItemRepository itemRepo;
   private final OrderRepository orderRepo;
+  private final RestaurantTableRepository tableRepo;
+  private final CustomerRepository customerRepo;
 
   /**
    * Constructor for the controller.
@@ -33,9 +44,12 @@ public class OrderController {
    * @param itemRepo menuItem repository
    * @param orderRepo order repository
    */
-  public OrderController(MenuItemRepository itemRepo, OrderRepository orderRepo) {
+  public OrderController(MenuItemRepository itemRepo, OrderRepository orderRepo,
+      RestaurantTableRepository tableRepo, CustomerRepository customerRepo) {
     this.itemRepo = itemRepo;
     this.orderRepo = orderRepo;
+    this.tableRepo = tableRepo;
+    this.customerRepo = customerRepo;
   }
 
   /**
@@ -50,6 +64,108 @@ public class OrderController {
     }
     // no orders exist, create one
     return orderRepo.save(new Order());
+  }
+
+  /**
+   * Method to correctly add an order.
+   *
+   * @param request body sent from frontend.
+   */
+  @PostMapping("/createOrder")
+  public ResponseEntity<?> createOrder(@RequestBody Map<String, Long> request) {
+    Long tableId = request.get("table_id");
+    if (tableId == null || tableId <= 0) {
+      return ResponseEntity.badRequest().body("Table ID is required!");
+    }
+
+    RestaurantTable table = tableRepo.findById(tableId).orElse(null);
+    if (table == null) {
+      return ResponseEntity.badRequest().body("Table doesn't exist");
+    }
+
+    Long customerId = request.get("customer_id");
+    Customer customer = null;
+
+    if (customerId != null && customerId > 0) {
+      customer = customerRepo.findById(customerId).orElse(null);
+      if (customer == null) {
+        return ResponseEntity.badRequest().body("Customer doesn't exist");
+      }
+    }
+
+    Order order = new Order();
+    LocalDateTime orderTime = LocalDateTime.now();
+    OrderStatus status = OrderStatus.PENDING;
+
+    order.setTable(table);
+    order.setCustomer(customer);
+    order.setOrderTime(orderTime);
+    order.setStatus(status);
+    orderRepo.save(order);
+
+    return ResponseEntity.ok(order);
+  }
+
+  /**
+   * Internal method to mark order as paid.
+   *
+   * @param orderId id of the order.
+   */
+  public boolean pay(long orderId) {
+    Order order = orderRepo.findById(orderId).orElse(null);
+
+    if (order == null) {
+      return false;
+    }
+
+    order.setStatus(OrderStatus.PREPARING);
+    order.setIsPaid(true);
+    orderRepo.save(order);
+
+    return true;
+  }
+
+  /**
+   * Endpoint to remove incomplete orders from the database.
+   *
+   * @param orderId for order to check
+   * @return a repo with a pending order entry removed
+   */
+  @PutMapping("/{orderId}/cancel")
+  public ResponseEntity<?> cancelOrder(@PathVariable long orderId) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+
+    LocalDateTime now = LocalDateTime.now();
+    LocalDateTime orderTime = order.getOrderTime();
+
+    if (orderTime == null) {
+      orderRepo.delete(order);
+    }
+
+    Duration duration = Duration.between(orderTime, now);
+
+    if (duration.toMinutes() > 30 && !order.getIsPaid()) {
+      orderRepo.delete(order);
+    }
+    return ResponseEntity.ok(Map.of("message", "Order cancelled"));
+  }
+
+  /**
+   * Endpoint to obtain all orders which have a certain customerId.
+   *
+   * @param customerId to fetch orders containing
+   * @return a list of type Long containing all orderIds which include said customer
+   */
+  @GetMapping("/{customerId}/getorders")
+  public List<Long> getOrdersByCustomer(@PathVariable long customerId) {
+    List<Long> orderIds = new ArrayList<>();
+    for (Order order : orderRepo.findAll()) {
+      if (order.getCustomer() != null && order.getCustomer().getId() == customerId) {
+        orderIds.add(order.getId());
+      }
+    }
+    return orderIds;
   }
 
   /**
@@ -216,3 +332,5 @@ public class OrderController {
 
 
 }
+
+

@@ -5,6 +5,7 @@ DROP TABLE IF EXISTS menu_item_dietary_tag CASCADE;
 DROP TABLE IF EXISTS alert CASCADE;
 DROP TABLE IF EXISTS restaurant_order CASCADE;
 DROP TABLE IF EXISTS restaurant_table CASCADE;
+DROP TABLE IF EXISTS manager CASCADE;
 DROP TABLE IF EXISTS waiter CASCADE;
 DROP TABLE IF EXISTS kitchen_staff CASCADE;
 DROP TABLE IF EXISTS staff CASCADE;
@@ -13,7 +14,7 @@ DROP TABLE IF EXISTS ingredient CASCADE;
 DROP TABLE IF EXISTS allergen CASCADE;
 DROP TABLE IF EXISTS dietary_tag CASCADE;
 DROP TABLE IF EXISTS customer CASCADE;
-DROP TABLE IF EXISTS order_item_customisation CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
 
 CREATE TABLE allergen (
     id SERIAL PRIMARY KEY,
@@ -38,7 +39,7 @@ CREATE TABLE users (
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    permissions VARCHAR(20) NOT NULL CHECK (permissions IN ('WAITER', 'KITCHEN', 'CUSTOMER', 'ADMIN'))
+    permissions VARCHAR(20) NOT NULL CHECK (permissions IN ('WAITER', 'KITCHEN', 'CUSTOMER', 'ADMIN', 'MANAGER'))
 );
 
 CREATE TABLE customer (
@@ -58,12 +59,17 @@ CREATE TABLE kitchen_staff (
     user_id INT PRIMARY KEY REFERENCES staff(user_id) ON DELETE CASCADE
 );
 
+CREATE TABLE manager (
+    user_id INT PRIMARY KEY REFERENCES staff(user_id) ON DELETE CASCADE
+);
+
 CREATE TABLE menu_item (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     category VARCHAR(255) NOT NULL DEFAULT 'Main',
     calories INT NOT NULL DEFAULT 0,
     price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    cost DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     available BOOLEAN DEFAULT false,
     stock_quantity INT DEFAULT 0,
     prep_time INT DEFAULT 0
@@ -80,7 +86,8 @@ CREATE TABLE alert (
     waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL,
     type VARCHAR(50) NOT NULL,
     time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status VARCHAR(50) DEFAULT 'PENDING'
+    status VARCHAR(50) DEFAULT 'PENDING',
+    resolved BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE restaurant_order (
@@ -89,6 +96,7 @@ CREATE TABLE restaurant_order (
     table_id INT DEFAULT NULL REFERENCES restaurant_table(id) ON DELETE CASCADE,
     waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL,
     status VARCHAR(50) DEFAULT 'PENDING',
+    is_paid BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     delivered_at TIMESTAMP
 );
@@ -96,7 +104,7 @@ CREATE TABLE restaurant_order (
 CREATE TABLE menu_item_ingredient (
     item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
     ingredient_id INT REFERENCES ingredient(id) ON DELETE CASCADE,
-    quantity_required DECIMAL(10, 2) NOT NULL, 
+    quantity_required DECIMAL(10, 2) NOT NULL,
     PRIMARY KEY (item_id, ingredient_id)
 );
 
@@ -117,15 +125,4 @@ CREATE TABLE order_item (
     order_id INT REFERENCES restaurant_order(id) ON DELETE CASCADE,
     item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
     quantity INT NOT NULL DEFAULT 1,
-    UNIQUE (order_id, item_id)
-);
-
-CREATE TABLE order_item_customisation (
-    id SERIAL PRIMARY KEY,
-    order_item_id INT REFERENCES order_item(id) ON DELETE CASCADE,
-    ingredient_id INT REFERENCES ingredient(id) ON DELETE CASCADE,
-    type VARCHAR(20) NOT NULL CHECK (type IN ('ADD', 'REMOVE', 'EXTRA'))
-);
-
-
-
+    PRIMARY KEY (order_id, item_id)

@@ -1,7 +1,8 @@
 const ENDPOINT = "/menuItems"
 
 document.addEventListener('DOMContentLoaded', () => {
-
+  setupDetailsOuter();
+  setupFilterPanel();
   menuInit();
 
 });
@@ -28,11 +29,11 @@ async function checkPermissions() {
       case "ADMIN":
         hideAll(addToCartBtns);
         break;
+      case "CUSTOMER":
+        break;
       default:
-        document.body.innerHTML = accessDeniedText;
+        break;
     }
-  } else {
-    document.body.innerHTML = accessDeniedText;
   }
 }
 
@@ -57,7 +58,7 @@ async function loadMenu() {
 
     const addToCartButton = `
           <div class="item-hover-details">
-                  <button class="add-to-cart-btn" data-id="${item.id}">
+                  <button class="add-to-cart-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price} data-prepTime="${item.prepTime}">
                       <i class="fas fa-shopping-basket">Add to Cart</i>
                   </button>
           </div>
@@ -65,7 +66,7 @@ async function loadMenu() {
 
     const detailsButton = `
             <div class="item-hover-details">
-                <button class = "details-btn" data-id= "${item.id}">
+                <button class = "details-btn" data-id= "${item.id}" data-name="${item.name}">
                   <i class="details-query"> Details </i>
                 </button>
             </div>
@@ -109,6 +110,7 @@ async function loadMenu() {
   document.querySelectorAll(".details-btn").forEach(btn => {
     btn.addEventListener("click",async () => {
       const id = btn.dataset.id;
+      const name = btn.dataset.name;
 
       const response = await fetch(`/menuItem/${id}/nutrition`);
       if (!response.ok){
@@ -116,15 +118,28 @@ async function loadMenu() {
         return;
       }
       const info = await response.text();
-      alert(info);
+      
+      document.getElementById("details-title").textContent = name;
+      document.getElementById("details-content").textContent = info;
+      document.getElementById("details-outer").classList.remove("hidden");
     })
   })
-
+ 
   //Add To Cart Button logic
   document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
   btn.addEventListener("click", () => {
       const itemId = btn.dataset.id
-      addToCart(itemId)
+      const itemName = btn.dataset.name;
+      const itemPrice = parseFloat(btn.dataset.price);
+      const itemPrepTime = btn.dataset.prepTime;
+
+      addToCart({
+        id: itemId,
+        name: itemName,
+        price: itemPrice,
+        quantity: 1,
+        prepTime: itemPrepTime
+      });
   })
 })
 
@@ -136,11 +151,30 @@ async function menuInit(){
     await loadMenu();
     checkPermissions();
   } catch(err){
-    console.error("Initialisation failed");
+    console.error("Initialisation failed", err);
   }
 }
 
+// Details Button setup
+function setupDetailsOuter() {
+  document.getElementById("close-details").addEventListener("click", () => {
+    document.getElementById("details-outer").classList.add("hidden");
+  });
+
+  document.getElementById("details-outer").addEventListener("click", () => {
+    document.getElementById("details-outer").classList.add("hidden");
+  });
+
+  document.getElementById("details-box").addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+}
 
 
-
+// Filter button
+function setupFilterPanel() {
+  document.getElementById("filter-toggle-btn").addEventListener("click", () => {
+    document.getElementById("filter-panel").classList.toggle("hidden");
+  });
+}
 

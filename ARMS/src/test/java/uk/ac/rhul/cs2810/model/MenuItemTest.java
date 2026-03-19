@@ -20,6 +20,7 @@ public class MenuItemTest {
         "Main",     // Category
         1000,       // Calories
         10.99,      // Price
+        3.99,       // Cost
         20          // Preparation Time in minutes
     );
 
@@ -34,6 +35,7 @@ public class MenuItemTest {
     assertEquals("Main", item.getCategory());
     assertEquals(1000, item.getCalories());
     assertEquals(10.99, item.getPrice());
+    assertEquals(3.99, item.getCost());
     assertEquals(20, item.getPrepTime());
 
     assertEquals("wheat", allergen.getName());
@@ -127,6 +129,7 @@ public class MenuItemTest {
     testItem.setCategory("Side");
     testItem.setCalories(9999);
     testItem.setPrice(799.00);
+    testItem.setCost(50);
     testItem.setAvailable(false);
     testItem.setPrepTime(100);
 
@@ -135,6 +138,7 @@ public class MenuItemTest {
     assertEquals("Side", testItem.getCategory());
     assertEquals(9999, testItem.getCalories());
     assertEquals(799.00, testItem.getPrice());
+    assertEquals(50, testItem.getCost());
     assertEquals(false, testItem.isAvailable());
     assertEquals(100, testItem.getPrepTime());
   }
