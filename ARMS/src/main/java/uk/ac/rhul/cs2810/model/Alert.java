@@ -62,6 +62,18 @@ public class Alert {
     this.status = "Pending";
   }
 
+  /**
+   * Method to return the WaiterId from the table link.
+   *
+   * @return Long waiterId
+   */
+  public Long getWaiterId() {
+    if (table != null && table.getWaiter() != null) {
+      return table.getWaiter().getId();
+    }
+    return null;
+  }
+
   // Getters and Setters
 
   /**
