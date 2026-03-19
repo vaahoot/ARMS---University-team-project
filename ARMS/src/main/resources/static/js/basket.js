@@ -226,7 +226,7 @@ async function editItem(itemId){
 
 async function saveChanges(itemId){
   try{
-    const originalItem = basketData.find(item=> item.id == itemId && item.name == item.name);
+    const originalItem = basketData.find(item=> item.id == itemId);
     if (!originalItem){
       console.error("Item is not in basket");
       return;
@@ -238,7 +238,7 @@ async function saveChanges(itemId){
       
       const quantity = parseInt(element.querySelector('.ingredient-quantity').textContent);
       if (quantity > 0){
-        ingredientQuantities.push(`${quantity} x ${element.querySelector('.ingredient-name').textContent.split(':')[0]}`);
+        ingredientQuantities.push(`${quantity} ${element.querySelector('.ingredient-name').textContent.split(':')[0]}`);
       }
     });
 

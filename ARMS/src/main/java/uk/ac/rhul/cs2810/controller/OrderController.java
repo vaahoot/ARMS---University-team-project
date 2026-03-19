@@ -20,7 +20,6 @@ import uk.ac.rhul.cs2810.model.BasketItem;
 import uk.ac.rhul.cs2810.model.Customer;
 import uk.ac.rhul.cs2810.model.Ingredient;
 import uk.ac.rhul.cs2810.model.MenuItem;
-import uk.ac.rhul.cs2810.model.MenuItemRequest;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
 import uk.ac.rhul.cs2810.model.OrderStatus;
@@ -272,6 +271,18 @@ public class OrderController {
         orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("OrderItem not found"));
 
     return (float) order.calculateTotal();
+  }
+
+  /**
+   * Endpoint to create a new orderItem which is the same as the other but with a different name and
+   * ingredient combination.
+   *
+   * @param editedItem a requested MenuItem which is used to make the new one
+   * @return itemRepo with a new item added or a message explaining it already exists
+   */
+  @PostMapping("/saveEdited")
+  public Order saveEditedMenuItem(@RequestBody Long orderId, Long itemId) {
+    return null; /* todo */
   }
 }
 

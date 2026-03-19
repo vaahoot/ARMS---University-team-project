@@ -16,7 +16,6 @@ import uk.ac.rhul.cs2810.model.Allergen;
 import uk.ac.rhul.cs2810.model.DietaryTag;
 import uk.ac.rhul.cs2810.model.Ingredient;
 import uk.ac.rhul.cs2810.model.MenuItem;
-import uk.ac.rhul.cs2810.model.MenuItemRequest;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
 import uk.ac.rhul.cs2810.repository.AllergenRepository;
@@ -168,56 +167,6 @@ public class MenuItemController {
       }
     }
     return itemRepo.save(item);
-  }
-
-  /**
-   * Endpoint to create a new menuitem which is the same as the other but with a different name and
-   * ingredient combination.
-   *
-   * @param editedItem a requested MenuItem which is used to make the new one
-   * @return itemRepo with a new item added or a message explaining it already exists
-   */
-  @PostMapping("/saveEdited")
-  public OrderItem saveEditedMenuItem(@RequestBody MenuItemRequest request) {
-    List<MenuItem> existingItems = (List<MenuItem>) itemRepo.findAll();
-
-    Map<Long, Integer> newIngredientIds = request.getIngredientIds();
-
-    for (MenuItem item : existingItems) {
-      Set<Long> itemIngredientIds =
-          item.getIngredients().stream().map(Ingredient::getId).collect(Collectors.toSet());
-
-      if (!item.getName().equals(request.getName()) && itemIngredientIds.equals(newIngredientIds)) {
-        throw new RuntimeException(
-            "A menu item with this combination of ingredients already exists.");
-      }
-    }
-    MenuItem newItem = new MenuItem();
-    newItem.setName(request.getName());
-    newItem.setCategory(request.getCategory());
-    newItem.setCalories(request.getCalories());
-    newItem.setPrice(request.getPrice());
-    newItem.setCost(request.getCost());
-    newItem.setAvailable(request.isAvailable());
-    newItem.setPrepTime(request.getPrepTime());
-
-    for (Map.Entry<Long, Integer> entry : request.getIngredientIds().entrySet()) {
-      Long ingredientId = entry.getKey();
-      Integer quantity = entry.getValue();
-      Ingredient fullIngredient = ingredientRepo.findById(ingredientId)
-          .orElseThrow(() -> new RuntimeException("Ingredient not found"));
-      newItem.addIngredient(fullIngredient, quantity);
-    }
-
-    Order orderToSend = new Order();
-
-    for (Order order : orderRepo.findAll()) {
-      orderToSend = order;
-      break;
-    }
-    OrderItem savedItem = new OrderItem(orderToSend, newItem, 1);
-
-    return savedItem;
   }
 
 }
