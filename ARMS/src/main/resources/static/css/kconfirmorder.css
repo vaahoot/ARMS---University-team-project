@@ -4,7 +4,6 @@ html, body {
     box-sizing: border-box;
     font-family: 'PT Sans', sans-serif;
     height: 100%;
-     
 }
 
 body {
@@ -22,49 +21,49 @@ h1 {
     text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
 }
 
-
 .orders-container {
     display: flex;
-    flex-direction: column; 
+    flex-direction: column;
     gap: 20px;
     width: 90%;
     margin: 0 auto;
 }
 
-
 .order-card {
     display: flex;
     flex-direction: column;
     background-color: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(6px);  
+    backdrop-filter: blur(6px);
     color: white;
     border-radius: 15px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.5);
     padding: 20px;
     transition: transform 0.2s ease;
+    border-left: 4px solid transparent;
 }
 
 .order-card:hover {
     transform: translateY(-3px);
 }
 
+.order-card:has(.elapsed-time.delayed) {
+    border-left: 4px solid #c62828;
+}
 
 .order-info {
     display: flex;
     gap: 20px;
-    flex-wrap: wrap; 
+    flex-wrap: wrap;
     margin-bottom: 15px;
 }
 
-
 .order-box {
-    flex: 1; 
+    flex: 1;
     background-color: rgba(255, 255, 255, 0.05);
     border-radius: 10px;
     padding: 15px;
     text-align: center;
     border: 1px solid rgba(255, 255, 255, 0.381);
-    
 }
 
 .order-box .title {
@@ -79,7 +78,6 @@ h1 {
     color: #fff;
 }
 
-
 .order-summary ul {
     list-style-type: disc;
     padding-left: 20px;
@@ -88,14 +86,12 @@ h1 {
     font-size: 20px;
 }
 
-
 .order-buttons {
     display: flex;
     gap: 10px;
     justify-content: flex-end;
     flex-wrap: wrap;
 }
-
 
 button {
     padding: 10px 18px;
@@ -131,17 +127,24 @@ button:hover {
     transition: all 0.3s ease;
 }
 
-
 .order-status.confirmed {
-    background-color: #4CAF50; 
+    background-color: #4CAF50;
 }
-
 
 .order-status.unavailable {
-    background-color: #d62828; 
+    background-color: #d62828;
 }
 
-/*small screens we are doing*/
+.loading-msg,
+.no-orders-msg,
+.error-msg {
+    text-align: center;
+    color: white;
+    font-size: 2rem;
+    margin-top: 2rem;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.8);
+}
+
 @media (max-width: 768px) {
     .order-info {
         flex-direction: column;
