@@ -2,6 +2,7 @@ package uk.ac.rhul.cs2810.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -12,6 +13,7 @@ import uk.ac.rhul.cs2810.model.BasketItem;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
+import uk.ac.rhul.cs2810.model.OrderStatus;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
 
@@ -64,7 +66,7 @@ public class OrderController {
 
     List<OrderItem> items = order.getItems();
     for (OrderItem orderItem : items) {
-      BasketItem basketitem = new BasketItem(orderItem.getId().getItemId(),
+      BasketItem basketitem = new BasketItem(orderItem.getItem().getId(),
           orderItem.getItem().getName(), orderItem.getItem().getPrice(), orderItem.getQuantity());
       result.add(basketitem);
     }
@@ -147,4 +149,67 @@ public class OrderController {
 
     return (float) order.calculateTotal();
   }
+
+  /**
+   * Returns all orders with PENDING or SENT status for the kitchen confirmation view. Orders are
+   * sorted oldest-first so the most urgent orders appear at the top.
+   *
+   * @return list of pending and sent orders sorted by time placed
+   */
+  @GetMapping("/pending")
+  public List<Order> getPendingOrders() {
+    List<Order> pending = new ArrayList<>();
+
+    for (Order order : orderRepo.findAll()) {
+      if (order.getStatus() == OrderStatus.PENDING || order.getStatus() == OrderStatus.SENT) {
+        pending.add(order);
+      }
+    }
+
+    pending.sort((a, b) -> {
+      if (a.getOrderTime() == null)
+        return 1;
+      if (b.getOrderTime() == null)
+        return -1;
+      return a.getOrderTime().compareTo(b.getOrderTime());
+    });
+
+    return pending;
+  }
+
+  /**
+   * Confirms an order by setting its status to PREPARING. Called by kitchen staff when they begin
+   * preparing the order.
+   *
+   * @param orderId the id of the order to confirm
+   * @return the updated Order
+   * @throws RuntimeException if no order is found with the given id
+   */
+  @PutMapping("/{orderId}/confirm")
+  public Order confirmOrder(@PathVariable long orderId) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+
+    order.setStatus(OrderStatus.PREPARING);
+    return orderRepo.save(order);
+  }
+
+  /**
+   * Marks an order as CANCELLED when one or more items are unavailable. Called by kitchen staff
+   * when they cannot fulfil the order.
+   *
+   * @param orderId the id of the order to mark as unavailable
+   * @return the updated Order
+   * @throws RuntimeException if no order is found with the given id
+   */
+  @PutMapping("/{orderId}/unavailable")
+  public Order markOrderUnavailable(@PathVariable long orderId) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+
+    order.setStatus(OrderStatus.CANCELLED);
+    return orderRepo.save(order);
+  }
+
+
 }
