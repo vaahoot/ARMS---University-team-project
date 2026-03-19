@@ -13,6 +13,7 @@ async function checkAuthStatus() {
 
     loggedInState.style.display = "none";
     controlPanel.style.display = "none";
+    kitchenPanel.style.display = "none";
 
     if (savedUserString) {
         const user = JSON.parse(savedUserString);
@@ -27,7 +28,7 @@ async function checkAuthStatus() {
           case "CUSTOMER":
             break;
           case "KITCHEN":
-            basketIcon.style.display = "none";
+            kitchenPanel.style.display = "flex";
             break;
           case "WAITER":
             controlPanel.style.display = "flex";

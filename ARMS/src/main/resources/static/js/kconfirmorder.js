@@ -3,7 +3,7 @@ const TIMER_REFRESH_MS = 30000;
 let ordersCache = [];
 
 document.addEventListener('DOMContentLoaded', () => {
-  cheackPermissions();
+  checkPermissions();
   loadOrders();
   setInterval(loadOrders, 30000);
 });
@@ -26,7 +26,6 @@ function checkPermissions() {
     document.body.innerHTML = accessDeniedText;
   }
 }
-
 
 async function loadOrders() {
   const container = document.querySelector('.orders-container');
