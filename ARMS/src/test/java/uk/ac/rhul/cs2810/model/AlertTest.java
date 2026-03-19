@@ -51,4 +51,21 @@ public class AlertTest {
     assertEquals(true, alert.isResolved());
     assertNotEquals(null, alert.getTime());
   }
+
+  @Test
+  void getWaiterIdTest() {
+    Waiter waiter = new Waiter();
+    RestaurantTable table1 = new RestaurantTable(2, waiter);
+    Alert alert1 = new Alert(AlertType.CALL_WAITER, table1);
+
+    RestaurantTable table2 = new RestaurantTable();
+    Alert alert2 = new Alert(AlertType.CALL_WAITER, table2);
+
+    Alert alert3 = new Alert();
+
+    assertEquals(waiter.getId(), alert1.getWaiterId());
+    assertEquals(null, alert2.getWaiterId());
+    assertEquals(null, alert3.getWaiterId());
+    
+  }
 }
