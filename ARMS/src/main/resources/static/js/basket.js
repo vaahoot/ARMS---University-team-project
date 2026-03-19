@@ -38,6 +38,14 @@ basketItems = document.getElementById("basketItems");
   window.addEventListener("scroll", () => {
     if (dropdown.classList.contains("show")) positionDropdownRightScreen();
   });
+
+  //edit window close button
+  document.getElementById("close-edit").addEventListener("click", () => {
+    document.getElementById("edit-outer").classList.add("hidden");
+  });
+  document.getElementById("edit-box").addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
 }
 
 function loadBasket() {
@@ -132,6 +140,48 @@ function renderBasketItems(){
     });
 }
 
+async function editItem(itemId){
+  document.getElementById("edit-outer").classList.remove("hidden");
+  const content = document.getElementById("edit-content");
+  const itemNameHTML = document.getElementById("edit-name");
+
+
+  const editHTML = 
+  `<div class = "edit-flexbox"> 
+    <header class = "ingredient-name"> Ingredient </div>
+    <a class = "quantityBtn plus-btn" data-id="0" data-name="0" data-price="0" data-prepTime="0">   +   </a>   
+     |
+    <a class="quantityBtn minus-btn">   -   </a> 
+     |
+  </div>`
+
+  try{
+    const res = await fetch (`/menuItems/${itemId}/ingredients`);
+    if (!res.ok) throw new Error("Failed to fetch ingredients.");
+    const data = await res.json();
+    const items = data._embedded.ingredients;
+
+    for (const item of items){
+      const editHTML = 
+      `<div class = "edit-flexbox"> 
+        <header class = "ingredient-name"> ${item.name} : ${item.quantity} </div>
+        <a class = "editQuantityBtn plus-btn" data-id="${item.id}" data-name=${item.name} >   +   </a>   
+        |
+        <a class="editQuantityBtn minus-btn">   -   </a> 
+        
+      </div>`
+
+      itemNameHTML.innerHTML += editHTML;
+    }
+    console.log("ingredients shown!");
+  } catch (err){
+    console.log("Failed to retrive ingredients: " + err);
+  }
+}
+
+function saveChanges(item){
+  return //TODO
+}
 
 function addToCart(item){
   const existing = basketData.find(foundItem => foundItem.id == item.id);

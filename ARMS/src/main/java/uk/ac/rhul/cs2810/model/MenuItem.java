@@ -29,17 +29,19 @@ public class MenuItem {
   private boolean available;
 
   @ManyToMany()
-  @JoinTable(
-      name = "menu_item_allergen",
-      joinColumns = @JoinColumn(name = "item_id"),
-      inverseJoinColumns = @JoinColumn(name = "allergen_id")
-  )
+  @JoinTable(name = "menu_item_allergen", joinColumns = @JoinColumn(name = "item_id"),
+      inverseJoinColumns = @JoinColumn(name = "allergen_id"))
   private List<Allergen> allergens = new ArrayList<>();
 
   @ManyToMany()
   @JoinTable(name = "menu_item_dietary_tag", joinColumns = @JoinColumn(name = "item_id"),
       inverseJoinColumns = @JoinColumn(name = "tag_id"))
   private List<DietaryTag> dietaryTags = new ArrayList<>();
+
+  @ManyToMany()
+  @JoinTable(name = "menu_item_ingredient", joinColumns = @JoinColumn(name = "item_id"),
+      inverseJoinColumns = @JoinColumn(name = "ingredient_id"))
+  private List<Ingredient> ingredients = new ArrayList<>();
 
   private int prepTime;
 
@@ -61,7 +63,7 @@ public class MenuItem {
   public MenuItem(Long id, String name, String category, int calories, double price, int prepTime) {
     this(id, name, category, calories, price, 0.0, prepTime);
   }
-  
+
   /**
    * Constructor for MenuItem.
    *
@@ -73,8 +75,8 @@ public class MenuItem {
    * @param cost production cost of the item.
    * @param prepTime preparation time in minutes.
    */
-  public MenuItem(Long id, String name, String category, int calories, 
-      double price, double cost, int prepTime) {
+  public MenuItem(Long id, String name, String category, int calories, double price, double cost,
+      int prepTime) {
     this.id = id;
     this.name = name;
     this.category = category;
@@ -203,7 +205,19 @@ public class MenuItem {
     this.dietaryTags.add(tag);
   }
 
+  public void addIngredient(Ingredient ingredient) {
+    this.getIngredients().add(ingredient);
+  }
+
   public List<DietaryTag> getDietaryTags() {
     return this.dietaryTags;
+  }
+
+  public List<Ingredient> getIngredients() {
+    return ingredients;
+  }
+
+  public void setIngredients(List<Ingredient> ingredients) {
+    this.ingredients = ingredients;
   }
 }

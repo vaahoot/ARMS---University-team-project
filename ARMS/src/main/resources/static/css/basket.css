@@ -138,3 +138,56 @@
 .optionButton:hover {
     background: #1c291e;
 }
+
+/* Edit Popup*/
+#edit-outer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#edit-outer.hidden {
+  display: none;
+}
+
+#edit-box {
+  background: white;
+  width: 350px;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+#edit-content {
+  margin-top: 15px;
+  white-space: pre-line;
+}
+
+/* Edit Popup --> close button */
+#close-edit {
+  margin-top: 20px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #2c3e2f;
+  color: white;
+  cursor: pointer;
+}
+
+#close-edit:hover {
+  background: #3a5241;
+}
+
+.editQuantityBtn{
+    display:inline-block;
+    padding: 8px;
+    text-decoration: none;
+    cursor:pointer; 
+}

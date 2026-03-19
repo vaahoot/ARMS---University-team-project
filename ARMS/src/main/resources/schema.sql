@@ -30,6 +30,7 @@ CREATE TABLE ingredient (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     unit VARCHAR(20),
+    quantity INT DEFAULT 1,
     stock_quantity DECIMAL(10, 2) DEFAULT 0.00,
     is_allergen BOOLEAN DEFAULT FALSE
 );
@@ -104,7 +105,7 @@ CREATE TABLE restaurant_order (
 CREATE TABLE menu_item_ingredient (
     item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
     ingredient_id INT REFERENCES ingredient(id) ON DELETE CASCADE,
-    quantity_required DECIMAL(10, 2) NOT NULL,
+    quantity_required DECIMAL(10, 2) DEFAULT NULL,
     PRIMARY KEY (item_id, ingredient_id)
 );
 

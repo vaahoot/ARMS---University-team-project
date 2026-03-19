@@ -5,12 +5,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.model.Allergen;
 import uk.ac.rhul.cs2810.model.DietaryTag;
+import uk.ac.rhul.cs2810.model.Ingredient;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.repository.AllergenRepository;
 import uk.ac.rhul.cs2810.repository.DietaryTagRepository;
+import uk.ac.rhul.cs2810.repository.IngredientRepository;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 
 /**
@@ -21,6 +24,7 @@ import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 public class MenuItemController {
 
   private final MenuItemRepository itemRepo;
+  private final IngredientRepository ingredientRepo;
   private final AllergenRepository allergenRepo;
   private final DietaryTagRepository tagRepo;
 
@@ -29,13 +33,15 @@ public class MenuItemController {
    *
    * @param itemRepo item repository
    * @param allergenRepo allergen repository
+   * @param ingredientRepo ingredient repository
    * @param tagRepo dietary tag repository
    */
   public MenuItemController(MenuItemRepository itemRepo, AllergenRepository allergenRepo,
-      DietaryTagRepository tagRepo) {
+      DietaryTagRepository tagRepo, IngredientRepository ingredientRepo) {
     this.itemRepo = itemRepo;
     this.allergenRepo = allergenRepo;
     this.tagRepo = tagRepo;
+    this.ingredientRepo = ingredientRepo;
   }
 
   /**
@@ -105,4 +111,51 @@ public class MenuItemController {
     return "Calories: " + item.getCalories() + "\nAllergens: " + allergens + "\nDietary Tags: "
         + dietaryTags;
   }
+
+  /**
+   * Endpoint to add an ingredient to a menuitem.
+   *
+   * @param itemId of the menuitem
+   * @param ingredientId id of the ingredient
+   * @param quantity int value of how many ingredients to add
+   * @return MenuItem containing the new ingredient
+   */
+  @PutMapping("/{itemId}/addIngredient/{ingredientId}")
+  public MenuItem addIngredientToItem(@PathVariable Long itemId, @PathVariable Long ingredientId,
+      @RequestParam double quantity) {
+    MenuItem item =
+        itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
+
+    Ingredient ingredient = ingredientRepo.findById(ingredientId)
+        .orElseThrow(() -> new RuntimeException("Ingredient not found"));
+
+    item.addIngredient(ingredient);
+
+    return itemRepo.save(item);
+  }
+
+  /**
+   * Endpoint to alter the quantity of an ingredient.
+   *
+   * @param itemId the menuitem id
+   * @param ingredientId the ingredients id
+   * @param quantity of which we alter the ingredient count by
+   * @return MenuItem repo with updated quantity value
+   */
+  @PutMapping("/{itemId}/alterQuantity/{ingredientId}/{quantity}")
+  public MenuItem alterIngredientQuantity(@PathVariable Long itemId,
+      @PathVariable Long ingredientId, @PathVariable int quantity) {
+    MenuItem item =
+        itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
+    Ingredient ingredient = ingredientRepo.findById(ingredientId)
+        .orElseThrow(() -> new RuntimeException("Ingredient not found"));
+
+    for (Ingredient ingredientToFind : item.getIngredients()) {
+      if (ingredientToFind.equals(ingredient)) {
+        ingredient.setQuantity(ingredient.getQuantity() + quantity);
+      }
+    }
+    return itemRepo.save(item);
+  }
+
 }
