@@ -125,5 +125,6 @@ CREATE TABLE order_item (
     order_id INT REFERENCES restaurant_order(id) ON DELETE CASCADE,
     item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
     quantity INT NOT NULL DEFAULT 1,
+    notes VARCHAR(255) DEFAULT 'none',
     PRIMARY KEY (order_id, item_id)
 );
