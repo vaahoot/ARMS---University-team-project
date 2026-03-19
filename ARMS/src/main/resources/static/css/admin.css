@@ -10,7 +10,7 @@
   --btn-hover: #3a853e;
   --role-admin-bg: #EBF4FF;   --role-admin-text: #3182CE;
   --role-waiter-bg: #F0FFF4;  --role-waiter-text: #38A169;
-  --role-kitchen-bg: #FFFFF0; --role-kitchen-text: #D69E2E;
+  --role-kitchen-bg: #FFEDD5; --role-kitchen-text: #C2410C;
   --role-manager-bg: #FFF5F5;--role-manager-text: #E53E3E;
 }
 
@@ -19,9 +19,13 @@
   padding: 0;
 }
 
+#adminPanel {
+  display: none !important;
+}
+
 .admin-panel {
   background-color: var(--card-bg);
-  max-width: 900px;
+  max-width: 70%;
   margin: 0 auto 40px auto;
   padding: 30px;
   border-radius: var(--radius-md);
@@ -41,6 +45,7 @@
 table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
 }
 
 thead th {
@@ -52,6 +57,11 @@ thead th {
   padding: 15px 10px;
   border-bottom: 2px solid var(--border-light);
 }
+
+thead th:nth-child(1) { width: 10%; }
+thead th:nth-child(2) { width: 30%; }
+thead th:nth-child(3) { width: 20%; }
+thead th:nth-child(4) { width: 15%; }
 
 tbody td {
   padding: 15px 10px;

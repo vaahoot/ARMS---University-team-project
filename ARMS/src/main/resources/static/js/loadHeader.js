@@ -2,9 +2,10 @@ const currentPage = window.location.pathname.split('/').pop();
 
 function checkAuthStatus() {
     const loginBtn = document.getElementById("loginBtn");
-    const loggedInState = document.getElementById("loggedInState");
+    const greeting = document.getElementById("greeting");
     const userNameDisplay = document.getElementById("userNameDisplay");
     const controlPanel = document.getElementById("controlPanel");
+    const adminPanel = document.getElementById("adminPanel");
     const kitchenPanel = document.getElementById("kitchenPanel");
     const basketIcon = document.getElementById("basketIcon");
     const basketDropdown = document.getElementById("dropdown");
@@ -13,16 +14,17 @@ function checkAuthStatus() {
     const savedUserString = localStorage.getItem("current_user");
     let user;
 
-    loggedInState.style.display = "none";
+    loginBtn.style.display = "none";
+    greeting.style.display = "none";
     controlPanel.style.display = "none";
+    adminPanel.style.display = "none";
     kitchenPanel.style.display = "none";
     alertBell.style.display = "none";
 
     if (savedUserString) {
         const user = JSON.parse(savedUserString);
 
-        loginBtn.style.display = "none";
-        loggedInState.style.display = "flex";
+        greeting.style.display = "flex";
 
         firstName = user.name.split(' ')[0];
         userNameDisplay.textContent = `Hello, ${firstName}`;
@@ -38,14 +40,13 @@ function checkAuthStatus() {
             alertBell.style.display = "flex";
             break;
           case "ADMIN":
-            controlPanel.style.display = "flex"; // this will later be changed to an admin panel with more controls.
-            alertBell.style.display = "flex";
+            adminPanel.style.display = "flex";
+            kitchenPanel.style.display = "flex";
             break;
         }
 
     } else {
-        loginBtn.style.display = "block";
-        loggedInState.style.display = "none";
+        loginBtn.style.display = "flex";
     }
 }
 
