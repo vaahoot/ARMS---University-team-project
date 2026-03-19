@@ -7,12 +7,14 @@ async function checkAuthStatus() {
     const controlPanel = document.getElementById("controlPanel");
     const basketIcon = document.getElementById("basketIcon");
     const basketDropdown = document.getElementById("dropdown");
+    const alertBell = document.getElementById("alertBell");
 
     const savedUserString = localStorage.getItem("current_user");
     let user;
 
     loggedInState.style.display = "none";
     controlPanel.style.display = "none";
+    alertBell.style.display = "none";
 
     if (savedUserString) {
         const user = JSON.parse(savedUserString);
@@ -31,6 +33,7 @@ async function checkAuthStatus() {
             break;
           case "WAITER":
             controlPanel.style.display = "flex";
+            alertBell.style.display = "flex";
             break;
           case "MANAGER":
             controlPanel.style.display = "flex";
