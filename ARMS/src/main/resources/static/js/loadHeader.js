@@ -36,6 +36,7 @@ async function checkAuthStatus() {
             controlPanel.style.display = "flex";
             controlPanel.textContent = "Manager Panel";
             controlPanel.parentElement.href = "manager-dashboard.html";
+            basketIcon.style.display = "flex";
             break;
         }
 
