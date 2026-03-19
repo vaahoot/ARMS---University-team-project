@@ -210,12 +210,12 @@ async function saveChanges(itemId){
 
     const name = data.name + " (Edited)";
 
-    const editedIngredients = Array.from(document.querySelectorAll('.edit-flexbox')).map(element => {
-    return {
-      id: parseInt(element.dataset.id),
-      quantity: parseInt(element.querySelector('.ingredient-quantity').textContent)
-    };
-  });
+    const ingredientQuantities = {};
+    document.querySelectorAll('.edit-flexbox').forEach(element => {
+      const id = parseInt(element.dataset.id);
+      const quantity = parseInt(element.querySelector('.ingredient-quantity').textContent);
+      ingredientQuantities[id] = quantity;
+    })
 
     const uploadData = {
       name: name,
@@ -224,11 +224,8 @@ async function saveChanges(itemId){
       price : data.price,
       cost : data.cost,
       available : data.available,
-      allergens : data.allergens,
-      dietaryTags : data.dietaryTags,
-      ingredients: editedIngredients,
       prepTime : data.prepTime,
-      nutritionalInfo : data.nutritionalInfo,
+      ingredientIds: ingredientQuantities
     }
       console.log("copying data..");
 
@@ -238,8 +235,10 @@ async function saveChanges(itemId){
       body: JSON.stringify(uploadData)
     });
       
-    if (!upload.ok) throw new Error("Failed to fetch menuitem.");
+    if (!upload.ok) throw new Error("Failed to create new MenuItem");
     const result = await upload.json();
+    removeFromBasket(itemId,1);
+    addToCart(result);
     document.getElementById("edit-outer").classList.add("hidden");
 
   } catch (err){

@@ -205,8 +205,12 @@ public class MenuItem {
     this.dietaryTags.add(tag);
   }
 
-  public void addIngredient(Ingredient ingredient) {
+  public void addIngredient(Ingredient ingredient, int quantity) {
+    if (this.getIngredients().contains(ingredient)) {
+      ingredient.setQuantity(ingredient.getQuantity() + quantity);
+    }
     this.getIngredients().add(ingredient);
+    ingredient.setQuantity(ingredient.getQuantity() + quantity);
   }
 
   public List<DietaryTag> getDietaryTags() {

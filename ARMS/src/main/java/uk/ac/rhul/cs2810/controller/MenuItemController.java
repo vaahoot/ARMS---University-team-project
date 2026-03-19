@@ -1,6 +1,7 @@
 package uk.ac.rhul.cs2810.controller;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,10 +16,14 @@ import uk.ac.rhul.cs2810.model.Allergen;
 import uk.ac.rhul.cs2810.model.DietaryTag;
 import uk.ac.rhul.cs2810.model.Ingredient;
 import uk.ac.rhul.cs2810.model.MenuItem;
+import uk.ac.rhul.cs2810.model.MenuItemRequest;
+import uk.ac.rhul.cs2810.model.Order;
+import uk.ac.rhul.cs2810.model.OrderItem;
 import uk.ac.rhul.cs2810.repository.AllergenRepository;
 import uk.ac.rhul.cs2810.repository.DietaryTagRepository;
 import uk.ac.rhul.cs2810.repository.IngredientRepository;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
+import uk.ac.rhul.cs2810.repository.OrderRepository;
 
 /**
  * Controller for /menuItem endpoint to add allergens and dietaryTags.
@@ -28,6 +33,7 @@ import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 public class MenuItemController {
 
   private final MenuItemRepository itemRepo;
+  private final OrderRepository orderRepo;
   private final IngredientRepository ingredientRepo;
   private final AllergenRepository allergenRepo;
   private final DietaryTagRepository tagRepo;
@@ -41,11 +47,13 @@ public class MenuItemController {
    * @param tagRepo dietary tag repository
    */
   public MenuItemController(MenuItemRepository itemRepo, AllergenRepository allergenRepo,
-      DietaryTagRepository tagRepo, IngredientRepository ingredientRepo) {
+      DietaryTagRepository tagRepo, IngredientRepository ingredientRepo,
+      OrderRepository orderRepo) {
     this.itemRepo = itemRepo;
     this.allergenRepo = allergenRepo;
     this.tagRepo = tagRepo;
     this.ingredientRepo = ingredientRepo;
+    this.orderRepo = orderRepo;
   }
 
   /**
@@ -126,14 +134,14 @@ public class MenuItemController {
    */
   @PutMapping("/{itemId}/addIngredient/{ingredientId}/{quantity}")
   public MenuItem addIngredientToItem(@PathVariable Long itemId, @PathVariable Long ingredientId,
-      @PathVariable double quantity) {
+      @PathVariable int quantity) {
     MenuItem item =
         itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
 
     Ingredient ingredient = ingredientRepo.findById(ingredientId)
         .orElseThrow(() -> new RuntimeException("Ingredient not found"));
 
-    item.addIngredient(ingredient);
+    item.addIngredient(ingredient, quantity);
 
     return itemRepo.save(item);
   }
@@ -170,38 +178,44 @@ public class MenuItemController {
    * @return itemRepo with a new item added or a message explaining it already exists
    */
   @PostMapping("/saveEdited")
-  public MenuItem saveEditedMenuItem(@RequestBody MenuItem editedItem) {
+  public OrderItem saveEditedMenuItem(@RequestBody MenuItemRequest request) {
     List<MenuItem> existingItems = (List<MenuItem>) itemRepo.findAll();
 
-    Set<Long> editedIngredientIds =
-        editedItem.getIngredients().stream().map(Ingredient::getId).collect(Collectors.toSet());
+    Map<Long, Integer> newIngredientIds = request.getIngredientIds();
 
     for (MenuItem item : existingItems) {
       Set<Long> itemIngredientIds =
           item.getIngredients().stream().map(Ingredient::getId).collect(Collectors.toSet());
 
-      if (!item.getName().equals(editedItem.getName())
-          && itemIngredientIds.equals(editedIngredientIds)) {
+      if (!item.getName().equals(request.getName()) && itemIngredientIds.equals(newIngredientIds)) {
         throw new RuntimeException(
             "A menu item with this combination of ingredients already exists.");
       }
     }
     MenuItem newItem = new MenuItem();
-    newItem.setName(editedItem.getName());
-    newItem.setCategory(editedItem.getCategory());
-    newItem.setCalories(editedItem.getCalories());
-    newItem.setPrice(editedItem.getPrice());
-    newItem.setCost(editedItem.getCost());
-    newItem.setAvailable(editedItem.isAvailable());
-    newItem.setPrepTime(editedItem.getPrepTime());
+    newItem.setName(request.getName());
+    newItem.setCategory(request.getCategory());
+    newItem.setCalories(request.getCalories());
+    newItem.setPrice(request.getPrice());
+    newItem.setCost(request.getCost());
+    newItem.setAvailable(request.isAvailable());
+    newItem.setPrepTime(request.getPrepTime());
 
-    for (Ingredient ingredient : editedItem.getIngredients()) {
-      Ingredient fullIngredient = ingredientRepo.findById(ingredient.getId())
+    for (Map.Entry<Long, Integer> entry : request.getIngredientIds().entrySet()) {
+      Long ingredientId = entry.getKey();
+      Integer quantity = entry.getValue();
+      Ingredient fullIngredient = ingredientRepo.findById(ingredientId)
           .orElseThrow(() -> new RuntimeException("Ingredient not found"));
-      newItem.addIngredient(fullIngredient);
+      newItem.addIngredient(fullIngredient, quantity);
     }
 
-    MenuItem savedItem = itemRepo.save(newItem);
+    Order orderToSend = new Order();
+
+    for (Order order : orderRepo.findAll()) {
+      orderToSend = order;
+      break;
+    }
+    OrderItem savedItem = new OrderItem(orderToSend, newItem, 1);
 
     return savedItem;
   }

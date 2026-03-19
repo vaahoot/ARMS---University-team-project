@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,12 +18,15 @@ import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 import uk.ac.rhul.cs2810.model.BasketItem;
 import uk.ac.rhul.cs2810.model.Customer;
+import uk.ac.rhul.cs2810.model.Ingredient;
 import uk.ac.rhul.cs2810.model.MenuItem;
+import uk.ac.rhul.cs2810.model.MenuItemRequest;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
 import uk.ac.rhul.cs2810.model.OrderStatus;
 import uk.ac.rhul.cs2810.model.RestaurantTable;
 import uk.ac.rhul.cs2810.repository.CustomerRepository;
+import uk.ac.rhul.cs2810.repository.IngredientRepository;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
 import uk.ac.rhul.cs2810.repository.RestaurantTableRepository;
@@ -37,6 +42,7 @@ public class OrderController {
   private final OrderRepository orderRepo;
   private final RestaurantTableRepository tableRepo;
   private final CustomerRepository customerRepo;
+  private final IngredientRepository ingredientRepo;
 
   /**
    * Constructor for the controller.
@@ -45,11 +51,13 @@ public class OrderController {
    * @param orderRepo order repository
    */
   public OrderController(MenuItemRepository itemRepo, OrderRepository orderRepo,
-      RestaurantTableRepository tableRepo, CustomerRepository customerRepo) {
+      RestaurantTableRepository tableRepo, CustomerRepository customerRepo,
+      IngredientRepository ingredientRepo) {
     this.itemRepo = itemRepo;
     this.orderRepo = orderRepo;
     this.tableRepo = tableRepo;
     this.customerRepo = customerRepo;
+    this.ingredientRepo = ingredientRepo;
   }
 
   /**
