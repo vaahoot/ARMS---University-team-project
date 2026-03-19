@@ -143,8 +143,9 @@ function renderBasketItems(){
 async function editItem(itemId){
   const edittedItem = itemId;
   document.getElementById("edit-outer").classList.remove("hidden");
-  const content = document.getElementById("edit-content");
+  const contentHTML = document.getElementById("edit-content");
   const itemNameHTML = document.getElementById("edit-name");
+  contentHTML.innerHTML = ``;
   itemNameHTML.innerHTML = ``;
 
   count = 0;
@@ -159,15 +160,15 @@ async function editItem(itemId){
       count ++;
       const editHTML = 
       `<div class="edit-flexbox" data-id="${item.id}"> 
-        <header class="ingredient-name">
+        <span class="ingredient-name">
           ${item.name} : <span class="ingredient-quantity">${item.quantity}</span>
-        </header>
+        </span>
         <a class="editQuantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}"> + </a>   
         |
         <a class="editQuantityBtn minus-btn" data-id="${item.id}" data-name="${item.name}"> - </a> 
       </div>`;
 
-      itemNameHTML.innerHTML += editHTML;
+      contentHTML.innerHTML += editHTML;
     }
 
     //set listeners for the + and - buttons

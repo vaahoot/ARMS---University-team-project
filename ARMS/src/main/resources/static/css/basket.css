@@ -153,6 +153,15 @@
   align-items: center;
 }
 
+.edit-flexbox{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: top;
+    width: 100%;
+    gap: 20px;
+}
+
 #edit-outer.hidden {
   display: none;
 }
@@ -166,8 +175,10 @@
 }
 
 #edit-content {
-  margin-top: 15px;
-  white-space: pre-line;
+    margin-top: 15px;
+    font-weight: auto;
+    white-space: pre-line;
+    padding: 8px;
 }
 
 /* Edit Popup --> close button */
@@ -187,6 +198,7 @@
 
 .editQuantityBtn{
     display:inline-block;
+    margin-top: 10px;
     padding: 8px;
     text-decoration: none;
     cursor:pointer; 
