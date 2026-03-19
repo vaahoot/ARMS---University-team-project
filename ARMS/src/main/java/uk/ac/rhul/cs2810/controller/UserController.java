@@ -121,7 +121,7 @@ public class UserController {
   /**
    * Endpoint to change user permissions.
    *
-   * @param useruserId of the user.
+   * @param userId of the user.
    * @param body request body.
    */
   @PostMapping("/changeRole/{userId}")
