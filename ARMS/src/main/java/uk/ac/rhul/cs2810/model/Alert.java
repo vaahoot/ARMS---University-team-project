@@ -29,7 +29,7 @@ public class Alert {
   @Column(name = "type", length = 50)
   private AlertType type;
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne
   @JoinColumn(name = "table_id", nullable = false)
   private RestaurantTable table;
 
