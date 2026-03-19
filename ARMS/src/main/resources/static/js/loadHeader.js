@@ -172,6 +172,7 @@ async function initializeHeaderModals() {
     userExists = await checkUserWithBackend(user);
     if (!userExists) {
       localStorage.removeItem("current_user");
+      window.location.href = "index.html"
     }
   }
   checkAuthStatus();

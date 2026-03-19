@@ -1,6 +1,5 @@
 package uk.ac.rhul.cs2810.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -20,7 +19,6 @@ public class RestaurantTable {
 
   @ManyToOne
   @JoinColumn(name = "assigned_waiter_id")
-  @JsonIgnore
   private Waiter waiter;
 
   /**
