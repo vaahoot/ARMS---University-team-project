@@ -26,10 +26,8 @@ async function checkPermissions() {
       case "WAITER":
         hideAll(addToCartBtns);
         break;
-      case "ADMIN":
-        hideAll(addToCartBtns);
-        break;
       case "CUSTOMER":
+      case "ADMIN":
         break;
       default:
         break;
