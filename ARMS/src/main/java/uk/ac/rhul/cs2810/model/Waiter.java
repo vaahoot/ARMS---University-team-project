@@ -6,6 +6,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 
 /**
@@ -14,6 +15,7 @@ import java.util.List;
 @Entity
 @Table(name = "waiter")
 public class Waiter extends Staff {
+  @JsonIgnore
   @OneToMany(mappedBy = "waiter")
   private List<Order> readyOrders = new ArrayList<Order>();
   @OneToMany(mappedBy = "waiter")
