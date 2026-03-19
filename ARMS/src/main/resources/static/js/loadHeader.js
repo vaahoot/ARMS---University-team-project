@@ -32,11 +32,14 @@ async function checkAuthStatus() {
           case "WAITER":
             controlPanel.style.display = "flex";
             break;
-          case "ADMIN":
+          case "MANAGER":
             controlPanel.style.display = "flex";
             controlPanel.textContent = "Manager Panel";
             controlPanel.parentElement.href = "manager-dashboard.html";
             basketIcon.style.display = "flex";
+            break;
+          case "ADMIN":
+            // Reserved for future admin panel — no nav changes for now
             break;
         }
 
@@ -100,7 +103,7 @@ async function handleLogin(email, password) {
     alert(`Welcome, ${userData.name}`);
 
     switch(userData.permissions) {
-      case "ADMIN":
+      case "MANAGER":
         window.location.href = "manager-dashboard.html";
         break;
       case "WAITER":
@@ -108,6 +111,10 @@ async function handleLogin(email, password) {
         break;
       case "KITCHEN":
         window.location.href = "kitchen.html";
+        break;
+      case "ADMIN":
+        // Reserved for future admin panel
+        checkAuthStatus();
         break;
       default:
         checkAuthStatus();

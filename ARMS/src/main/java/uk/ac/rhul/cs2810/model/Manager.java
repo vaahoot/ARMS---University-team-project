@@ -22,6 +22,7 @@ public class Manager extends Staff {
    */
   public Manager() {
     super();
+    this.setPermissions(UserStatus.MANAGER);
   }
 
   /**
@@ -32,6 +33,7 @@ public class Manager extends Staff {
    */
   public Manager(String name, boolean isWorking) {
     super(name, isWorking);
+    this.setPermissions(UserStatus.MANAGER);
   }
 
   /**
@@ -43,6 +45,7 @@ public class Manager extends Staff {
    */
   public Manager(Long id, String name, boolean isWorking) {
     super(id, name, isWorking);
+    this.setPermissions(UserStatus.MANAGER);
   }
 
   // ── Menu management ────────────────────────────────────────────────────────
@@ -284,5 +287,4 @@ public class Manager extends Staff {
   public double getWaiterSales(Waiter waiter, List<Order> allOrders) {
     return getTotalSales(getOrdersByWaiter(waiter, allOrders));
   }
-
 }
