@@ -4,7 +4,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,6 +31,9 @@ public class UserController {
 
   @Autowired
   private PasswordEncoder passwordEncoder;
+
+  @Autowired
+  private JdbcTemplate jdbcTemplate;
 
   /**
    * Constructor for the controller.
@@ -109,7 +114,53 @@ public class UserController {
     if (passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
       return ResponseEntity.ok(user);
     } else {
-      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("InvaluserId credentials");
+    }
+  }
+
+  /**
+   * Endpoint to change user permissions.
+   *
+   * @param userId of the user.
+   * @param body request body.
+   */
+  @PostMapping("/changeRole/{userId}")
+  public ResponseEntity<?> changeRole(
+      @PathVariable Long userId,
+      @RequestBody Map<String, String> body) {
+
+    String newPermission = body.get("permissions");
+
+    try {
+      jdbcTemplate.update("UPDATE users SET permissions = ? WHERE id = ?", newPermission, userId);
+
+      jdbcTemplate.update("DELETE FROM waiter WHERE user_id = ?", userId);
+      jdbcTemplate.update("DELETE FROM kitchen_staff WHERE user_id = ?", userId);
+      jdbcTemplate.update("DELETE FROM staff WHERE user_id = ?", userId);
+      jdbcTemplate.update("DELETE FROM customer WHERE user_id = ?", userId);
+
+      switch (newPermission) {
+        case "WAITER":
+          jdbcTemplate.update("INSERT INTO staff (user_id) VALUES (?)", userId);
+          jdbcTemplate.update("INSERT INTO waiter (user_id) VALUES (?)", userId);
+          break;
+        case "KITCHEN":
+          jdbcTemplate.update("INSERT INTO staff (user_id) VALUES (?)", userId);
+          jdbcTemplate.update("INSERT INTO kitchen_staff (user_id) VALUES (?)", userId);
+          break;
+        case "CUSTOMER":
+          jdbcTemplate.update("INSERT INTO customer (user_id) VALUES (?)", userId);
+          break;
+        case "ADMIN":
+          jdbcTemplate.update("INSERT INTO staff (user_id) VALUES (?)", userId);
+          break;
+        default:
+          return ResponseEntity.badRequest().body(Map.of("error", "Invalid role"));
+      }
+
+      return ResponseEntity.ok(Map.of("message", "Role updated successfully"));
+    } catch (Exception e) {
+      return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage()));
     }
   }
 }
