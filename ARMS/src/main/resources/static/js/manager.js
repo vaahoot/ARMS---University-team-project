@@ -14,11 +14,11 @@ const LOAD_URL   = '/menuItem/all';
 const CREATE_URL = '/menuItem/create';
 const MIN_MARGIN = 0.60;
 
-// ── State ──────────────────────────────────────────────────────────
+// ── State
 let allItems = [];
 let editingItemId = null;
 
-// ── DOM References ─────────────────────────────────────────────────
+// ── DOM References 
 const containers = {
   Starter: document.getElementById('starters-container'),
   Main:    document.getElementById('mains-container'),
@@ -37,7 +37,7 @@ const marginBanner      = document.getElementById('margin-warning-banner');
 const marginBannerText  = document.getElementById('margin-warning-text');
 const notification      = document.getElementById('manager-notification');
 
-// ── Helpers ────────────────────────────────────────────────────────
+// ── Helpers
 function calcMargin(price, cost) {
   if (!price || price <= 0) return null;
   return (price - cost) / price;
@@ -66,7 +66,7 @@ function showNotification(msg, isError) {
   setTimeout(function() { notification.classList.add('hidden'); }, 3000);
 }
 
-// ── Render ─────────────────────────────────────────────────────────
+// ── Render
 function clearContainers() {
   Object.values(containers).forEach(function(c) { if (c) c.innerHTML = ''; });
 }
@@ -143,7 +143,7 @@ function checkMarginWarnings(items) {
   }
 }
 
-// ── Modal: Open / Close ────────────────────────────────────────────
+// ── Modal: Open / Close 
 function openEditModal(item) {
   editingItemId = item.id;
   modalTitle.textContent = 'Edit Item';
@@ -178,7 +178,7 @@ function closeItemModal() {
   modalError.classList.add('hidden');
 }
 
-// ── Live Margin Indicator ──────────────────────────────────────────
+// ── Live Margin Indicator
 function updateMarginIndicator() {
   var price = parseFloat(document.getElementById('field-price').value);
   var cost  = parseFloat(document.getElementById('field-cost').value);
@@ -190,7 +190,7 @@ function updateMarginIndicator() {
 document.getElementById('field-price').addEventListener('input', updateMarginIndicator);
 document.getElementById('field-cost').addEventListener('input', updateMarginIndicator);
 
-// ── Save Item ──────────────────────────────────────────────────────
+// ── Save Item 
 itemForm.addEventListener('submit', function(e) {
   e.preventDefault();
   modalError.classList.add('hidden');
@@ -244,7 +244,7 @@ itemForm.addEventListener('submit', function(e) {
   });
 });
 
-// ── Delete Item ────────────────────────────────────────────────────
+// ── Delete Item 
 deleteBtn.addEventListener('click', function() {
   if (!editingItemId) return;
   var item = allItems.find(function(i) { return i.id === editingItemId; });
@@ -263,7 +263,7 @@ deleteBtn.addEventListener('click', function() {
   });
 });
 
-// ── Margin Audit ───────────────────────────────────────────────────
+// ── Margin Audit
 document.getElementById('auditBtn').addEventListener('click', function() {
   openAuditModal();
 });
@@ -320,7 +320,7 @@ function openAuditModal() {
   auditContent.innerHTML = html;
 }
 
-// ── Load Menu ──────────────────────────────────────────────────────
+// ── Load Menu
 function loadMenu() {
   fetch(LOAD_URL)
   .then(function(res) {
@@ -336,7 +336,7 @@ function loadMenu() {
   });
 }
 
-// ── Button Listeners ───────────────────────────────────────────────
+// ── Button Listeners
 document.getElementById('addItemBtn').addEventListener('click', openAddModal);
 document.getElementById('modalCloseBtn').addEventListener('click', closeItemModal);
 
@@ -344,5 +344,5 @@ itemModalOverlay.addEventListener('click', function(e) {
   if (e.target === itemModalOverlay) closeItemModal();
 });
 
-// ── Init ───────────────────────────────────────────────────────────
+// ── Init
 loadMenu();

@@ -13,7 +13,6 @@
 
 var REFRESH_INTERVAL = 30000;
 
-// ── Notification ───────────────────────────────────────────────────
 function showNotification(msg) {
   var n = document.getElementById('manager-notification');
   n.textContent = msg;
@@ -21,13 +20,11 @@ function showNotification(msg) {
   setTimeout(function() { n.classList.add('hidden'); }, 3000);
 }
 
-// ── KPI Updates ────────────────────────────────────────────────────
 function setKpi(id, value) {
   var el = document.getElementById(id);
   if (el) el.textContent = value;
 }
 
-// ── Tables Panel ───────────────────────────────────────────────────
 function renderTables(tables) {
   var grid = document.getElementById('table-grid');
   if (!tables || tables.length === 0) {
@@ -56,7 +53,6 @@ function renderTables(tables) {
   setKpi('kpi-active-tables', activeTables);
 }
 
-// ── Alerts Panel ───────────────────────────────────────────────────
 function alertIcon(type) {
   if (!type) return '<i class="fas fa-info-circle alert-icon"></i>';
   var t = type.toUpperCase();
@@ -111,7 +107,6 @@ function renderAlerts(alerts) {
   list.innerHTML = html;
 }
 
-// ── Orders Pipeline Panel ──────────────────────────────────────────
 var PIPELINE_STATUSES = [
   { key: 'PENDING',   label: 'Pending',   dot: 'dot-pending' },
   { key: 'SENT',      label: 'Sent',      dot: 'dot-sent' },
@@ -155,7 +150,6 @@ function renderOrders(summary) {
   pipeline.innerHTML = html;
 }
 
-// ── Staff Panel ────────────────────────────────────────────────────
 function initials(name) {
   if (!name) return '?';
   var parts = name.trim().split(' ');
@@ -186,7 +180,6 @@ function renderStaff(staff) {
   list.innerHTML = html;
 }
 
-// ── Fetch All Dashboard Data ───────────────────────────────────────
 function loadDashboard() {
   // Tables
   fetch('/manager/tables')
@@ -225,7 +218,7 @@ function loadDashboard() {
   });
 }
 
-// ── Init ───────────────────────────────────────────────────────────
+// ── Init
 document.getElementById('refreshBtn').addEventListener('click', function() {
   loadDashboard();
   showNotification('Dashboard refreshed.');
