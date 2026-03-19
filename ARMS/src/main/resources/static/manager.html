@@ -94,6 +94,9 @@
           <div class="form-group">
             <label for="field-price">Price (£)</label>
             <input type="number" id="field-price" step="0.01" min="0" placeholder="0.00" required>
+            <button type="button" id="setMinPriceBtn" style="margin-top:6px;background:none;border:1px solid #bdc3c7;padding:4px 12px;border-radius:4px;color:#7f8c8d;cursor:pointer;font-size:0.82rem;font-family:'Georgia',serif;transition:all 0.2s;">
+              <i class="fas fa-calculator"></i> Set minimum price
+            </button>
           </div>
           <div class="form-group">
             <label for="field-cost">Cost (£)</label>
@@ -104,7 +107,7 @@
         <div class="margin-indicator" id="margin-indicator">
           <span class="margin-label">Profit Margin:</span>
           <span class="margin-value" id="margin-value">—</span>
-          <span class="margin-min">(min 60%)</span>
+          <span class="margin-min">(min 150% markup / 60% margin)</span>
         </div>
 
         <div class="form-row">

@@ -38,22 +38,34 @@ const marginBannerText  = document.getElementById('margin-warning-text');
 const notification      = document.getElementById('manager-notification');
 
 // ── Helpers
+
+// Returns profit margin as a decimal: (price - cost) / price
+// e.g. price=10, cost=4 → margin = 0.60 (60%)
 function calcMargin(price, cost) {
   if (!price || price <= 0) return null;
   return (price - cost) / price;
 }
 
-function formatMargin(m) {
-  if (m === null) return '—';
-  return (m * 100).toFixed(1) + '%';
+// Returns markup as a decimal: (price - cost) / cost
+// e.g. price=10, cost=4 → markup = 1.50 (150%)
+function calcMarkup(price, cost) {
+  if (!cost || cost <= 0) return null;
+  return (price - cost) / cost;
+}
+
+function formatMargin(margin, markup) {
+  if (margin === null) return '—';
+  return (markup * 100).toFixed(1) + '% markup / ' + (margin * 100).toFixed(1) + '% margin';
 }
 
 function marginClass(m) {
   if (m === null) return '';
-  if (m >= MIN_MARGIN) return m >= 0.70 ? 'good' : 'warn';
+  if (m >= MIN_MARGIN) return m >= 1.0 ? 'good' : 'warn';
   return 'bad';
 }
 
+// Minimum price to achieve MIN_MARGIN (60%) given a cost
+// margin = (price - cost) / price  →  price = cost / (1 - margin)
 function minPrice(cost) {
   if (!cost || cost <= 0) return 0;
   return Math.ceil((cost / (1 - MIN_MARGIN)) * 100) / 100;
@@ -100,8 +112,9 @@ function renderItems(items) {
 }
 
 function buildItemCard(item) {
-  var m = calcMargin(item.price, item.cost);
-  var mClass = marginClass(m);
+  var margin = calcMargin(item.price, item.cost);
+  var markup = calcMarkup(item.price, item.cost);
+  var mClass = marginClass(margin);
   var available = item.available ? 'Available' : '<span style="color:#e74c3c">Unavailable</span>';
   var imageFilename = item.name.toLowerCase().replaceAll(' ', '-');
 
@@ -115,8 +128,9 @@ function buildItemCard(item) {
     '</div>' +
     '<div class="item-price">£' + Number(item.price).toFixed(2) + '</div>' +
     '<div class="item-manager-controls">' +
-      '<span class="margin-badge ' + mClass + '">' +
-        '<i class="fas fa-percentage" style="font-size:0.7rem;"></i> ' + formatMargin(m) +
+      '<span class="margin-badge ' + mClass + '" style="flex-direction:column;gap:1px;padding:4px 8px;">' +
+        '<span>' + (markup !== null ? (markup * 100).toFixed(1) + '% markup' : '—') + '</span>' +
+        '<span style="font-weight:400;opacity:0.8;">' + (margin !== null ? (margin * 100).toFixed(1) + '% margin' : '') + '</span>' +
       '</span>' +
       '<button class="manager-edit-btn" data-id="' + item.id + '">' +
         '<i class="fas fa-edit"></i> Edit' +
@@ -180,11 +194,19 @@ function closeItemModal() {
 
 // ── Live Margin Indicator
 function updateMarginIndicator() {
-  var price = parseFloat(document.getElementById('field-price').value);
-  var cost  = parseFloat(document.getElementById('field-cost').value);
-  var m = calcMargin(price, cost);
-  marginValueEl.textContent = formatMargin(m);
-  marginValueEl.className = 'margin-value ' + marginClass(m);
+  var price  = parseFloat(document.getElementById('field-price').value);
+  var cost   = parseFloat(document.getElementById('field-cost').value);
+  var margin = calcMargin(price, cost);
+  var markup = calcMarkup(price, cost);
+  var cls    = marginClass(margin);
+
+  if (margin === null) {
+    marginValueEl.textContent = '—';
+  } else {
+    marginValueEl.textContent =
+      (markup * 100).toFixed(1) + '% markup / ' + (margin * 100).toFixed(1) + '% margin';
+  }
+  marginValueEl.className = 'margin-value ' + cls;
 }
 
 document.getElementById('field-price').addEventListener('input', updateMarginIndicator);
@@ -195,14 +217,16 @@ itemForm.addEventListener('submit', function(e) {
   e.preventDefault();
   modalError.classList.add('hidden');
 
-  var price = parseFloat(document.getElementById('field-price').value);
-  var cost  = parseFloat(document.getElementById('field-cost').value);
-  var m = calcMargin(price, cost);
+  var price  = parseFloat(document.getElementById('field-price').value);
+  var cost   = parseFloat(document.getElementById('field-cost').value);
+  var margin = calcMargin(price, cost);
+  var markup = calcMarkup(price, cost);
 
-  if (m !== null && m < MIN_MARGIN) {
+  if (margin !== null && margin < MIN_MARGIN) {
     var min = minPrice(cost);
-    modalError.textContent = 'Price £' + price.toFixed(2) + ' gives only ' + formatMargin(m) +
-      ' margin. Minimum price for this cost is £' + min.toFixed(2) + '.';
+    modalError.textContent = 'Price £' + price.toFixed(2) + ' gives only ' +
+      formatMargin(margin, markup) +
+      '. Minimum price for this cost is £' + min.toFixed(2) + '.';
     modalError.classList.remove('hidden');
     return;
   }
@@ -301,16 +325,18 @@ function openAuditModal() {
   if (below.length === 0) {
     html += '<div class="audit-all-good"><i class="fas fa-check-circle"></i> All items meet the 60% minimum profit margin.</div>';
   } else {
-    html += '<table class="audit-table"><thead><tr><th>Item</th><th>Price</th><th>Cost</th><th>Margin</th><th>Min Price</th></tr></thead><tbody>';
+    html += '<table class="audit-table"><thead><tr><th>Item</th><th>Price</th><th>Cost</th><th>Markup</th><th>Margin</th><th>Min Price</th></tr></thead><tbody>';
     items.forEach(function(item) {
-      var m = calcMargin(item.price, item.cost);
-      var isBad = m !== null && m < MIN_MARGIN;
+      var margin = calcMargin(item.price, item.cost);
+      var markup = calcMarkup(item.price, item.cost);
+      var isBad = margin !== null && margin < MIN_MARGIN;
       html +=
         '<tr class="' + (isBad ? 'below-margin' : '') + '">' +
           '<td>' + item.name + '</td>' +
           '<td>£' + Number(item.price).toFixed(2) + '</td>' +
           '<td>£' + Number(item.cost).toFixed(2) + '</td>' +
-          '<td><span class="margin-badge ' + marginClass(m) + '">' + formatMargin(m) + '</span></td>' +
+          '<td>' + (markup !== null ? (markup * 100).toFixed(1) + '%' : '—') + '</td>' +
+          '<td><span class="margin-badge ' + marginClass(margin) + '">' + (margin !== null ? (margin * 100).toFixed(1) + '%' : '—') + '</span></td>' +
           '<td>' + (isBad ? '£' + minPrice(item.cost).toFixed(2) : '—') + '</td>' +
         '</tr>';
     });
@@ -339,6 +365,17 @@ function loadMenu() {
 // ── Button Listeners
 document.getElementById('addItemBtn').addEventListener('click', openAddModal);
 document.getElementById('modalCloseBtn').addEventListener('click', closeItemModal);
+
+document.getElementById('setMinPriceBtn').addEventListener('click', function() {
+  var cost = parseFloat(document.getElementById('field-cost').value);
+  if (!cost || cost <= 0) {
+    alert('Enter a cost first.');
+    return;
+  }
+  var min = minPrice(cost);
+  document.getElementById('field-price').value = min.toFixed(2);
+  updateMarginIndicator();
+});
 
 itemModalOverlay.addEventListener('click', function(e) {
   if (e.target === itemModalOverlay) closeItemModal();
