@@ -69,12 +69,25 @@ function confirmDelete(button, index){
     }, 5000);
 }
 
+function removeOtherAlerts(alerts, data, userId) {
+    alerts.forEach((alert, index) => {
+        if (alert.waiterId != userId) {
+            delete alerts[index];
+        }
+        console.log(alert);
+    })
+    return alerts;
+}
+
 async function loadAlerts() {
 
     const response = await fetch(ENDPOINT);
     const data = await response.json();
 
-    const alerts = Array.isArray(data) ? data : data._embedded?.alerts || [];
+    const savedUserString = localStorage.getItem("current_user");
+    let user;
+    
+    let alerts = Array.isArray(data) ? data : data._embedded?.alerts || [];
 
     // TEMP: create IDs based on time
     const currentIds = new Set(alerts.map(a => a.time));
@@ -91,6 +104,19 @@ async function loadAlerts() {
 
     previousAlertIds = currentIds;
 
+    if (savedUserString) {
+        user = JSON.parse(savedUserString);
+        if (user.permissions == "WAITER") {
+            removeOtherAlerts(alerts, data, user.id);
+        } else if (user.permissions == "MANAGER" || user.permissions == "ADMIN"){ 
+            alerts = alerts;
+        } else {
+            window.location.href = "index.html";
+        }
+    } else {
+        window.location.href = "index.html";
+    }
+    
     // sort oldest first
     alerts.sort((a, b) => new Date(a.time) - new Date(b.time));
     
@@ -105,7 +131,7 @@ async function loadAlerts() {
     
     // build UI once
     let html = "";
-
+    
     alerts.forEach((alert, index) => {
 
         const waitTime = getWaitTime(alert.time);
@@ -136,7 +162,7 @@ async function loadAlerts() {
             
             <h1>Table ${tableIds[index]}</h1>
 
-            <h2>${currentType}</h2>
+            <h3>Alert type: ${currentType}</h2>
 
             <p>Status: ${alert.status}</p>
             <p>Time of creation: ${formattedTime}</p>
