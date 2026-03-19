@@ -168,10 +168,12 @@ public class OrderController {
     }
 
     pending.sort((a, b) -> {
-      if (a.getOrderTime() == null)
+      if (a.getOrderTime() == null) {
         return 1;
-      if (b.getOrderTime() == null)
+      }
+      if (b.getOrderTime() == null) {
         return -1;
+      }
       return a.getOrderTime().compareTo(b.getOrderTime());
     });
 
