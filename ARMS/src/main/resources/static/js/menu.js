@@ -23,22 +23,25 @@ function checkPermissions() {
   if(menuBtn){
     menuBtn.style.display = "none";
   }
+  
+  if (!savedUserString) {
+    hideAll(addToCartBtns);
+    return;
+  }
+  
+  const user = JSON.parse(savedUserString);
 
   if(savedUserString) {
-    const user = JSON.parse(savedUserString);
     
-    switch(user.permissions) {
+    
+  switch (user.permissions) {
       case "WAITER":
-        hideAll(addToCartBtns);
-        break;
       case "ADMIN":
         hideAll(addToCartBtns);
         break;
       default:
-        document.body.innerHTML = accessDeniedText;
-    }
-  } else {
-    document.body.innerHTML = accessDeniedText;
+        break;
+      }
   }
 }
 
