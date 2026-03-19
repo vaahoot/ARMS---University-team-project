@@ -85,7 +85,6 @@ INSERT INTO menu_item_ingredient (item_id, ingredient_id, quantity_required) VAL
 
 INSERT INTO menu_item_allergen (item_id, allergen_id) VALUES (3, 1);
 
-<<<<<<< HEAD
 INSERT INTO restaurant_order (id, customer_id, table_id, waiter_id, status, created_at) VALUES
 (1, 5, 1, 1, 'PENDING', '2026-03-19 09:00:00'),
 (2, 6, 2, 1, 'PENDING', '2026-03-19 08:47:00'),
@@ -97,6 +96,5 @@ INSERT INTO order_item (order_id, item_id, quantity) VALUES
 (2, 2, 1), (2, 4, 1), (2, 5, 1),
 (3, 1, 2), (3, 6, 1),
 (4, 3, 1), (4, 2, 2);
-=======
+
 INSERT INTO alert (id, table_id, waiter_id, type) VALUES (1,1,1,'CALL_WAITER');
->>>>>>> main
