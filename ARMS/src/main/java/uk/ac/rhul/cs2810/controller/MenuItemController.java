@@ -1,9 +1,13 @@
 package uk.ac.rhul.cs2810.controller;
 
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -156,6 +160,50 @@ public class MenuItemController {
       }
     }
     return itemRepo.save(item);
+  }
+
+  /**
+   * Endpoint to create a new menuitem which is the same as the other but with a different name and
+   * ingredient combination.
+   *
+   * @param editedItem a requested MenuItem which is used to make the new one
+   * @return itemRepo with a new item added or a message explaining it already exists
+   */
+  @PostMapping("/saveEdited")
+  public MenuItem saveEditedMenuItem(@RequestBody MenuItem editedItem) {
+    List<MenuItem> existingItems = (List<MenuItem>) itemRepo.findAll();
+
+    Set<Long> editedIngredientIds =
+        editedItem.getIngredients().stream().map(Ingredient::getId).collect(Collectors.toSet());
+
+    for (MenuItem item : existingItems) {
+      Set<Long> itemIngredientIds =
+          item.getIngredients().stream().map(Ingredient::getId).collect(Collectors.toSet());
+
+      if (!item.getName().equals(editedItem.getName())
+          && itemIngredientIds.equals(editedIngredientIds)) {
+        throw new RuntimeException(
+            "A menu item with this combination of ingredients already exists.");
+      }
+    }
+    MenuItem newItem = new MenuItem();
+    newItem.setName(editedItem.getName());
+    newItem.setCategory(editedItem.getCategory());
+    newItem.setCalories(editedItem.getCalories());
+    newItem.setPrice(editedItem.getPrice());
+    newItem.setCost(editedItem.getCost());
+    newItem.setAvailable(editedItem.isAvailable());
+    newItem.setPrepTime(editedItem.getPrepTime());
+
+    for (Ingredient ingredient : editedItem.getIngredients()) {
+      Ingredient fullIngredient = ingredientRepo.findById(ingredient.getId())
+          .orElseThrow(() -> new RuntimeException("Ingredient not found"));
+      newItem.addIngredient(fullIngredient);
+    }
+
+    MenuItem savedItem = itemRepo.save(newItem);
+
+    return savedItem;
   }
 
 }

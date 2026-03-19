@@ -18,20 +18,32 @@ public class Ingredient {
 
   private String name;
   private String unit;
-  private float quantity;
+  private int quantity;
   private float stockQuantity;
-  private boolean is_allergen;
+  private boolean isAllergen;
 
+  /**
+   * Empty constructor.
+   */
   public Ingredient() {}
 
-  public Ingredient(Long id, String name, String unit, float quantity, float stockQuantity,
+  /**
+   * Constructor for ingredient.
+   *
+   * @param name string which is the name the ingredient
+   * @param unit of the ingredient
+   * @param quantity int value to determine its count
+   * @param stockQuantity float value of its overall quantity
+   * @param isAllergen boolean to determine if its an allergen
+   */
+  public Ingredient(Long id, String name, String unit, int quantity, float stockQuantity,
       boolean isAllergen) {
     this.id = id;
     this.name = name;
     this.unit = unit;
     this.stockQuantity = stockQuantity;
     this.quantity = quantity;
-    this.is_allergen = isAllergen;
+    this.isAllergen = isAllergen;
   }
 
   /**
@@ -80,7 +92,7 @@ public class Ingredient {
   }
 
   /**
-   * Setter method for the ingredients unit
+   * Setter method for the ingredients unit.
    *
    * @param unit of type String
    */
@@ -112,23 +124,23 @@ public class Ingredient {
    * @return is_allergen of type boolean
    */
   public boolean getIsAllergen() {
-    return is_allergen;
+    return isAllergen;
   }
 
   /**
    * Setter method for if the ingredient is an allergen.
    *
-   * @param is_allergen of type boolean
+   * @param isAllergen of type boolean
    */
-  public void setIsAllergen(boolean is_allergen) {
-    this.is_allergen = is_allergen;
+  public void setIsAllergen(boolean isAllergen) {
+    this.isAllergen = isAllergen;
   }
 
-  public float getQuantity() {
+  public int getQuantity() {
     return quantity;
   }
 
-  public void setQuantity(float quantity) {
+  public void setQuantity(int quantity) {
     this.quantity = quantity;
   }
 

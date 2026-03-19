@@ -141,19 +141,13 @@ function renderBasketItems(){
 }
 
 async function editItem(itemId){
+  const edittedItem = itemId;
   document.getElementById("edit-outer").classList.remove("hidden");
   const content = document.getElementById("edit-content");
   const itemNameHTML = document.getElementById("edit-name");
+  itemNameHTML.innerHTML = ``;
 
-
-  const editHTML = 
-  `<div class = "edit-flexbox"> 
-    <header class = "ingredient-name"> Ingredient </div>
-    <a class = "quantityBtn plus-btn" data-id="0" data-name="0" data-price="0" data-prepTime="0">   +   </a>   
-     |
-    <a class="quantityBtn minus-btn">   -   </a> 
-     |
-  </div>`
+  count = 0;
 
   try{
     const res = await fetch (`/menuItems/${itemId}/ingredients`);
@@ -162,25 +156,92 @@ async function editItem(itemId){
     const items = data._embedded.ingredients;
 
     for (const item of items){
+      count ++;
       const editHTML = 
-      `<div class = "edit-flexbox"> 
-        <header class = "ingredient-name"> ${item.name} : ${item.quantity} </div>
-        <a class = "editQuantityBtn plus-btn" data-id="${item.id}" data-name=${item.name} >   +   </a>   
+      `<div class="edit-flexbox" data-id="${item.id}"> 
+        <header class="ingredient-name">
+          ${item.name} : <span class="ingredient-quantity">${item.quantity}</span>
+        </header>
+        <a class="editQuantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}"> + </a>   
         |
-        <a class="editQuantityBtn minus-btn">   -   </a> 
-        
-      </div>`
+        <a class="editQuantityBtn minus-btn" data-id="${item.id}" data-name="${item.name}"> - </a> 
+      </div>`;
 
       itemNameHTML.innerHTML += editHTML;
     }
+
+    //set listeners for the + and - buttons
+    document.querySelectorAll('.editQuantityBtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const parent = btn.closest('.edit-flexbox');
+        const qtySpan = parent.querySelector('.ingredient-quantity');
+        let qty = parseInt(qtySpan.textContent);
+
+        if (btn.classList.contains('plus-btn')) qty++;
+        if (btn.classList.contains('minus-btn') && qty > 0) qty--;
+
+        qtySpan.textContent = qty;
+      });
+    });
+
+    document.querySelectorAll('.save-changes').forEach(a => {
+      a.addEventListener('click', () => {
+      saveChanges(editItem);
+      });
+    });
     console.log("ingredients shown!");
   } catch (err){
     console.log("Failed to retrive ingredients: " + err);
   }
 }
 
-function saveChanges(item){
-  return //TODO
+//FIX
+async function saveChanges(itemId){
+  try{ 
+    const res = await fetch (`/menuItems/${itemId}`,{
+      method: "GET", 
+      headers: {
+        "Content-Type": "application/json"
+      },
+    });
+    if (!res.ok) throw new Error("Failed to fetch menuitem.");
+    const data = await res.json();
+
+    const name = data.name + " (Edited)";
+    const uploadData = {
+      name: name,
+      category : data.category,
+      calories : data.calories,
+      price : data.price,
+      cost : data.cost,
+      available : data.available,
+      prepTime : data.prepTime,
+      allergens : data.allergens,
+      dietaryTags : data.dietaryTags,
+      nutrotionalInfo : data.nutritionalInfo,
+    }
+      console.log("copying data..");
+
+    const editedIngredients = Array.from(document.querySelectorAll('.edit-flexbox')).map(element => {
+    return {
+      id: parseInt(element.dataset.id),
+      quantity: parseInt(element.querySelector('.ingredient-quantity').textContent)
+    };
+  });
+
+    const upload = await fetch (`/menuItems/saveEdited`,{
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(uploadData)
+    });
+      
+    if (!upload.ok) throw new Error("Failed to fetch menuitem.");
+    const result = await res.json();
+    document.getElementById("edit-outer").classList.add("hidden");
+
+  } catch (err){
+    console.log("Error occured: " + err );
+  }
 }
 
 function addToCart(item){
