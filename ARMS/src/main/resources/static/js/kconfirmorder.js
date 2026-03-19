@@ -3,9 +3,30 @@ const TIMER_REFRESH_MS = 30000;
 let ordersCache = [];
 
 document.addEventListener('DOMContentLoaded', () => {
+  cheackPermissions();
   loadOrders();
   setInterval(loadOrders, 30000);
 });
+
+function checkPermissions() {
+  const savedUserString = localStorage.getItem("current_user");
+  const accessDeniedText = "<h2>Log in with a kitchen account to access this page. <a href='index.html'>Back to homepage</a></h2>";
+
+  if (savedUserString) {
+    const user = JSON.parse(savedUserString);
+    switch(user.permissions) {
+      case "KITCHEN":
+        break;
+      case "ADMIN":
+        break;
+      default:
+        document.body.innerHTML = accessDeniedText;
+    }
+  } else {
+    document.body.innerHTML = accessDeniedText;
+  }
+}
+
 
 async function loadOrders() {
   const container = document.querySelector('.orders-container');
