@@ -1,5 +1,7 @@
+
 package uk.ac.rhul.cs2810.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -49,6 +51,7 @@ public class Order {
   private LocalDateTime createdAt;
   private LocalDateTime deliveredAt;
 
+  @JsonIgnore
   @ManyToOne
   @JoinColumn(name = "waiter_id")
   private Waiter waiter;
@@ -293,5 +296,4 @@ public class Order {
   public void setIsPaid(boolean isPaid) {
     this.isPaid = isPaid;
   }
-
 }

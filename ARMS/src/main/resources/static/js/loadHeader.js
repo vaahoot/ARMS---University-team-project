@@ -1,11 +1,12 @@
 const currentPage = window.location.pathname.split('/').pop();
 
-async function checkAuthStatus() {
+function checkAuthStatus() {
     const loginBtn = document.getElementById("loginBtn");
     const greeting = document.getElementById("greeting");
     const userNameDisplay = document.getElementById("userNameDisplay");
     const controlPanel = document.getElementById("controlPanel");
     const adminPanel = document.getElementById("adminPanel");
+    const kitchenPanel = document.getElementById("kitchenPanel");
     const basketIcon = document.getElementById("basketIcon");
     const basketDropdown = document.getElementById("dropdown");
     const alertBell = document.getElementById("alertBell");
@@ -17,6 +18,7 @@ async function checkAuthStatus() {
     greeting.style.display = "none";
     controlPanel.style.display = "none";
     adminPanel.style.display = "none";
+    kitchenPanel.style.display = "none";
     alertBell.style.display = "none";
 
     if (savedUserString) {
@@ -31,7 +33,7 @@ async function checkAuthStatus() {
           case "CUSTOMER":
             break;
           case "KITCHEN":
-            basketIcon.style.display = "none";
+            kitchenPanel.style.display = "flex";
             break;
           case "WAITER":
             controlPanel.style.display = "flex";
