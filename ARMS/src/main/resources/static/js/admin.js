@@ -1,3 +1,29 @@
+async function checkPermissions() {
+  const savedUserString = localStorage.getItem("current_user");
+  const controlPanel = document.getElementById("controlPanel");
+  const basketIcon = document.getElementById("basketIcon");
+  const basketDropdown = document.getElementById("dropdown");
+
+  basketIcon.style.display = "none";
+  basketDropdown.style.display = "none";
+
+  controlPanel.style.display = "none";
+
+  if(savedUserString) {
+    const user = JSON.parse(savedUserString);
+    switch(user.permissions) {
+      case "WAITER":
+        break;
+      case "ADMIN":
+        break;
+      default:
+        window.location.href = "index.html";
+    }
+  } else {
+      window.location.href = "index.html";
+  }
+}
+
 function getInitials(name) {
     if (!name) return "U";
     const parts = name.split(" ");
@@ -19,6 +45,8 @@ function getBadgeStyle(role) {
 window.addEventListener('DOMContentLoaded', async () => {
     const response = await fetch('/users');
     const data = await response.json();
+
+    checkPermissions();
 
     const tbody = document.getElementById('usersTableBody');
     tbody.innerHTML = '';
