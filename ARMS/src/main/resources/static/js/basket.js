@@ -186,9 +186,9 @@ async function editItem(itemId){
     });
 
     document.querySelectorAll('.save-changes').forEach(a => {
-      a.addEventListener('click', () => {
-      saveChanges(editItem);
-      });
+      a.onclick = () => {
+      saveChanges(edittedItem);
+      };
     });
     console.log("ingredients shown!");
   } catch (err){
@@ -209,19 +209,6 @@ async function saveChanges(itemId){
     const data = await res.json();
 
     const name = data.name + " (Edited)";
-    const uploadData = {
-      name: name,
-      category : data.category,
-      calories : data.calories,
-      price : data.price,
-      cost : data.cost,
-      available : data.available,
-      prepTime : data.prepTime,
-      allergens : data.allergens,
-      dietaryTags : data.dietaryTags,
-      nutrotionalInfo : data.nutritionalInfo,
-    }
-      console.log("copying data..");
 
     const editedIngredients = Array.from(document.querySelectorAll('.edit-flexbox')).map(element => {
     return {
@@ -230,14 +217,29 @@ async function saveChanges(itemId){
     };
   });
 
-    const upload = await fetch (`/menuItems/saveEdited`,{
+    const uploadData = {
+      name: name,
+      category : data.category,
+      calories : data.calories,
+      price : data.price,
+      cost : data.cost,
+      available : data.available,
+      allergens : data.allergens,
+      dietaryTags : data.dietaryTags,
+      ingredients: editedIngredients,
+      prepTime : data.prepTime,
+      nutritionalInfo : data.nutritionalInfo,
+    }
+      console.log("copying data..");
+
+    const upload = await fetch (`/menuItem/saveEdited`,{
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(uploadData)
     });
       
     if (!upload.ok) throw new Error("Failed to fetch menuitem.");
-    const result = await res.json();
+    const result = await upload.json();
     document.getElementById("edit-outer").classList.add("hidden");
 
   } catch (err){

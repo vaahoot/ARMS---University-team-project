@@ -124,9 +124,9 @@ public class MenuItemController {
    * @param quantity int value of how many ingredients to add
    * @return MenuItem containing the new ingredient
    */
-  @PutMapping("/{itemId}/addIngredient/{ingredientId}")
+  @PutMapping("/{itemId}/addIngredient/{ingredientId}/{quantity}")
   public MenuItem addIngredientToItem(@PathVariable Long itemId, @PathVariable Long ingredientId,
-      @RequestParam double quantity) {
+      @PathVariable double quantity) {
     MenuItem item =
         itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
 
