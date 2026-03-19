@@ -1,10 +1,11 @@
 const currentPage = window.location.pathname.split('/').pop();
 
-async function checkAuthStatus() {
+function checkAuthStatus() {
     const loginBtn = document.getElementById("loginBtn");
     const loggedInState = document.getElementById("loggedInState");
     const userNameDisplay = document.getElementById("userNameDisplay");
     const controlPanel = document.getElementById("controlPanel");
+    const kitchenPanel = document.getElementById("kitchenPanel");
     const basketIcon = document.getElementById("basketIcon");
     const basketDropdown = document.getElementById("dropdown");
     const alertBell = document.getElementById("alertBell");
@@ -30,7 +31,6 @@ async function checkAuthStatus() {
           case "CUSTOMER":
             break;
           case "KITCHEN":
-            controlPanel.style.display = "flex";
             kitchenPanel.style.display = "flex";
             break;
           case "WAITER":

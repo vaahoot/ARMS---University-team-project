@@ -2,10 +2,10 @@ const TIMER_REFRESH_MS = 30000;
 
 let ordersCache = [];
 
-document.addEventListener('DOMContentLoaded', () => {
-  checkPermissions();
-  loadOrders();
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadOrders();
   setInterval(loadOrders, 30000);
+  checkPermissions();
 });
 
 function checkPermissions() {
@@ -20,10 +20,10 @@ function checkPermissions() {
       case "ADMIN":
         break;
       default:
-        document.body.innerHTML = accessDeniedText;
+        window.location.href = "index.html"
     }
   } else {
-    document.body.innerHTML = accessDeniedText;
+    window.location.href = "index.html"
   }
 }
 

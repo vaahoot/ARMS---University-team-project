@@ -123,6 +123,9 @@ button:hover {
     opacity: 0.9;
 }
 
+#kitchenPanel {
+    display: none !important;
+}
 
 .order-status {
     padding: 10px 16px;
