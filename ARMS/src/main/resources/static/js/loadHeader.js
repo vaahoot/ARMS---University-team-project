@@ -41,6 +41,7 @@ function checkAuthStatus() {
             break;
           case "ADMIN":
             adminPanel.style.display = "flex";
+            kitchenPanel.style.display = "flex";
             break;
         }
 
