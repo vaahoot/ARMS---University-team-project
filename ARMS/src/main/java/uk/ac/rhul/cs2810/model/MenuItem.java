@@ -205,6 +205,12 @@ public class MenuItem {
     this.dietaryTags.add(tag);
   }
 
+  /**
+   * Method to add an ingredient of set quantity to a menuitem.
+   *
+   * @param ingredient a class which contains ingredient info
+   * @param quantity int of how many ingredients to add
+   */
   public void addIngredient(Ingredient ingredient, int quantity) {
     if (this.getIngredients().contains(ingredient)) {
       ingredient.setQuantity(ingredient.getQuantity() + quantity);

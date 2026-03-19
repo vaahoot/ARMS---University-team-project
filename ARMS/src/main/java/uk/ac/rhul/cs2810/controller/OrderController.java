@@ -277,8 +277,9 @@ public class OrderController {
    * Endpoint to create a new orderItem which is the same as the other but with a different name and
    * ingredient combination.
    *
-   * @param editedItem a requested MenuItem which is used to make the new one
-   * @return itemRepo with a new item added or a message explaining it already exists
+   * @param orderId long value of the order which is accessed
+   * @param itemId requested menuitem which is used in new orderitem
+   * @return OrderRepo with a new item added or a message explaining it already exists
    */
   @PostMapping("/saveEdited")
   public Order saveEditedMenuItem(@RequestBody Long orderId, Long itemId) {
