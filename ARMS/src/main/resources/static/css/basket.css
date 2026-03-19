@@ -106,7 +106,9 @@
 
 /* Basket-item buttons */
 .quantityBtn,
- .optionButton{
+ .optionButton,
+.removeButton,
+.editButton{
     display:inline-block;
     color: #ffd78c;
     background: #2c3e2f;
@@ -135,7 +137,9 @@
 }
 
 .quantityBtn:hover,
-.optionButton:hover {
+.optionButton:hover,
+.removeButton:hover,
+.editButton:hover {
     background: #1c291e;
 }
 

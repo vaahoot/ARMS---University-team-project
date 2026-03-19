@@ -71,6 +71,8 @@ function loadBasket() {
         basketData = [];
     }
 
+    console.log(basketData);
+
 }
 
 function goToCheckout(){
@@ -110,7 +112,7 @@ function renderBasketItems(){
     return;
   }
 
-  const htmlItems = basketData.map(item =>`
+  const htmlItems = basketData.map((item, index) =>`
     <div class = "basket-item">
       <span>${item.name} x ${item.quantity} | </span>
       <span>£${item.price.toFixed(2)} each</span>
@@ -118,10 +120,10 @@ function renderBasketItems(){
       <div class = "basket-flexbox" >
         <a class = "quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-prepTime="${item.prepTime}">   +   </a>   
          |
-        <a class="quantityBtn minus-btn" onclick="removeFromBasket(${item.id},1)">   -   </a> 
+        <a class="quantityBtn minus-btn" data-index="${index}">   -   </a> 
          |
-        <a class = "optionButton" onclick ="removeFromBasket(${item.id},${item.quantity})"> Remove</a>
-        <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
+        <a class = "removeButton" data-name = "removeAll" data-index="${index}"> Remove</a>
+        <a class = "editButton" data-index="${item.id}">Edit</a>
       </div>
     </div>`);
     basketContainer.innerHTML = htmlItems.join("");
@@ -137,7 +139,33 @@ function renderBasketItems(){
         prepTime: btn.dataset.prepTime
         });
     });
+  });
+
+    //minus button logic
+    document.querySelectorAll('.minus-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = basketData[btn.dataset.index];
+      removeFromBasket(item, 1);
     });
+  });
+
+  document.querySelectorAll('.removeButton').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = basketData[btn.dataset.index];
+      const quantity = parseInt(basketData[btn.dataset.quantity])
+      
+      removeFromBasket(item, quantity);
+    });
+  });
+
+  document.querySelectorAll('.editButton').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const itemId = parseInt(btn.dataset.index)
+      
+      editItem(itemId);
+    });
+  });
+
 }
 
 async function editItem(itemId){
@@ -196,58 +224,47 @@ async function editItem(itemId){
   }
 }
 
-//FIX
 async function saveChanges(itemId){
-  try{ 
-    const res = await fetch (`/menuItems/${itemId}`,{
-      method: "GET", 
-      headers: {
-        "Content-Type": "application/json"
-      },
-    });
-    if (!res.ok) throw new Error("Failed to fetch menuitem.");
-    const data = await res.json();
+  try{
+    const originalItem = basketData.find(item=> item.id == itemId && item.name == item.name);
+    if (!originalItem){
+      console.error("Item is not in basket");
+      return;
+    }
 
-    const name = data.name + " (Edited)";
-
-    const ingredientQuantities = {};
+    const ingredientQuantities = [];
     document.querySelectorAll('.edit-flexbox').forEach(element => {
       const id = parseInt(element.dataset.id);
-      const quantity = parseInt(element.querySelector('.ingredient-quantity').textContent);
-      ingredientQuantities[id] = quantity;
-    })
-
-    const uploadData = {
-      name: name,
-      category : data.category,
-      calories : data.calories,
-      price : data.price,
-      cost : data.cost,
-      available : data.available,
-      prepTime : data.prepTime,
-      ingredientIds: ingredientQuantities
-    }
-      console.log("copying data..");
-
-    const upload = await fetch (`/menuItem/saveEdited`,{
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(uploadData)
-    });
       
-    if (!upload.ok) throw new Error("Failed to create new MenuItem");
-    const result = await upload.json();
-    removeFromBasket(itemId,1);
-    addToCart(result);
+      const quantity = parseInt(element.querySelector('.ingredient-quantity').textContent);
+      if (quantity > 0){
+        ingredientQuantities.push(`${quantity} x ${element.querySelector('.ingredient-name').textContent.split(':')[0]}`);
+      }
+    });
+
+    const editedName = `${originalItem.name} (Edited: ${ingredientQuantities.join(', ')})`;
+    const editedItem ={
+      id: originalItem.id,
+      name: editedName,
+      price: originalItem.price,
+      quantity: 1,
+      prepTime: originalItem.prepTime,
+      ingredients: ingredientQuantities
+    };
+
+    removeFromBasket(originalItem,1);
+    addToCart(editedItem);
     document.getElementById("edit-outer").classList.add("hidden");
 
-  } catch (err){
-    console.log("Error occured: " + err );
+    console.log("Edited item saved to basket!");
+
+  } catch (err) {
+    console.error("Error saving edited item:", err);
   }
 }
 
 function addToCart(item){
-  const existing = basketData.find(foundItem => foundItem.id == item.id);
+  const existing = basketData.find(foundItem => foundItem.id == item.id && foundItem.name == item.name);
 
   if (existing){
     existing.quantity++;
@@ -266,17 +283,18 @@ function addToCart(item){
   renderBasketItems();
   updateBasketCount();
   updateTotalPrice();
+  console.log("Added item to basket ", item);
 }
 
-function removeFromBasket(itemId,quantity){
-    const item = basketData.find(foundItem => foundItem.id == itemId);
-    if (!item){
+function removeFromBasket(item, quantity){
+    const itemToFind = basketData.find(foundItem => foundItem.id == item.id && foundItem.name == item.name);
+    if (!itemToFind){
         return;
     }
-    item.quantity -= quantity;
+    itemToFind.quantity -= quantity;
 
-    if(item.quantity <= 0){
-        basketData = basketData.filter(items => items.id !== itemId);
+    if(itemToFind.quantity <= 0){
+        basketData = basketData.filter(items => items.id !== item.id && items.name == item.name);
     }
 
     saveBasket();
@@ -284,7 +302,7 @@ function removeFromBasket(itemId,quantity){
     renderBasketItems();
     updateBasketCount();
     updateTotalPrice();
-  }
+}
 
 function updateBasketCount(){
   let total = 0;
