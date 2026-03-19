@@ -32,26 +32,21 @@ window.addEventListener("scroll", () =>{
 })
 }
 
-function addToCart(itemId){
-  if (!currentOrderId){
+function addToCart(itemId) {
+  if (!currentOrderId) {
     console.error("No order ID available.");
     return;
   }
 
   fetch(`/order/${currentOrderId}/addItem/${itemId}/1`, {
-      method: "PUT"
+    method: "PUT"
   })
-  .then(response => {
-      if (response.ok) {
-          console.log("Added to basket");
-            updateBasketFromServer();
-            updateBasketCountFromServer();
-            updateTotalPrice();
-      } else {
-          console.error("Failed to add item");
-      }
+  .then(async response => {
+      console.log("Added to basket");
+      updateBasketFromServer();
+      updateBasketCountFromServer();
+      updateTotalPrice();
   });
-
 }
 
 //fetch currentOrderid
@@ -181,35 +176,31 @@ function renderBasketItems(){
   const basketContainer = document.getElementById("basketItems");
   basketContainer.innerHTML = "";
 
-  if (!basketData.length || !basketData){
+  if (!basketData || !basketData.length){
     basketContainer.innerHTML = `
-    <div class = "basket-item">
+    <div class="basket-item">
       <p>There is currently nothing in your basket...</p>
-      <br>
-      <br>
-      <p> Add an item to begin your order!</p>
-    </div>`
-    ;
+      <br><br>
+      <p>Add an item to begin your order!</p>
+    </div>`;
     return;
   }
 
-  const htmlItems = basketData.map(item =>`
-    <div class = "basket-item">
-      <span>${item.name} x ${item.quantity} | </span>
-      <span>£${item.price.toFixed(2)} each</span>
-      <p></p> 
-      <div class = "basket-flexbox" id="basketFlex">
-        <a class = "quantityBtn" onclick = addToCart(${item.id})>   +   </a>   
-         |
-        <a class="quantityBtn" onclick="removeFromBasket(${item.id},1)">   -   </a> 
-         |
-        <a class = "optionButton" onclick ="removeFromBasket(${item.id},${item.quantity})"> Remove</a>
-        <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
-      </div>
-    </div>`);
+    const htmlItems = basketData.map(item => `
+      <div class="basket-item">
+        <span>${item.name} x ${item.quantity} | </span>
+        <span>£${item.price.toFixed(2)} each</span>
+        <p></p>
+        <div class="basket-flexbox" id="basketFlex">
+          <a class="quantityBtn" onclick="addToCart(${item.id})">   +   </a>
+           |
+          <a class="quantityBtn" onclick="removeFromBasket(${item.id},1)">   -   </a>
+           |
+          <a class="optionButton" onclick="removeFromBasket(${item.id},${item.quantity})">Remove</a>
+        </div>
+      </div>`);
     basketContainer.innerHTML = htmlItems.join("");
-}
-
+  }
 
 function positionDropdownRightScreen() {
   const dropdownWidth = dropdown.offsetWidth;
