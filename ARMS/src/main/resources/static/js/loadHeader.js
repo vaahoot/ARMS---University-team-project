@@ -7,6 +7,7 @@ async function checkAuthStatus() {
     const controlPanel = document.getElementById("controlPanel");
     const basketIcon = document.getElementById("basketIcon");
     const basketDropdown = document.getElementById("dropdown");
+    const alertBell = document.getElementById("alertBell");
 
     const savedUserString = localStorage.getItem("current_user");
     let user;
@@ -14,6 +15,7 @@ async function checkAuthStatus() {
     loggedInState.style.display = "none";
     controlPanel.style.display = "none";
     kitchenPanel.style.display = "none";
+    alertBell.style.display = "none";
 
     if (savedUserString) {
         const user = JSON.parse(savedUserString);
@@ -28,13 +30,16 @@ async function checkAuthStatus() {
           case "CUSTOMER":
             break;
           case "KITCHEN":
+            controlPanel.style.display = "flex";
             kitchenPanel.style.display = "flex";
             break;
           case "WAITER":
             controlPanel.style.display = "flex";
+            alertBell.style.display = "flex";
             break;
           case "ADMIN":
             controlPanel.style.display = "flex"; // this will later be changed to an admin panel with more controls.
+            alertBell.style.display = "flex";
             break;
         }
 
