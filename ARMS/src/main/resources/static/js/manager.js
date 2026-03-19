@@ -40,14 +40,12 @@ const notification      = document.getElementById('manager-notification');
 // ── Helpers
 
 // Returns profit margin as a decimal: (price - cost) / price
-// e.g. price=10, cost=4 → margin = 0.60 (60%)
 function calcMargin(price, cost) {
   if (!price || price <= 0) return null;
   return (price - cost) / price;
 }
 
 // Returns markup as a decimal: (price - cost) / cost
-// e.g. price=10, cost=4 → markup = 1.50 (150%)
 function calcMarkup(price, cost) {
   if (!cost || cost <= 0) return null;
   return (price - cost) / cost;
