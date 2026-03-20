@@ -28,9 +28,9 @@ body{
   backdrop-filter: blur(15px);
   background:rgba(0,0,0,0.4);
   text-align:center;
-  animation: pop 0.3s ease;
+  /*animation: pop 0.3s ease;
   animation-iteration-count: 2; 
-  animation-fill-mode: forwards; 
+  animation-fill-mode: forwards; */
 }
 
 .alertBox h2{
@@ -49,6 +49,11 @@ button{
   background:turquoise;
   cursor:pointer;
   font-weight:bold;
+}
+
+button[data-confirm="true"] {
+  background-color: red;
+  color: white;
 }
 
 @keyframes pop{
