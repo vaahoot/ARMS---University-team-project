@@ -10,6 +10,7 @@ function checkAuthStatus() {
     const basketIcon = document.getElementById("basketIcon");
     const basketDropdown = document.getElementById("dropdown");
     const alertBell = document.getElementById("alertBell");
+    const waiterOverview = document.getElementById("waiterOverview");
 
     const savedUserString = localStorage.getItem("current_user");
     let user;
@@ -22,6 +23,7 @@ function checkAuthStatus() {
     alertBell.style.display = "none";
     basketIcon.style.display = "none";
     basketDropdown.style.display = "none";
+    waiterOverview.style.display = "none";
 
     if (savedUserString) {
         const user = JSON.parse(savedUserString);
@@ -43,6 +45,7 @@ function checkAuthStatus() {
           case "WAITER":
             controlPanel.style.display = "flex";
             alertBell.style.display = "flex";
+            waiterOverview.style.display = "flex";
             break;
           case "MANAGER":
             controlPanel.style.display = "flex";
@@ -53,6 +56,7 @@ function checkAuthStatus() {
             adminPanel.style.display = "flex";
             kitchenPanel.style.display = "flex";
             alertBell.style.display = "flex";
+            waiterOverview.style.display = "flex";
             break;
         }
 
@@ -121,7 +125,7 @@ async function handleLogin(email, password) {
         window.location.href = "manager-dashboard.html";
         break;
       case "WAITER":
-        window.location.href = "waiter.html";
+        window.location.href = "waiteroverview.html";
         break;
       case "KITCHEN":
         window.location.href = "kconfirmorder.html";
