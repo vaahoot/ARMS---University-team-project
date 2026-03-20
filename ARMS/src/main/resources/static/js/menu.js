@@ -1,4 +1,6 @@
 const ENDPOINT = "/menuItems"
+const accessDeniedText = "<h1>Access denied</h1><p>You do not have permission to view this page.</p>";
+
 
 document.addEventListener('DOMContentLoaded', () => {
   setupDetailsOuter();
@@ -18,7 +20,9 @@ async function checkPermissions() {
   const menuBtn = document.getElementById("menuBtn");
   const addToCartBtns = document.querySelectorAll(".add-to-cart-btn");
 
-  menuBtn.style.display = "none";
+    if(menuBtn){
+    menuBtn.style.display = "none";
+  }
 
   if(savedUserString) {
     const user = JSON.parse(savedUserString);
@@ -42,6 +46,29 @@ async function loadMenu() {
   const data = await response.json()
   const menuItems = data._embedded.menuItems
 
+  allMenuItems = data._embedded.menuItems;
+
+  allMenuItems = await Promise.all(
+      allMenuItems.map(async (item) => {
+        const nutritionResponse = await fetch(`/menuItem/${item.id}/nutrition`);
+
+        let allergens = [];
+
+        if (nutritionResponse.ok) {
+          const nutritionText = await nutritionResponse.text();
+          allergens = extractAllergensFromText(nutritionText);
+        }
+
+        return {
+          ...item,
+          allergens: allergens
+        };
+      })
+    );
+  await renderMenu(allMenuItems);
+}
+
+async function renderMenu(menuItems) {
   const starter = document.getElementById('starters-container')
   const main = document.getElementById('mains-container')
   const dessert = document.getElementById('desserts-container')
@@ -106,7 +133,7 @@ async function loadMenu() {
     }
   })
 
-       /** Details Button logic **/ 
+    /** Details Button logic **/ 
   document.querySelectorAll(".details-btn").forEach(btn => {
     btn.addEventListener("click",async () => {
       const id = btn.dataset.id;
@@ -143,6 +170,42 @@ async function loadMenu() {
   })
 })
 
+  toggleSectionVisibility('starters-container');
+  toggleSectionVisibility('mains-container');
+  toggleSectionVisibility('desserts-container');
+  toggleSectionVisibility('drinks-container');
+  toggleNoResultsMessage();
+  
+  checkPermissions(); 
+
+}
+
+// when the filter removes things, toggle visibility
+function toggleSectionVisibility(containerId) {
+  const container = document.getElementById(containerId);
+  const section = container.closest('.category-section');
+
+  if (container.innerHTML.trim() === '') {
+    section.style.display = 'none';
+  } else {
+    section.style.display = 'block';
+  }
+}
+
+// when theres no results
+function toggleNoResultsMessage() {
+  const startersVisible = document.getElementById('starters-container').innerHTML.trim() !== '';
+  const mainsVisible = document.getElementById('mains-container').innerHTML.trim() !== '';
+  const dessertsVisible = document.getElementById('desserts-container').innerHTML.trim() !== '';
+  const drinksVisible = document.getElementById('drinks-container').innerHTML.trim() !== '';
+
+  const noResultsMessage = document.getElementById('no-results-message');
+
+  if (!startersVisible && !mainsVisible && !dessertsVisible && !drinksVisible) {
+    noResultsMessage.classList.remove('hidden-message');
+  } else {
+    noResultsMessage.classList.add('hidden-message');
+  }
 }
 
 //STARTUP
@@ -171,10 +234,80 @@ function setupDetailsOuter() {
 }
 
 
-// Filter button
 function setupFilterPanel() {
-  document.getElementById("filter-toggle-btn").addEventListener("click", () => {
-    document.getElementById("filter-panel").classList.toggle("hidden");
+  const filterToggleBtn = document.getElementById("filter-toggle-btn");
+  const filterPanel = document.getElementById("filter-panel");
+  const filterWrapper = document.querySelector(".filter-wrapper");
+  const clearBtn = document.getElementById("filter-clear-btn");
+  const confirmBtn = document.getElementById("filter-confirm-btn");
+
+  filterToggleBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    filterPanel.classList.toggle("hidden");
+  });
+
+  filterPanel.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!filterWrapper.contains(event.target)) {
+      filterPanel.classList.add("hidden");
+    }
+  });
+
+  clearBtn.addEventListener("click", () => {
+    document.querySelectorAll("#filter-panel input[type='checkbox']").forEach(box => {
+      box.checked = false;
+    });
+
+    renderMenu(allMenuItems);
+    filterPanel.classList.add("hidden");
+  });
+
+  confirmBtn.addEventListener("click", () => {
+    const selectedCategories = Array.from(
+      document.querySelectorAll(".category-filter:checked")
+    ).map(box => box.value.toLowerCase());
+    
+    const excludedAllergens = Array.from(
+      document.querySelectorAll(".allergen-filter:checked")
+      ).map(box => box.value.toLowerCase());
+      
+      let filteredItems = allMenuItems.filter(item => {
+          const categoryMatches =
+            selectedCategories.length === 0 ||
+            selectedCategories.includes(item.category.toLowerCase());
+
+          const itemAllergens = item.allergens || [];
+
+          const allergenMatches =
+            excludedAllergens.length === 0 ||
+            !excludedAllergens.some(allergen => itemAllergens.includes(allergen));
+
+          return categoryMatches && allergenMatches;
+        });
+
+    renderMenu(filteredItems);
+    filterPanel.classList.add("hidden");
   });
 }
+
+// Extracting allergens from nutrition
+function extractAllergensFromText(nutritionText) {
+  const lines = nutritionText.split("\n");
+  const allergenLine = lines.find(line => line.startsWith("Allergens:"));
+
+  if (!allergenLine) {
+    return [];
+  }
+
+  return allergenLine
+    .replace("Allergens:", "")
+    .split(",")
+    .map(allergen => allergen.trim().toLowerCase())
+    .filter(allergen => allergen !== "");
+}
+
+
 
