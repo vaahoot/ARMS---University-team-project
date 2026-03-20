@@ -289,13 +289,6 @@ function removeFromBasket(item, quantity){
     updateTotalPrice();
 }
 
-  saveBasket();
-  loadBasket();
-  renderBasketItems();
-  updateBasketCount();
-  updateTotalPrice();
-}
-
 function updateBasketCount() {
   let total = 0;
   basketData.forEach(item => {
