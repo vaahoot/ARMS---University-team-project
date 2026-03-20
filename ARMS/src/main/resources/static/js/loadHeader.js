@@ -124,11 +124,10 @@ async function handleLogin(email, password) {
         window.location.href = "waiter.html";
         break;
       case "KITCHEN":
-        window.location.href = "kitchen.html";
+        window.location.href = "kconfirmorder.html";
         break;
       case "ADMIN":
-        // Reserved for future admin panel
-        checkAuthStatus();
+        window.location.href = "admin.html";
         break;
       default:
         checkAuthStatus();
