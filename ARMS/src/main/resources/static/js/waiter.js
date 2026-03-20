@@ -30,10 +30,10 @@ document.addEventListener("DOMContentLoaded", async function () {
   // ── Menu availability ──────────────────────────────────────────────────────
 
   async function loadWaiterMenu() {
-    const response = await fetch(ENDPOINT);
-    const data     = await response.json();
+    const response  = await fetch(ENDPOINT);
+    const data      = await response.json();
     const menuItems = data._embedded.menuItems;
-    menuItemsCache = menuItems;
+    menuItemsCache  = menuItems;
 
     const starter = document.getElementById('starters-container');
     const main    = document.getElementById('mains-container');
@@ -90,85 +90,6 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   document.getElementById("syncBtn").addEventListener("click", syncChanges);
-
-  // ── Alerts ─────────────────────────────────────────────────────────────────
-
-  const alertsContainer  = document.getElementById("alerts-container");
-  const alertCountBadge  = document.getElementById("alert-count-badge");
-
-  function alertLabel(type) {
-    switch (type) {
-      case "CALL_WAITER": return "🔔 Customer requesting assistance";
-      case "ORDER":       return "🍽️ New order placed";
-      case "EMERGENCY":   return "🚨 Emergency";
-      default:            return type;
-    }
-  }
-
-  async function loadAlerts() {
-    if (!alertsContainer) return;
-    try {
-      const res = await fetch("/alert/pending");
-      if (!res.ok) throw new Error("Failed to fetch alerts");
-      const alerts = await res.json();
-
-      // Update badge count
-      if (alertCountBadge) {
-        if (alerts.length > 0) {
-          alertCountBadge.textContent = alerts.length;
-          alertCountBadge.classList.remove("hidden");
-        } else {
-          alertCountBadge.classList.add("hidden");
-        }
-      }
-
-      if (alerts.length === 0) {
-        alertsContainer.innerHTML = "<p class='no-alerts'>No pending alerts.</p>";
-        return;
-      }
-
-      alertsContainer.innerHTML = alerts.map(alert => `
-        <div class="alert-card alert-type-${alert.type.toLowerCase()}" id="alert-${alert.id}">
-          <div class="alert-info">
-            <span class="alert-label">${alertLabel(alert.type)}</span>
-            <span class="alert-table">Table ${alert.table?.id ?? '?'}</span>
-            <span class="alert-time">${new Date(alert.time).toLocaleTimeString()}</span>
-          </div>
-          <button class="alert-resolve-btn" onclick="resolveAlert(${alert.id})">
-            ✓ Resolve
-          </button>
-        </div>
-      `).join("");
-
-    } catch (err) {
-      console.error("Alert load error:", err);
-      alertsContainer.innerHTML = "<p class='no-alerts'>Could not load alerts.</p>";
-    }
-  }
-
-  window.resolveAlert = async function (alertId) {
-    try {
-      const res = await fetch(`/alert/${alertId}/resolve`, { method: "PUT" });
-      if (res.ok) {
-        document.getElementById(`alert-${alertId}`)?.remove();
-        const remaining = alertsContainer.querySelectorAll(".alert-card").length;
-        if (remaining === 0) {
-          alertsContainer.innerHTML = "<p class='no-alerts'>No pending alerts.</p>";
-          if (alertCountBadge) alertCountBadge.classList.add("hidden");
-        } else if (alertCountBadge) {
-          alertCountBadge.textContent = remaining;
-        }
-      } else {
-        alert("Could not resolve alert.");
-      }
-    } catch (err) {
-      console.error("Resolve error:", err);
-    }
-  };
-
-  // Poll for new alerts every 15 seconds
-  await loadAlerts();
-  setInterval(loadAlerts, 15000);
 
   // ── Init ───────────────────────────────────────────────────────────────────
 

@@ -4,65 +4,90 @@ html, body {
   padding: 0;
 }
 
-body{
-  font-family:'PT Sans', sans-serif;
-  background-image: url('../assets/backgroundxfade.jpg'); 
+body {
+  font-family: 'PT Sans', sans-serif;
+  background-image: url('../assets/backgroundxfade.jpg');
   background-size: cover;
   background-position: center;
   text-align: center;
-  color: white; 
+  color: white;
   margin: 0;
   padding: 0;
 }
 
-#main-heading{
-    width:400px;
-    margin:20px auto;
-    margin-top:20px;
-    font-size:30px;
-    text-decoration:underline;
-    backdrop-filter: blur(5px);
+#main-heading {
+  width: 400px;
+  margin: 20px auto;
+  margin-top: 20px;
+  font-size: 30px;
+  text-decoration: underline;
+  backdrop-filter: blur(5px);
 }
 
-#alerts{
-  margin-top:40px;
+#alerts {
+  margin-top: 40px;
 }
 
-.alertBox{
-  width:320px;
-  margin:20px auto;
-  padding:20px;
-  border-radius:10px;
-  border:2px solid white;
+.alertBox {
+  width: 320px;
+  margin: 20px auto;
+  padding: 20px;
+  border-radius: 10px;
+  border: 2px solid white;
   backdrop-filter: blur(15px);
-  background:rgba(0,0,0,0.4);
-  text-align:center;
-  /*animation: pop 0.3s ease;
-  animation-iteration-count: 2; 
-  animation-fill-mode: forwards; */
+  background: rgba(0, 0, 0, 0.4);
+  text-align: center;
 }
 
-.alertBox h1{
-    text-decoration:underline;
+.alertBox h1 {
+  text-decoration: underline;
 }
 
-.alertBox h3{
-    margin-top:5px;
-    margin:10px 0;
+.alertBox h3 {
+  margin-top: 5px;
+  margin: 10px 0;
 }
 
-.alertBox p{
-  font-size:18px;
-  margin:10px 0;
+.alertBox p {
+  font-size: 18px;
+  margin: 10px 0;
 }
 
-button{
-  padding:10px 20px;
-  border:none;
-  border-radius:8px;
-  background:turquoise;
-  cursor:pointer;
-  font-weight:bold;
+/* ── Alert type colours ───────────────────────────────────────────── */
+.alert-emergency {
+  border-color: #e74c3c;
+  background: rgba(231, 76, 60, 0.3);
+}
+
+.alert-order {
+  border-color: #f39c12;
+  background: rgba(243, 156, 18, 0.25);
+}
+
+.alert-call {
+  border-color: #3498db;
+  background: rgba(52, 152, 219, 0.25);
+}
+
+/* ── Late alert ───────────────────────────────────────────────────── */
+.alertBox.late {
+  border-color: #e74c3c;
+  animation: pulse-late 1.5s infinite;
+}
+
+@keyframes pulse-late {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.5); }
+  50%       { box-shadow: 0 0 0 8px rgba(231, 76, 60, 0); }
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────── */
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: turquoise;
+  cursor: pointer;
+  font-weight: bold;
 }
 
 button[data-confirm="true"] {
@@ -70,14 +95,31 @@ button[data-confirm="true"] {
   color: white;
 }
 
-@keyframes pop{
-  from{transform:scale(0.7);opacity:0;}
-  to{transform:scale(1);opacity:1;}
+/* ── Alert count badge ────────────────────────────────────────────── */
+.alert-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e74c3c;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  padding: 0 6px;
+  margin-left: 8px;
+  vertical-align: middle;
 }
 
+.alert-count-badge.hidden {
+  display: none;
+}
+
+/* ── Delivered state ──────────────────────────────────────────────── */
 .alertBox.delivered {
-  background: white; 
-  color: black;      
+  background: white;
+  color: black;
   border: 2px solid green;
 }
 
@@ -91,4 +133,9 @@ button[data-confirm="true"] {
   font-size: 20px;
   margin-left: 8px;
   vertical-align: middle;
+}
+
+@keyframes pop {
+  from { transform: scale(0.7); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
 }

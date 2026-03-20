@@ -1,200 +1,167 @@
-const container = document.getElementById("alerts");
-const sound = document.getElementById("ding");
-const ENDPOINT = "/alerts";
+/**
+ * waiteralert.js
+ * Handles all alert display and resolution logic.
+ * Polls /alert/pending every 15 seconds.
+ * Managers see all alerts; waiters see only their own.
+ */
 
-let previousAlertIds = new Set();
+const sound = document.getElementById('ding');
+
 let alertCache = [];
+let previousAlertIds = new Set();
 
-// format waiting time
+// ── Helpers ────────────────────────────────────────────────────────
+
 function getWaitTime(time) {
-    const seconds = Math.floor((Date.now() - new Date(time)) / 1000);
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  const seconds = Math.floor((Date.now() - new Date(time)) / 1000);
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return mins + ':' + String(secs).padStart(2, '0');
 }
 
-// extract table id from link
-async function getTableId(alert) {
-    try{
-        if (alert._links?.table?.href) {
-            const res = await fetch(alert._links.table.href);
-            if (res.ok) {
-                const data = await res.json();
-                const href = data._links?.self?.href;
-                if (href) {
-                    return href.split("/").pop();
-                }
-            }
-        }
-    } catch(e) {
-        console.log("Table fetch failed");
+function alertLabel(type) {
+  switch (type) {
+    case 'CALL_WAITER': return '<i class="fas fa-bell"></i> Customer requesting assistance';
+    case 'ORDER':       return '<i class="fas fa-utensils"></i> New order placed';
+    case 'EMERGENCY':   return '<i class="fas fa-exclamation-circle"></i> Emergency';
+    default:            return type;
+  }
+}
+
+function alertTypeClass(type) {
+  switch (type) {
+    case 'EMERGENCY':   return 'alert-emergency';
+    case 'ORDER':       return 'alert-order';
+    case 'CALL_WAITER': return 'alert-call';
+    default:            return '';
+  }
+}
+
+function formatTime(isoString) {
+  const d = new Date(isoString);
+  return d.toLocaleTimeString('en-GB', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+}
+
+// ── Resolve ────────────────────────────────────────────────────────
+
+window.resolveAlert = function(alertId) {
+  fetch('/alert/' + alertId + '/resolve', { method: 'PUT' })
+  .then(function(res) {
+    if (res.ok) {
+      alertCache = alertCache.filter(function(a) { return a.id !== alertId; });
+      renderAlerts(alertCache);
+    } else {
+      alert('Could not resolve alert.');
     }
-    return "Unknown";
-}
+  })
+  .catch(function(err) {
+    console.error('Resolve error:', err);
+  });
+};
 
-// delete alert from database
-// NOTE: if we have a better plan for marking completed alerts, then change this function respectively.
-async function deleteAlert(alert) {
-    try {
-        const res = await fetch(alert._links.self.href, {method: "DELETE"});
+// ── Render ─────────────────────────────────────────────────────────
 
-        if (res.ok) {
-            alertCache = alertCache.filter(a => a !== alert);
-            loadAlerts();
-        }
-    } catch(e) {
-        console.error("Error deleting alert", e);
+function renderAlerts(alerts) {
+  const container = document.getElementById('alerts');
+  const badge     = document.getElementById('alert-count-badge');
+
+  if (badge) {
+    if (alerts.length > 0) {
+      badge.textContent = alerts.length;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
     }
+  }
+
+  if (alerts.length === 0) {
+    container.innerHTML = '<div class="alertBox"><p>No pending alerts.</p></div>';
+    return;
+  }
+
+  var html = '';
+  alerts.forEach(function(alert) {
+    const isLate    = (Date.now() - new Date(alert.time)) > 120000;
+    const tableId   = alert.table ? alert.table.id : '?';
+    const waitTime  = getWaitTime(alert.time);
+    const typeClass = alertTypeClass(alert.type);
+
+    html +=
+      '<div class="alertBox ' + (isLate ? 'late ' : '') + typeClass + '" id="alert-' + alert.id + '">' +
+        '<h1>Table ' + tableId + '</h1>' +
+        '<h3>' + alertLabel(alert.type) + '</h3>' +
+        '<p>Status: ' + (alert.status || 'Pending') + '</p>' +
+        '<p>Time: ' + formatTime(alert.time) + '</p>' +
+        '<p class="waitTime">Elapsed: ' + waitTime + '</p>' +
+        '<button onclick="resolveAlert(' + alert.id + ')">✓ Resolve</button>' +
+      '</div>';
+  });
+
+  container.innerHTML = html;
 }
 
-// confirm with the user if they did want to delete the alert.
-function confirmDelete(button, index){
+// ── Load ───────────────────────────────────────────────────────────
 
-    if(button.dataset.confirm === "true"){
-        // second click = actually delete
-        deleteAlert(alertCache[index]);
-        return;
-    }
+function loadAlerts() {
+  const savedUserString = localStorage.getItem('current_user');
+  if (!savedUserString) {
+    window.location.href = 'index.html';
+    return;
+  }
+  const user = JSON.parse(savedUserString);
+  if (user.permissions !== 'WAITER' && user.permissions !== 'ADMIN' && user.permissions !== 'MANAGER') {
+    window.location.href = 'index.html';
+    return;
+  }
 
-    // first click = ask for confirmation
-    button.dataset.confirm = "true";
-    button.innerText = "Confirm Delete";
-    button.style.backgroundColor = "red";
-
-    // auto reset after 5 seconds
-    setTimeout(() => {
-        button.dataset.confirm = "false";
-        button.innerText = "Confirm?";
-        button.style.backgroundColor = "";
-    }, 5000);
-}
-
-function removeOtherAlerts(alerts, data, userId) {
-    alerts.forEach((alert, index) => {
-        if (alert.waiterId != userId) {
-            delete alerts[index];
-        }
-        console.log(alert);
-    })
-    return alerts;
-}
-
-async function loadAlerts() {
-
-    const response = await fetch(ENDPOINT);
-    const data = await response.json();
-
-    const savedUserString = localStorage.getItem("current_user");
-    let user;
-    
-    let alerts = Array.isArray(data) ? data : data._embedded?.alerts || [];
-
-    // TEMP: create IDs based on time
-    const currentIds = new Set(alerts.map(a => a.time));
-
-    // play sound when new alert appears
-    if (alerts.length > previousAlertIds.size) {
+  fetch('/alert/pending')
+  .then(function(res) {
+    if (!res.ok) throw new Error('Failed to fetch alerts');
+    return res.json();
+  })
+  .then(function(alerts) {
+    // Play sound if new alerts have appeared
+    const currentIds = new Set(alerts.map(function(a) { return a.id; }));
+    if (currentIds.size > previousAlertIds.size) {
+      if (sound) {
         sound.currentTime = 0;
         sound.play();
+      }
     }
-
-    if (JSON.stringify([...currentIds]) === JSON.stringify([...previousAlertIds])) {
-        return;
-    }
-
     previousAlertIds = currentIds;
 
-    if (savedUserString) {
-        user = JSON.parse(savedUserString);
-        if (user.permissions == "WAITER") {
-            removeOtherAlerts(alerts, data, user.id);
-        } else if (user.permissions == "MANAGER" || user.permissions == "ADMIN"){ 
-            alerts = alerts;
-        } else {
-            window.location.href = "index.html";
-        }
-    } else {
-        window.location.href = "index.html";
+    // Waiters only see alerts assigned to their table's waiter
+    if (user.permissions === 'WAITER') {
+      alerts = alerts.filter(function(a) {
+        return !a.waiter || a.waiter.id === user.id;
+      });
     }
-    
-    // sort oldest first
-    alerts.sort((a, b) => new Date(a.time) - new Date(b.time));
-    
+
+    // Sort oldest first
+    alerts.sort(function(a, b) { return new Date(a.time) - new Date(b.time); });
     alertCache = alerts;
-
-    // fetch table IDs in parallel
-    const tableIds = await Promise.all(alerts.map(getTableId));
-    
-    const aEmergency = "Emergency";
-    const aOrder = "Order";
-    const aCall = "Call Waiter";
-    
-    // build UI once
-    let html = "";
-    
-    alerts.forEach((alert, index) => {
-
-        const waitTime = getWaitTime(alert.time);
-        
-        const isLate = (Date.now() - new Date(alert.time)) > 120000;
-        
-        currentType = alert.type;
-        if (alert.type == "EMERGENCY"){
-            currentType = aEmergency;
-        } else if (alert.type == "ORDER"){
-            currentType = aOrder;
-        } else if (alert.type == "CALL_WAITER"){
-            currentType = aCall;
-        } else {
-            currentType = alert.type;   
-        }
-        
-        const time = new Date(alert.time);
-
-        const formattedTime = time.toLocaleTimeString('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit'
-        });
-        
-        html += `
-        <div class="alertBox ${isLate ? "late" : ""}">
-            
-            <h1>Table ${tableIds[index]}</h1>
-
-            <h3>Alert type: ${currentType}</h2>
-
-            <p>Status: ${alert.status}</p>
-            <p>Time of creation: ${formattedTime}</p>
-            <p class="waitTime">Time elapsed: ${waitTime}</p>
-
-            <button onclick="confirmDelete(this, ${index})">
-                Confirm?
-            </button>
-
-        </div>
-        `;
-    });
-
-    container.innerHTML = html;
+    renderAlerts(alerts);
+  })
+  .catch(function(err) {
+    console.error('Alert load error:', err);
+    const container = document.getElementById('alerts');
+    if (container) container.innerHTML = '<div class="alertBox"><p>Could not load alerts.</p></div>';
+  });
 }
 
-setInterval(() => {
+// ── Tick: update elapsed times every second ────────────────────────
 
-    document.querySelectorAll(".alertBox").forEach((box, i) => {
-
-        const alert = alertCache[i];
-        if (!alert) return;
-
-        const waitTime = getWaitTime(alert.time);
-
-        const waitEl = box.querySelector(".waitTime");
-
-        if (waitEl) {
-            waitEl.innerText = "Waiting: " + waitTime;
-        }
-
-    });
+setInterval(function() {
+  document.querySelectorAll('.waitTime').forEach(function(el, i) {
+    const alert = alertCache[i];
+    if (!alert) return;
+    el.textContent = 'Elapsed: ' + getWaitTime(alert.time);
+  });
 }, 1000);
 
+// ── Init ───────────────────────────────────────────────────────────
+
 loadAlerts();
+setInterval(loadAlerts, 15000);
