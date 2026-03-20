@@ -32,39 +32,47 @@ async function getTableId(alert) {
     return "Unknown";
 }
 
-// delete alert from database
-// NOTE: if we have a better plan for marking completed alerts, then change this function respectively.
-async function deleteAlert(alert) {
+// mark alert as resolved in database
+// now, after 5 minutes of the alert being marked as resolved, the alert will be deleted from the database to stop the alerts from clogging the database.
+async function markResolved(alert) {
     try {
-        const res = await fetch(alert._links.self.href, {method: "DELETE"});
-
+        const res = await fetch(alert._links.self.href, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                resolved: true
+            })
+        });
+        
         if (res.ok) {
-            alertCache = alertCache.filter(a => a !== alert);
             loadAlerts();
         }
+        
     } catch(e) {
-        console.error("Error deleting alert", e);
+        console.error("Error resolving alert", e);
     }
 }
 
 // confirm with the user if they did want to delete the alert.
-function confirmDelete(button, index){
+function confirmResolve(button, index){
 
     if(button.dataset.confirm === "true"){
-        // second click = actually delete
-        deleteAlert(alertCache[index]);
+        // second click = mark resolved
+        markResolved(alertCache[index]);
         return;
     }
 
     // first click = ask for confirmation
     button.dataset.confirm = "true";
-    button.innerText = "Confirm Delete";
+    button.innerText = "Confirm Resolved";
     button.style.backgroundColor = "red";
 
     // auto reset after 5 seconds
     setTimeout(() => {
         button.dataset.confirm = "false";
-        button.innerText = "Confirm?";
+        button.innerText = "Resolved?";
         button.style.backgroundColor = "";
     }, 5000);
 }
@@ -88,7 +96,7 @@ async function loadAlerts() {
     let user;
     
     let alerts = Array.isArray(data) ? data : data._embedded?.alerts || [];
-
+    
     // TEMP: create IDs based on time
     const currentIds = new Set(alerts.map(a => a.time));
 
@@ -138,6 +146,8 @@ async function loadAlerts() {
         
         const isLate = (Date.now() - new Date(alert.time)) > 120000;
         
+        const isResolved = alert.resolved;
+        
         currentType = alert.type;
         if (alert.type == "EMERGENCY"){
             currentType = aEmergency;
@@ -168,8 +178,8 @@ async function loadAlerts() {
             <p>Time of creation: ${formattedTime}</p>
             <p class="waitTime">Time elapsed: ${waitTime}</p>
 
-            <button onclick="confirmDelete(this, ${index})">
-                Confirm?
+            <button onclick="confirmResolve(this, ${index})">
+                Resovled?
             </button>
 
         </div>
@@ -191,7 +201,7 @@ setInterval(() => {
         const waitEl = box.querySelector(".waitTime");
 
         if (waitEl) {
-            waitEl.innerText = "Waiting: " + waitTime;
+            waitEl.innerText = "Time elapsed: " + waitTime;
         }
 
     });
