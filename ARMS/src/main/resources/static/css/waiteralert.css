@@ -86,6 +86,11 @@ button[data-confirm="true"] {
   color: green;
 }
 
+.alertBox.resolved {
+  opacity: 0.4;
+  border: 2px solid grey;
+}
+
 .alertBox .tick {
   color: green;
   font-size: 20px;
