@@ -1,5 +1,5 @@
 const container = document.getElementById("alerts");
-const sound = document.getElementById("ding");
+//const sound = document.getElementById("ding");
 const ENDPOINT = "/alerts";
 
 let previousAlertIds = new Set();
@@ -100,11 +100,13 @@ async function loadAlerts() {
   // TEMP: create IDs based on time
   const currentIds = new Set(alerts.map(a => a.time));
 
+  /*
   // play sound when new alert appears
   if (alerts.length > previousAlertIds.size) {
     sound.currentTime = 0;
     sound.play();
   }
+  */
 
   if (JSON.stringify([...currentIds]) === JSON.stringify([...previousAlertIds])) {
     return;
@@ -149,11 +151,11 @@ async function loadAlerts() {
     const isResolved = alert.resolved;
 
     currentType = alert.type;
-    if (alert.type == "EMERGENCY") {
+    if (alert.type === "EMERGENCY") {
       currentType = aEmergency;
-    } else if (alert.type == "ORDER") {
+    } else if (alert.type === "ORDER") {
       currentType = aOrder;
-    } else if (alert.type == "CALL_WAITER") {
+    } else if (alert.type === "CALL_WAITER") {
       currentType = aCall;
     } else {
       currentType = alert.type;
@@ -208,3 +210,4 @@ setInterval(() => {
 }, 1000);
 
 loadAlerts();
+setInterval(loadAlerts,5000);
