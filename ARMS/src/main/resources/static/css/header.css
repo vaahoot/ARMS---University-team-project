@@ -27,10 +27,6 @@ a:link, a:visited, a:hover, a:active {
   display: contents;
 }
 
-.hidden {
-  display: none;
-}
-
 .title {
   font-size: 3.5em;
   color: rgb(3, 0, 0);
@@ -68,7 +64,7 @@ a:link, a:visited, a:hover, a:active {
   gap: 8px;
 }
 
-#loggedInState {
+#greeting {
   position: relative;
 }
 

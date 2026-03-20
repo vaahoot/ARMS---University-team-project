@@ -15,9 +15,14 @@
       <a href="waiter.html">
         <button class="nav-button" id="controlPanel">Control</button>
       </a>
+      <a href="admin.html">
+        <button class="nav-button" id="adminPanel">Admin</button>
+      <a href="kconfirmorder.html">
+        <button class="nav-button" id="kitchenPanel">Kitchen</button>
+      </a>
     </div>
 
-    <div id="loggedInState" class="hidden">
+    <div id="greeting">
 
       <button id="userDropdownBtn" class="dropdown-toggle">
         <span id="userNameDisplay"></span>
@@ -63,6 +68,18 @@
       <a class="dropdown-basket-item" onclick="removeAllFromBasket()">Clear</a>
     </div>
   </section>
+  </div>
+
+  <!-- Edit Popup-->
+  <div id="edit-outer" class="hidden">
+    <div id="edit-box">
+      <h2 id="edit-title">Customize your item: <span id = edit-name> ...</span></h2>
+        <p id="edit-content">
+          
+        </p>
+      <button id="close-edit">Close</button>
+      <button class = "save-changes" id = "close-edit" onclick = "saveChanges()">Save Changes</button>
+    </div>
   </div>
 
 <div id="loginModal" class="modal">

@@ -15,6 +15,7 @@ import java.util.List;
 @Entity
 @Table(name = "waiter")
 public class Waiter extends Staff {
+  @JsonIgnore
   @OneToMany(mappedBy = "waiter")
   private List<Order> readyOrders = new ArrayList<Order>();
   @JsonIgnore

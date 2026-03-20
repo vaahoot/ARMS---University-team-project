@@ -11,9 +11,10 @@ import java.util.Objects;
 @Embeddable
 public class OrderItemId implements Serializable {
 
-
+  @Column(name = "order_id")
   private long orderId;
 
+  @Column(name = "item_id")
   private long itemId;
 
   /**
