@@ -40,6 +40,9 @@ public class Alert {
   @Column(name = "time", updatable = false)
   private LocalDateTime time;
 
+  @Column(name = "resolve_time")
+  private LocalDateTime resolveTime;
+
   @ManyToOne
   @JoinColumn(name = "waiter_id")
   private Waiter waiter;
@@ -167,11 +170,20 @@ public class Alert {
   }
 
   /**
-   * Setter method for isResolved.
+   * Setter method for isResolved. Also sets the resolved time to know when to delete old alerts.
    *
    * @param resolved status to update
    */
   public void setResolved(boolean resolved) {
     this.resolved = resolved;
+    setResolveTime(LocalDateTime.now());
+  }
+
+  public void setResolveTime(LocalDateTime time) {
+    this.resolveTime = time;
+  }
+
+  public LocalDateTime getResolveTime() {
+    return resolveTime;
   }
 }
