@@ -36,6 +36,7 @@ public class OrderItem {
   MenuItem item;
 
   int quantity = 1;
+  private String notes = "none";
 
   @Transient
   private Duration timeToMake;
@@ -131,6 +132,14 @@ public class OrderItem {
    */
   public OrderItemId getId() {
     return this.id;
+  }
+
+  public String getNotes() {
+    return notes;
+  }
+
+  public void setNotes(String notes) {
+    this.notes = notes;
   }
 
 }
