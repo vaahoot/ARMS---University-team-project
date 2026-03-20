@@ -20,6 +20,8 @@ function checkAuthStatus() {
     adminPanel.style.display = "none";
     kitchenPanel.style.display = "none";
     alertBell.style.display = "none";
+    basketIcon.style.display = "none";
+    basketDropdown.style.display = "none";
 
     if (savedUserString) {
         const user = JSON.parse(savedUserString);
@@ -31,9 +33,12 @@ function checkAuthStatus() {
 
         switch(user.permissions) {
           case "CUSTOMER":
+            basketIcon.style.display = "flex";
+            basketDropdown.style.display = "block";
             break;
           case "KITCHEN":
             kitchenPanel.style.display = "flex";
+            alertBell.style.display = "flex";
             break;
           case "WAITER":
             controlPanel.style.display = "flex";
@@ -43,7 +48,6 @@ function checkAuthStatus() {
             controlPanel.style.display = "flex";
             controlPanel.textContent = "Manager Panel";
             controlPanel.parentElement.href = "manager-dashboard.html";
-            basketIcon.style.display = "flex";
             break;
           case "ADMIN":
             adminPanel.style.display = "flex";
@@ -54,6 +58,8 @@ function checkAuthStatus() {
 
     } else {
         loginBtn.style.display = "flex";
+        basketIcon.style.display = "flex";
+        basketDropdown.style.display = "block";
     }
 }
 
