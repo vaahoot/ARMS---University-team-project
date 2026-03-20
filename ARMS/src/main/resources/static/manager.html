@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oaxaca - Manager Panel</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="./css/menu.css">
+  <link rel="stylesheet" href="./css/manager-style.css">
+  <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/login.css">
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</head>
+<body>
+  <div id="header-placeholder"></div>
+
+  <div class="menu-container manager-view">
+
+    <header class="restaurant-header">
+      <h1 class="restaurant-name">Oaxaca</h1>
+      <h2 class="menu-title">Manager Control Panel</h2>
+    </header>
+
+    <div id="margin-warning-banner" class="margin-warning-banner hidden">
+      <i class="fas fa-exclamation-triangle"></i>
+      <span id="margin-warning-text"></span>
+    </div>
+
+    <div class="manager-action-bar">
+      <button class="add-item-btn" id="addItemBtn">
+        <i class="fas fa-plus"></i> Add New Item
+      </button>
+      <button class="audit-btn" id="auditBtn">
+        <i class="fas fa-chart-line"></i> Margin Audit
+      </button>
+      <a href="manager-dashboard.html" class="audit-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;">
+        <i class="fas fa-chart-bar"></i> Operations Dashboard
+      </a>
+    </div>
+
+    <section class="category-section">
+      <h3 class="category-title">Starters</h3>
+      <div id="starters-container"></div>
+    </section>
+
+    <section class="category-section">
+      <h3 class="category-title">Main Courses</h3>
+      <div id="mains-container"></div>
+    </section>
+
+    <section class="category-section">
+      <h3 class="category-title">Desserts</h3>
+      <div id="desserts-container"></div>
+    </section>
+
+    <section class="category-section">
+      <h3 class="category-title">Drinks</h3>
+      <div id="drinks-container"></div>
+    </section>
+
+    <footer class="menu-footer">
+      <p>Oaxaca Restaurant &bull; Manager Panel &bull; All price changes enforce 60% profit margin</p>
+    </footer>
+  </div>
+
+  <div id="item-modal-overlay" class="modal-overlay hidden">
+    <div class="item-modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Edit Item</h2>
+        <button class="modal-close-btn" id="modalCloseBtn"><i class="fas fa-times"></i></button>
+      </div>
+
+      <form id="item-form" class="item-form">
+        <input type="hidden" id="field-id">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="field-name">Item Name</label>
+            <input type="text" id="field-name" placeholder="e.g. Garlic Bread" required>
+          </div>
+          <div class="form-group">
+            <label for="field-category">Category</label>
+            <select id="field-category" required>
+              <option value="Starter">Starter</option>
+              <option value="Main">Main</option>
+              <option value="Dessert">Dessert</option>
+              <option value="Drink">Drink</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="field-price">Price (£)</label>
+            <input type="number" id="field-price" step="0.01" min="0" placeholder="0.00" required>
+            <button type="button" id="setMinPriceBtn" style="margin-top:6px;background:none;border:1px solid #bdc3c7;padding:4px 12px;border-radius:4px;color:#7f8c8d;cursor:pointer;font-size:0.82rem;font-family:'Georgia',serif;transition:all 0.2s;">
+              <i class="fas fa-calculator"></i> Set minimum price
+            </button>
+          </div>
+          <div class="form-group">
+            <label for="field-cost">Cost (£)</label>
+            <input type="number" id="field-cost" step="0.01" min="0" placeholder="0.00" required>
+          </div>
+        </div>
+
+        <div class="margin-indicator" id="margin-indicator">
+          <span class="margin-label">Profit Margin:</span>
+          <span class="margin-value" id="margin-value">—</span>
+          <span class="margin-min">(min 150% markup / 60% margin)</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="field-calories">Calories (kcal)</label>
+            <input type="number" id="field-calories" min="0" placeholder="0" required>
+          </div>
+          <div class="form-group">
+            <label for="field-preptime">Prep Time (mins)</label>
+            <input type="number" id="field-preptime" min="0" placeholder="0" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="field-available">
+            <span>Available</span>
+          </label>
+        </div>
+
+        <div id="modal-error" class="modal-error hidden"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-delete-btn hidden" id="deleteItemBtn">
+            <i class="fas fa-trash"></i> Delete Item
+          </button>
+          <button type="submit" class="modal-save-btn" id="saveItemBtn">
+            <i class="fas fa-save"></i> Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="audit-modal-overlay" class="modal-overlay hidden">
+    <div class="item-modal audit-modal">
+      <div class="modal-header">
+        <h2>Margin Audit</h2>
+        <button class="modal-close-btn" id="auditCloseBtn"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="audit-content" class="audit-content">
+        <p class="audit-loading"><i class="fas fa-spinner fa-spin"></i> Loading audit...</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="manager-notification" class="notification hidden"></div>
+
+  <script src="./js/loadHeader.js"></script>
+  <script src="./js/manager.js?v=2"></script>
+</body>
+</html>

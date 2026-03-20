@@ -1,9 +1,12 @@
 package uk.ac.rhul.cs2810.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -56,6 +59,76 @@ public class MenuItemController {
   }
 
   /**
+   * Endpoint to retrieve all menu items.
+   *
+   * @return list of all MenuItems
+   */
+  @GetMapping("/all")
+  public List<MenuItem> getAllMenuItems() {
+    List<MenuItem> items = new ArrayList<>();
+    itemRepo.findAll().forEach(items::add);
+    return items;
+  }
+  
+  /**
+   * Endpoint to retrieve a menuitem.
+   *
+   * @param itemId item to retrieve
+   * @return menuItem which corresponds to id
+   */
+  @GetMapping("/{itemId}")
+  public MenuItem getMenuItem(@PathVariable Long itemId) {
+    return itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
+  }
+
+  /**
+   * Endpoint to create a new menu item.
+   *
+   * @param item the new MenuItem to create
+   * @return the saved MenuItem
+   */
+  @PostMapping("/create")
+  public ResponseEntity<MenuItem> createMenuItem(@RequestBody MenuItem item) {
+    item.setId(null); // ensure no id conflict
+    return ResponseEntity.ok(itemRepo.save(item));
+  }
+
+  /**
+   * Endpoint to update an existing menu item.
+   *
+   * @param itemId item to update
+   * @param updated the updated MenuItem data
+   * @return the updated MenuItem
+   */
+  @PutMapping("/{itemId}/update")
+  public ResponseEntity<MenuItem> updateMenuItem(@PathVariable Long itemId,
+      @RequestBody MenuItem updated) {
+    MenuItem item =
+        itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
+    item.setName(updated.getName());
+    item.setCategory(updated.getCategory());
+    item.setPrice(updated.getPrice());
+    item.setCost(updated.getCost());
+    item.setCalories(updated.getCalories());
+    item.setPrepTime(updated.getPrepTime());
+    item.setAvailable(updated.isAvailable());
+    return ResponseEntity.ok(itemRepo.save(item));
+  }
+
+  /**
+   * Endpoint to delete a menu item.
+   *
+   * @param itemId item to delete
+   * @return 204 No Content on success
+   */
+  @DeleteMapping("/{itemId}/delete")
+  public ResponseEntity<Void> deleteMenuItem(@PathVariable Long itemId) {
+    itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
+    itemRepo.deleteById(itemId);
+    return ResponseEntity.noContent().build();
+  }
+
+  /**
    * Endpoint to add an allergen.
    *
    * @param itemId item to add an allergen to
@@ -65,10 +138,8 @@ public class MenuItemController {
   public MenuItem addAllergenToItem(@PathVariable Long itemId, @PathVariable Long allergenId) {
     MenuItem item =
         itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
-
     Allergen allergen = allergenRepo.findById(allergenId)
         .orElseThrow(() -> new RuntimeException("Allergen not found"));
-
     item.addAllergen(allergen);
     return itemRepo.save(item);
   }
@@ -83,23 +154,10 @@ public class MenuItemController {
   public MenuItem addDietaryTagToItem(@PathVariable Long itemId, @PathVariable Long tagId) {
     MenuItem item =
         itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
-
     DietaryTag tag =
         tagRepo.findById(tagId).orElseThrow(() -> new RuntimeException("Dietary Tag not found"));
-
     item.addDietaryTag(tag);
     return itemRepo.save(item);
-  }
-
-  /**
-   * Endpoint to retrieve a menuitem.
-   *
-   * @param itemId item to retrieve
-   * @return menuItem which corresponds to id
-   */
-  @GetMapping("/{itemId}")
-  public MenuItem getMenuItem(@PathVariable Long itemId) {
-    return itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
   }
 
   /**
@@ -112,13 +170,10 @@ public class MenuItemController {
   public String getNutritionalInfo(@PathVariable Long itemId) {
     MenuItem item =
         itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("Item not found"));
-
     String allergens = item.getAllergens().isEmpty() ? "None"
         : item.getAllergens().stream().map(Allergen::getName).collect(Collectors.joining(", "));
-
     String dietaryTags = item.getDietaryTags().isEmpty() ? "None"
         : item.getDietaryTags().stream().map(DietaryTag::getName).collect(Collectors.joining(", "));
-
     return "Calories: " + item.getCalories() + "\nAllergens: " + allergens + "\nDietary Tags: "
         + dietaryTags;
   }
