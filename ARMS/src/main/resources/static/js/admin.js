@@ -87,7 +87,7 @@ window.addEventListener('DOMContentLoaded', async () => {
                             <select id="role-select-${userId}">
                                 <option value="WAITER" ${user.permissions === 'WAITER' ? 'selected' : ''}>Waiter</option>
                                 <option value="KITCHEN" ${user.permissions === 'KITCHEN' ? 'selected' : ''}>Kitchen</option>
-                                <option value="KITCHEN" ${user.permissions === 'MANAGER' ? 'selected' : ''}>Manager</option>
+                                <option value="MANAGER" ${user.permissions === 'MANAGER' ? 'selected' : ''}>Manager</option>
                                 <option value="ADMIN" ${user.permissions === 'ADMIN' ? 'selected' : ''}>Admin</option>
                             </select>
                             <button onclick="updateRole('${userId}', '${updateUrl}')">Save</button>
@@ -102,6 +102,53 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
+
+function openRegisterModal() {
+    document.getElementById('staffRegisterModal').classList.add('active');
+}
+
+function closeRegisterModal() {
+    document.getElementById('staffRegisterModal').classList.remove('active');
+    document.getElementById('registerForm').reset();
+    const msg = document.getElementById('register-msg');
+    msg.textContent = '';
+    msg.className = 'register-msg';
+}
+
+function closeOnOverlay(event) {
+    if (event.target === document.getElementById('staffRegisterModal')) {
+        closeRegisterModal();
+    }
+}
+
+async function registerStaff(event) {
+    event.preventDefault();
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const permissions = document.getElementById('reg-role').value;
+    const msg = document.getElementById('register-msg');
+
+    try {
+        const response = await fetch('/user/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password, permissions })
+        });
+
+        if (response.ok) {
+            closeRegisterModal();
+            location.reload();
+        } else {
+            const text = await response.text();
+            msg.textContent = text || 'Registration failed.';
+            msg.className = 'register-msg error';
+        }
+    } catch (error) {
+        msg.textContent = 'Network error. Could not reach the server.';
+        msg.className = 'register-msg error';
+    }
+}
 
 async function updateRole(userId, updateUrl) {
     const newRole = document.getElementById(`role-select-${userId}`).value;

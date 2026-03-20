@@ -46,6 +46,18 @@ INSERT INTO users (name, email, password_hash, permissions) VALUES
     'a@a.a',
     '$2a$10$rFrytCab.275KSBUNPZCc.eb6NV/rvDTrP2x0L2zjJksSj2XcM.zC',
     'ADMIN'
+  ),
+  (
+    'Henry Ford',
+    'henry_ford@gmail.com',
+    '$2a$10$HXYjaMOE6Ehug40k0WKCxOLuwyi/tQSQCjOejChNhix90KEPnGR9u',
+    'MANAGER'
+  ),
+  (
+    'Isabella Moore',
+    'isabella_moore@gmail.com',
+    '$2a$10$/Yt69lEGeTojMIez6I4pFe4fULj3s/9WmayDL5ALDnFGsm7ZjLj.m',
+    'MANAGER'
   );
   
 
@@ -54,10 +66,13 @@ INSERT INTO staff (user_id, is_working) VALUES
   (2, false),
   (3, true),
   (4, false),
-  (7, true);
+  (7, true),
+  (9, true),
+  (10, true);
 
 INSERT INTO waiter (user_id) VALUES (1), (2);
 INSERT INTO kitchen_staff (user_id) VALUES (3), (4);
+INSERT INTO manager (user_id) VALUES (9), (10);
 
 INSERT INTO menu_item (name, category, calories, price, available, prep_time) VALUES
   ('Garlic Bread', 'Starter', 210, 4.50, true, 5),
