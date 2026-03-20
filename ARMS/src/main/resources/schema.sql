@@ -88,7 +88,8 @@ CREATE TABLE alert (
     type VARCHAR(50) NOT NULL,
     time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(50) DEFAULT 'PENDING',
-    resolved BOOLEAN DEFAULT FALSE
+    resolved BOOLEAN DEFAULT FALSE,
+    resolve_time TIMESTAMP
 );
 
 CREATE TABLE restaurant_order (
