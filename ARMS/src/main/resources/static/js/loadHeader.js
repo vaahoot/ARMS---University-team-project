@@ -270,17 +270,27 @@ async function initializeHeaderModals() {
 
   if (callWaiterBtn2 && callWaiterModal) {
     callWaiterBtn2.onclick = function () {
-      // Autofill table number from checkoutData if available
+      let tableId = "";
+
+      // First try checkoutData (table number entered on checkout page)
       try {
         const checkoutData = JSON.parse(localStorage.getItem("checkoutData"));
         if (checkoutData && checkoutData.tableId) {
-          callWaiterInput.value = checkoutData.tableId;
-        } else {
-          callWaiterInput.value = "";
+          tableId = checkoutData.tableId;
         }
-      } catch (e) {
-        callWaiterInput.value = "";
+      } catch (e) {}
+
+      // Then try the placed order (stored after placeOrder() succeeds)
+      if (!tableId) {
+        try {
+          const order = JSON.parse(localStorage.getItem("order"));
+          if (order && order.table && order.table.id) {
+            tableId = order.table.id;
+          }
+        } catch (e) {}
       }
+
+      callWaiterInput.value = tableId;
       callWaiterError.style.display = "none";
       callWaiterModal.style.display = "block";
     };
