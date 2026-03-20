@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oaxaca - Manager Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/manager-dashboard.css">
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</head>
+<body>
+  <div id="header-placeholder"></div>
+
+  <div class="dashboard-wrap">
+
+    <header class="dash-header">
+      <div class="dash-header-left">
+        <h1 class="dash-title">Oaxaca</h1>
+        <p class="dash-subtitle">Operations Dashboard</p>
+      </div>
+      <div class="dash-header-right">
+        <span class="live-badge"><span class="live-dot"></span> Live</span>
+        <a href="manager.html" class="refresh-btn" style="text-decoration:none;">
+          <i class="fas fa-utensils"></i> Menu Panel
+        </a>
+        <button class="refresh-btn" id="refreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card" id="kpi-tables">
+        <div class="kpi-icon"><i class="fas fa-chair"></i></div>
+        <div class="kpi-body">
+          <span class="kpi-number" id="kpi-active-tables">—</span>
+          <span class="kpi-label">Active Tables</span>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-orders">
+        <div class="kpi-icon"><i class="fas fa-receipt"></i></div>
+        <div class="kpi-body">
+          <span class="kpi-number" id="kpi-pending-orders">—</span>
+          <span class="kpi-label">Pending Orders</span>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-alerts">
+        <div class="kpi-icon"><i class="fas fa-bell"></i></div>
+        <div class="kpi-body">
+          <span class="kpi-number" id="kpi-open-alerts">—</span>
+          <span class="kpi-label">Open Alerts</span>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-revenue">
+        <div class="kpi-icon"><i class="fas fa-sterling-sign"></i></div>
+        <div class="kpi-body">
+          <span class="kpi-number" id="kpi-revenue-val">—</span>
+          <span class="kpi-label">Revenue Today</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="dash-grid">
+
+      <!-- Tables Panel -->
+      <section class="dash-panel panel-tables">
+        <div class="panel-header">
+          <h2><i class="fas fa-chair"></i> Table Status</h2>
+        </div>
+        <div class="table-grid" id="table-grid">
+          <p class="panel-loading"><i class="fas fa-spinner fa-spin"></i> Loading...</p>
+        </div>
+      </section>
+
+      <!-- Alerts Panel -->
+      <section class="dash-panel panel-alerts">
+        <div class="panel-header">
+          <h2><i class="fas fa-bell"></i> Service Alerts</h2>
+          <span class="alert-count-badge" id="alert-count-badge">0</span>
+        </div>
+        <div class="alerts-list" id="alerts-list">
+          <p class="panel-loading"><i class="fas fa-spinner fa-spin"></i> Loading...</p>
+        </div>
+      </section>
+
+      <!-- Orders Panel -->
+      <section class="dash-panel panel-orders">
+        <div class="panel-header">
+          <h2><i class="fas fa-receipt"></i> Order Pipeline</h2>
+        </div>
+        <div class="order-pipeline" id="order-pipeline">
+          <p class="panel-loading"><i class="fas fa-spinner fa-spin"></i> Loading...</p>
+        </div>
+      </section>
+
+      <!-- Staff Panel -->
+      <section class="dash-panel panel-staff">
+        <div class="panel-header">
+          <h2><i class="fas fa-users"></i> Staff on Shift</h2>
+        </div>
+        <div class="staff-list" id="staff-list">
+          <p class="panel-loading"><i class="fas fa-spinner fa-spin"></i> Loading...</p>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="dash-footer">
+      <p>Oaxaca Restaurant &bull; Manager Dashboard &bull; Auto-refreshes every 30s</p>
+    </footer>
+  </div>
+
+  <div id="manager-notification" class="dash-notification hidden"></div>
+
+  <script src="js/loadHeader.js"></script>
+  <script src="js/manager-dashboard.js"></script>
+</body>
+</html>

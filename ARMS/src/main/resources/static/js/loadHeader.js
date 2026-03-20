@@ -20,6 +20,8 @@ function checkAuthStatus() {
     adminPanel.style.display = "none";
     kitchenPanel.style.display = "none";
     alertBell.style.display = "none";
+    basketIcon.style.display = "none";
+    basketDropdown.style.display = "none";
 
     if (savedUserString) {
         const user = JSON.parse(savedUserString);
@@ -31,13 +33,21 @@ function checkAuthStatus() {
 
         switch(user.permissions) {
           case "CUSTOMER":
+            basketIcon.style.display = "flex";
+            basketDropdown.style.display = "block";
             break;
           case "KITCHEN":
             kitchenPanel.style.display = "flex";
+            alertBell.style.display = "flex";
             break;
           case "WAITER":
             controlPanel.style.display = "flex";
             alertBell.style.display = "flex";
+            break;
+          case "MANAGER":
+            controlPanel.style.display = "flex";
+            controlPanel.textContent = "Manager Panel";
+            controlPanel.parentElement.href = "manager-dashboard.html";
             break;
           case "ADMIN":
             adminPanel.style.display = "flex";
@@ -48,6 +58,8 @@ function checkAuthStatus() {
 
     } else {
         loginBtn.style.display = "flex";
+        basketIcon.style.display = "flex";
+        basketDropdown.style.display = "block";
     }
 }
 
@@ -102,10 +114,28 @@ async function handleLogin(email, password) {
 
     localStorage.setItem("current_user", JSON.stringify(userData));
     document.getElementById("loginModal").style.display = "none";
-    alert(`Welcome, ${userData.name}`)
-    checkAuthStatus();
+    alert(`Welcome, ${userData.name}`);
 
-  } else {
+    switch(userData.permissions) {
+      case "MANAGER":
+        window.location.href = "manager-dashboard.html";
+        break;
+      case "WAITER":
+        window.location.href = "waiter.html";
+        break;
+      case "KITCHEN":
+        window.location.href = "kitchen.html";
+        break;
+      case "ADMIN":
+        // Reserved for future admin panel
+        checkAuthStatus();
+        break;
+      default:
+        checkAuthStatus();
+        break;
+    }
+
+  } else { 
     const serverMessage = await response.text();
     alert(serverMessage);
   }

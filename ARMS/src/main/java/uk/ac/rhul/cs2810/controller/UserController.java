@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.model.Customer;
 import uk.ac.rhul.cs2810.model.KitchenStaff;
+import uk.ac.rhul.cs2810.model.Manager;
 import uk.ac.rhul.cs2810.model.Staff;
 import uk.ac.rhul.cs2810.model.User;
 import uk.ac.rhul.cs2810.model.UserStatus;
@@ -78,6 +79,9 @@ public class UserController {
       case CUSTOMER:
         user = new Customer();
         break;
+      case MANAGER:
+        user = new Manager();
+        break;
       case ADMIN:
         user = new Staff();
         break;
@@ -136,6 +140,7 @@ public class UserController {
 
       jdbcTemplate.update("DELETE FROM waiter WHERE user_id = ?", userId);
       jdbcTemplate.update("DELETE FROM kitchen_staff WHERE user_id = ?", userId);
+      jdbcTemplate.update("DELETE FROM manager WHERE user_id = ?", userId);
       jdbcTemplate.update("DELETE FROM staff WHERE user_id = ?", userId);
       jdbcTemplate.update("DELETE FROM customer WHERE user_id = ?", userId);
 
@@ -147,6 +152,10 @@ public class UserController {
         case "KITCHEN":
           jdbcTemplate.update("INSERT INTO staff (user_id) VALUES (?)", userId);
           jdbcTemplate.update("INSERT INTO kitchen_staff (user_id) VALUES (?)", userId);
+          break;
+        case "MANAGER":
+          jdbcTemplate.update("INSERT INTO staff (user_id) VALUES (?)", userId);
+          jdbcTemplate.update("INSERT INTO manager (user_id) VALUES (?)", userId);
           break;
         case "CUSTOMER":
           jdbcTemplate.update("INSERT INTO customer (user_id) VALUES (?)", userId);
