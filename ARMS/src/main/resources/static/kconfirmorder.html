@@ -9,67 +9,24 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
 
     <link rel="stylesheet" href="css/kconfirmorder.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/basket.css">
 </head>
 
 <body>
+<div id="header-placeholder"></div>
 
-<h1>Kitchen Order Confirmation</h1>
+<!-- Main Page Title -->
+<h1 style="text-align: center; color: #3a2f2f; font-size: 32px; margin-top: 30px; margin-bottom: 20px; letter-spacing: 1px;">Kitchen Order Confirmation</h1>
 
+<!-- Orders Container -->
 <div class="orders-container">
-    
-    <div class="order-card">
-        <div class="order-info">
-            <div class="order-box">
-                <div class="title">Order</div>
-                <div class="content">#102</div>
-            </div>
-            <div class="order-box">
-                <div class="title">Table</div>
-                <div class="content">5</div>
-            </div>
-            <div class="order-box order-summary">
-                <div class="title">Order Summary</div>
-                <ul>
-                    <li>Classic Cheeseburger</li>
-                    <li>Pepperoni Pizza</li>
-                    <li>Bottled Water</li>
-                </ul>
-            </div>
-        </div>
-        <div class="order-buttons">
-            <button class="confirm-btn">Confirm Order</button>
-            <button class="unavailable-btn">Item(s) Unavailable</button>
-        </div>
-    </div>
-
-  
-    <div class="order-card">
-        <div class="order-info">
-            <div class="order-box">
-                <div class="title">Order</div>
-                <div class="content">#103</div>
-            </div>
-            <div class="order-box">
-                <div class="title">Table</div>
-                <div class="content">2</div>
-            </div>
-            <div class="order-box order-summary">
-                <div class="title">Order Summary</div>
-                <ul>
-                    <li>Chocolate Brownie</li>
-                    <li>Chicken Wings</li>
-                </ul>
-            </div>
-        </div>
-        <div class="order-buttons">
-            <button class="confirm-btn">Confirm Order</button>
-            <button class="unavailable-btn">Item(s) Unavailable</button>
-        </div>
-    </div>
+  <p class="loading-msg">Loading orders…</p>
 </div>
 
-
-
-</body>
 <script src="js/kconfirmorder.js"></script>
+<script src="js/loadHeader.js"></script>
+</body>
+
 </html>

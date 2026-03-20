@@ -29,7 +29,7 @@ public class Alert {
   @Column(name = "type", length = 50)
   private AlertType type;
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne
   @JoinColumn(name = "table_id", nullable = false)
   private RestaurantTable table;
 
@@ -44,6 +44,9 @@ public class Alert {
   @JoinColumn(name = "waiter_id")
   private Waiter waiter;
 
+  @Column(nullable = false)
+  private boolean resolved = false;
+
   /** Default constructor. */
   public Alert() {}
 
@@ -57,6 +60,18 @@ public class Alert {
     this.type = type;
     this.table = table;
     this.status = "Pending";
+  }
+
+  /**
+   * Method to return the WaiterId from the table link.
+   *
+   * @return Long waiterId
+   */
+  public Long getWaiterId() {
+    if (table != null && table.getWaiter() != null) {
+      return table.getWaiter().getId();
+    }
+    return null;
   }
 
   // Getters and Setters
@@ -131,5 +146,32 @@ public class Alert {
    */
   public LocalDateTime getTime() {
     return time;
+  }
+
+  /**
+   * Setter method for the time.
+   *
+   * @param time to change the alert creation to
+   */
+  public void setTime(LocalDateTime time) {
+    this.time = time;
+  }
+
+  /**
+   * Getter method for if the alert is resolved.
+   *
+   * @return resolved of type boolean
+   */
+  public boolean isResolved() {
+    return resolved;
+  }
+
+  /**
+   * Setter method for isResolved.
+   *
+   * @param resolved status to update
+   */
+  public void setResolved(boolean resolved) {
+    this.resolved = resolved;
   }
 }

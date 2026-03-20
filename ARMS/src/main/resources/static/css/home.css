@@ -6,14 +6,119 @@ body, html {
     padding: 0;
     box-sizing: border-box;
     font-family: 'PT Sans', sans-serif;
+    scroll-behavior: smooth;
     height: 100%;
 }
 
 
 body {
-    background-image: url('../assets/backgroundx.jpg'); 
-    background-size: cover;
-    background-position: center;
+    background-image: url('../assets/backgroundxfade.jpg'); 
+    background-color: rgb(19, 18, 18);
+    background-size: contain; 
+    background-position: top center;
     background-repeat: no-repeat;
 }
 
+
+.hero
+{
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-bottom: 150px; 
+    box-sizing: border-box;
+}
+
+
+.hero-overlay {
+    text-align: center;
+    color: white;
+}
+
+.hero-subtitle {
+    font-size: 18px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.hero-title {
+    font-size: 60px;
+    font-weight: 500;
+    margin-bottom: 30px;
+}
+
+.hero-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border: 2px solid white;
+    color: white;
+    text-decoration: none;
+    font-size: 18px;
+    transition: 0.3s ease;
+}
+
+.hero-btn:hover {
+    background-color: white;
+    color: black;
+}
+
+.about {
+    height: 100vh; 
+    display: flex;
+    flex-direction: row; 
+    justify-content: center; 
+    align-items: center; 
+    background-color: #1A1C1E;
+    color: white;
+    text-align: left; 
+    box-sizing: border-box;
+    overflow: hidden; 
+}
+
+.about-content {
+    flex: 1; 
+    padding: 60px;
+}
+
+
+.about-image {
+    flex: 1;
+    padding: 0; 
+    height: 100%;
+}
+
+.about-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; 
+}
+
+.about-title {
+    font-size: 48px;         
+    font-style: italic;     
+    font-weight: 700;        
+    margin-bottom: 20px;
+    color: #E0E0E0;         
+}
+
+
+.bottom-columns {
+    display: flex;
+    gap: 40px;              
+    margin-top: 30px;
+}
+
+.column h3 {
+    font-size: 18px;
+    text-transform: uppercase; 
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.footer {
+    background-color: #0f0f0f;
+    color: #aaa;
+    padding: 40px 20px;
+    text-align: center;
+}

@@ -1,22 +1,32 @@
+const currentPage = window.location.pathname.split('/').pop();
+
 function checkAuthStatus() {
     const loginBtn = document.getElementById("loginBtn");
-    const loggedInState = document.getElementById("loggedInState");
+    const greeting = document.getElementById("greeting");
     const userNameDisplay = document.getElementById("userNameDisplay");
     const controlPanel = document.getElementById("controlPanel");
+    const adminPanel = document.getElementById("adminPanel");
+    const kitchenPanel = document.getElementById("kitchenPanel");
     const basketIcon = document.getElementById("basketIcon");
     const basketDropdown = document.getElementById("dropdown");
+    const alertBell = document.getElementById("alertBell");
 
     const savedUserString = localStorage.getItem("current_user");
+    let user;
 
-    loggedInState.style.display = "none";
+    loginBtn.style.display = "none";
+    greeting.style.display = "none";
     controlPanel.style.display = "none";
+    adminPanel.style.display = "none";
+    kitchenPanel.style.display = "none";
+    alertBell.style.display = "none";
     basketIcon.style.display = "none";
+    basketDropdown.style.display = "none";
 
     if (savedUserString) {
         const user = JSON.parse(savedUserString);
 
-        loginBtn.style.display = "none";
-        loggedInState.style.display = "flex";
+        greeting.style.display = "flex";
 
         firstName = user.name.split(' ')[0];
         userNameDisplay.textContent = `Hello, ${firstName}`;
@@ -24,19 +34,65 @@ function checkAuthStatus() {
         switch(user.permissions) {
           case "CUSTOMER":
             basketIcon.style.display = "flex";
+            basketDropdown.style.display = "block";
+            break;
+          case "KITCHEN":
+            kitchenPanel.style.display = "flex";
+            alertBell.style.display = "flex";
             break;
           case "WAITER":
             controlPanel.style.display = "flex";
+            alertBell.style.display = "flex";
+            break;
+          case "MANAGER":
+            controlPanel.style.display = "flex";
+            controlPanel.textContent = "Manager Panel";
+            controlPanel.parentElement.href = "manager-dashboard.html";
             break;
           case "ADMIN":
-            controlPanel.style.display = "flex"; // this will later be changed to an admin panel with more controls.
+            adminPanel.style.display = "flex";
+            kitchenPanel.style.display = "flex";
+            alertBell.style.display = "flex";
             break;
         }
+
     } else {
+        loginBtn.style.display = "flex";
         basketIcon.style.display = "flex";
-        loginBtn.style.display = "block";
-        loggedInState.style.display = "none";
+        basketDropdown.style.display = "block";
     }
+}
+
+
+async function removeRedundancies(){
+  if (window.location.host != "success.html"){
+    const savedUserString = localStorage.getItem("current_user");
+    if (!savedUserString) {
+      return;
+    }
+    const user = JSON.parse(savedUserString);
+    const userId = user.id;
+
+    try{
+      const orderResponse = await fetch(`/order/${userId}/getorders`);
+      const data = await orderResponse.json();
+
+      if(orderResponse.ok && orderResponse){
+        for (let order of data){
+          const removeResponse = await fetch(`/order/${order}/cancel`, {
+          method: "PUT",
+          headers: {
+          "Content-Type": "application/json"
+        }
+      });
+          removeData = await removeResponse.json();
+        }
+      }
+    } catch (err){
+      console.log("Error removing redundancies: " +err);
+    }
+  }
+return;
 }
 
 async function handleLogin(email, password) {
@@ -58,13 +114,50 @@ async function handleLogin(email, password) {
 
     localStorage.setItem("current_user", JSON.stringify(userData));
     document.getElementById("loginModal").style.display = "none";
-    alert(`Welcome, ${userData.name}`)
-    checkAuthStatus();
+    alert(`Welcome, ${userData.name}`);
 
-  } else {
+    switch(userData.permissions) {
+      case "MANAGER":
+        window.location.href = "manager-dashboard.html";
+        break;
+      case "WAITER":
+        window.location.href = "waiter.html";
+        break;
+      case "KITCHEN":
+        window.location.href = "kitchen.html";
+        break;
+      case "ADMIN":
+        // Reserved for future admin panel
+        checkAuthStatus();
+        break;
+      default:
+        checkAuthStatus();
+        break;
+    }
+
+  } else { 
     const serverMessage = await response.text();
     alert(serverMessage);
   }
+}
+
+async function checkUserWithBackend(user) {
+  try {
+    const response = await fetch(`/users/${user.id}`, {
+      method: "GET"
+    });
+
+    if (response.ok) {
+      const userData = await response.json();
+      if (userData.name === user.name && userData.email === user.email && userData.permissions == user.permissions) {
+        return true;
+      }
+    }
+
+  } catch (error) {
+    console.log(error);
+  }
+  return false;
 }
 
 async function handleRegistration(name, email, password, permissions) {
@@ -93,15 +186,29 @@ async function handleRegistration(name, email, password, permissions) {
   if (response.ok) {
     alert("Registered Successfully");
     document.getElementById("registerModal").style.display = "none";
-    document.getElementById("registerForm").reset();
-    handleLogin(email, password);
+
+    const userData = await response.json();
+    localStorage.setItem("current_user", JSON.stringify(userData));
+    window.location.reload();
   } else {
     const responseText = await response.text();
     alert(responseText);
   }
 }
 
-function initializeHeaderModals() {
+async function initializeHeaderModals() {
+  const savedUserString = localStorage.getItem("current_user");
+  let user;
+  if (savedUserString) {
+    user = JSON.parse(savedUserString);
+    userExists = await checkUserWithBackend(user);
+    if (!userExists) {
+      localStorage.removeItem("current_user");
+      window.location.href = "index.html"
+    }
+  }
+  checkAuthStatus();
+
   const loginModal = document.getElementById("loginModal");
   const registerModal = document.getElementById("registerModal");
 
@@ -123,7 +230,7 @@ function initializeHeaderModals() {
   }
 
   logoutBtn.onclick = function() {
-    localStorage.removeItem("current_user");
+    localStorage.clear();
     window.location.href = "index.html";
   }
 
@@ -167,8 +274,6 @@ function initializeHeaderModals() {
     }
   });
 
-  checkAuthStatus();
-
   const registerForm = document.getElementById("register-form")
   registerForm.addEventListener("submit", async function(event) {
     event.preventDefault();
@@ -207,6 +312,16 @@ async function loadHeader() {
   document.getElementById('header-placeholder').innerHTML = htmlString;
 
   initializeHeaderModals();
+
+  if (typeof basketInit === "function"){
+    basketInit();
+  }
+
+  if (currentPage === 'checkout.html' && typeof checkoutInit === "function") {
+    checkoutInit();
+  }
+
+  await removeRedundancies();
 }
 
 document.addEventListener('DOMContentLoaded', loadHeader);

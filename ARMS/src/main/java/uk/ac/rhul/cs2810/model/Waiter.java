@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -14,8 +15,10 @@ import java.util.List;
 @Entity
 @Table(name = "waiter")
 public class Waiter extends Staff {
+  @JsonIgnore
   @OneToMany(mappedBy = "waiter")
   private List<Order> readyOrders = new ArrayList<Order>();
+  @JsonIgnore
   @OneToMany(mappedBy = "waiter")
   private List<Alert> alerts = new ArrayList<Alert>();
 
@@ -237,7 +240,7 @@ public class Waiter extends Staff {
     order.setStatus(OrderStatus.CANCELLED);
   }
 
-  
+
 
   /**
    * Method to remove a specific alert object from alerts list.

@@ -30,18 +30,17 @@ function checkPermissions() {
   }
   
   const user = JSON.parse(savedUserString);
-
-  if(savedUserString) {
-    
     
   switch (user.permissions) {
       case "WAITER":
-      case "ADMIN":
         hideAll(addToCartBtns);
         break;
-      default:
+      case "CUSTOMER":
+      case "ADMIN":
         break;
-      }
+      default:
+        hideAll(addToCartBtns)
+        break;
   }
 }
 
@@ -159,6 +158,7 @@ function renderMenu(menuItems) {
     });
   });
 
+  //Add To Cart Button logic
   document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const itemId = btn.dataset.id;

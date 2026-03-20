@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oaxaca - Admin Dashboard</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/basket.css">
+  <link rel="stylesheet" href="css/header.css">
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+</head>
+<body>
+<div id="header-placeholder"></div>
+
+<div class="flexbox-centered">
+
+<section class="admin-panel">
+    <div class="panel-header">
+        <h2>Staff Management</h2>
+        <button class="open-modal-btn" onclick="openRegisterModal()">+ Register Staff</button>
+    </div>
+    <table id="usersTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Current Role</th>
+                <th>Change Role</th>
+            </tr>
+        </thead>
+        <tbody id="usersTableBody">
+            </tbody>
+    </table>
+</section>
+
+</div>
+
+<div id="staffRegisterModal" class="modal-overlay" onclick="closeOnOverlay(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Register New Staff</h3>
+            <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+        </div>
+        <form id="registerForm" onsubmit="registerStaff(event)">
+            <div class="modal-fields">
+                <label>Full Name
+                    <input type="text" id="reg-name" placeholder="Jane Smith" required>
+                </label>
+                <label>Email
+                    <input type="email" id="reg-email" placeholder="jane@example.com" required>
+                </label>
+                <label>Password
+                    <input type="password" id="reg-password" placeholder="Password" required>
+                </label>
+                <label>Role
+                    <select id="reg-role">
+                        <option value="WAITER">Waiter</option>
+                        <option value="KITCHEN">Kitchen</option>
+                        <option value="MANAGER">Manager</option>
+                        <option value="ADMIN">Admin</option>
+                    </select>
+                </label>
+            </div>
+            <p id="register-msg" class="register-msg"></p>
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" onclick="closeRegisterModal()">Cancel</button>
+                <button type="submit">Register</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script src="js/loadHeader.js"></script>
+<script src="js/basket.js"></script>
+</body>
+</html>

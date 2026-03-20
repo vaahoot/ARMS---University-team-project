@@ -1,7 +1,7 @@
 package uk.ac.rhul.cs2810.model;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -42,9 +42,30 @@ public class AlertTest {
     alert.setType(AlertType.CALL_WAITER);
     alert.setTable(table);
     alert.setStatus("Resolved");
+    alert.setResolved(true);
+    alert.setTime(LocalDateTime.now());
 
     assertEquals(AlertType.CALL_WAITER, alert.getType());
     assertSame(table, alert.getTable());
     assertEquals("Resolved", alert.getStatus());
+    assertEquals(true, alert.isResolved());
+    assertNotEquals(null, alert.getTime());
+  }
+
+  @Test
+  void getWaiterIdTest() {
+    Waiter waiter = new Waiter();
+    RestaurantTable table1 = new RestaurantTable(2, waiter);
+    Alert alert1 = new Alert(AlertType.CALL_WAITER, table1);
+
+    RestaurantTable table2 = new RestaurantTable();
+    Alert alert2 = new Alert(AlertType.CALL_WAITER, table2);
+
+    Alert alert3 = new Alert();
+
+    assertEquals(waiter.getId(), alert1.getWaiterId());
+    assertEquals(null, alert2.getWaiterId());
+    assertEquals(null, alert3.getWaiterId());
+    
   }
 }

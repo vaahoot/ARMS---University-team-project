@@ -1,0 +1,276 @@
+:root {
+  --app-bg: #FAF8F5;
+  --card-bg: #FFFFFF;
+  --text-dark: #2D3748;
+  --text-muted: #8E96A4;
+  --border-light: #EDF2F7;
+  --radius-md: 8px;
+  --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+  --btn-primary: #4caf51;
+  --btn-hover: #3a853e;
+  --role-admin-bg: #EBF4FF;   --role-admin-text: #3182CE;
+  --role-waiter-bg: #F0FFF4;  --role-waiter-text: #38A169;
+  --role-kitchen-bg: #FFEDD5; --role-kitchen-text: #C2410C;
+  --role-manager-bg: #FFF5F5;--role-manager-text: #E53E3E;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+#adminPanel {
+  display: none !important;
+}
+
+.admin-panel {
+  background-color: var(--card-bg);
+  max-width: 70%;
+  margin: 0 auto 40px auto;
+  padding: 30px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--card-shadow);
+  border: 1px solid rgba(0,0,0,0.02);
+}
+
+.admin-panel h2 {
+  font-size: 1.8rem;
+  font-weight: normal;
+  color: #1A202C;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+thead th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  text-align: left;
+  padding: 15px 10px;
+  border-bottom: 2px solid var(--border-light);
+}
+
+thead th:nth-child(1) { width: 10%; }
+thead th:nth-child(2) { width: 30%; }
+thead th:nth-child(3) { width: 20%; }
+thead th:nth-child(4) { width: 15%; }
+
+tbody td {
+  padding: 15px 10px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: bold;
+  background-color: #EDF2F7;
+  color: var(--text-muted);
+}
+
+.role-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.controls-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+select {
+  padding: 8px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  outline: none;
+  color: var(--text-dark);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.panel-header h2 {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.open-modal-btn {
+  background-color: var(--btn-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.open-modal-btn:hover {
+  background-color: var(--btn-hover);
+}
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-box {
+  background: var(--card-bg);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  padding: 28px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.modal-header h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #1A202C;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+}
+
+.modal-close:hover {
+  color: var(--text-dark);
+  background: none;
+}
+
+.modal-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.modal-fields input,
+.modal-fields select {
+  padding: 8px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  outline: none;
+  color: var(--text-dark);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-actions button {
+  background-color: var(--btn-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 18px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.modal-actions button:hover {
+  background-color: var(--btn-hover);
+}
+
+.cancel-btn {
+  background-color: #EDF2F7 !important;
+  color: var(--text-dark) !important;
+}
+
+.cancel-btn:hover {
+  background-color: #E2E8F0 !important;
+}
+
+.register-msg {
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.register-msg.error { color: #E53E3E; }
+
+.controls-cell button {
+  background-color: var(--btn-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.controls-cell button:hover {
+  background-color: var(--btn-hover);
+}

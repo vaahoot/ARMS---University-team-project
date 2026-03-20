@@ -37,6 +37,9 @@ public class OrderTest {
     Customer testCustomer = new Customer();
     emptyOrder.setCustomer(testCustomer);
     assertEquals(testCustomer, emptyOrder.getCustomer());
+
+    emptyOrder.setIsPaid(true);
+    assertEquals(true, emptyOrder.getIsPaid());
   }
 
   @Test

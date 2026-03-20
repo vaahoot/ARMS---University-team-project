@@ -1,0 +1,95 @@
+.checkout-container{
+    display: block;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    background: #2c3e2f;
+    color: #ffd78c;
+    border-radius: 15px;
+    border: 2px solid #ebc88b;
+    padding: 10px;
+    left:30%;
+    margin-top: 25px;
+    min-width: 40%;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    z-index: 1;
+}
+
+.checkout-header, .total{
+    display:flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 5px;
+    gap: 10px;
+}
+
+.table-number-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 10px;
+}
+
+.table-number-container label {
+    margin-bottom: 8px;
+    color: #ffd78c;
+    font-weight: bold;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.table-number-input {
+    width: 30%;
+    padding: 10px;
+    border-radius: 10px;
+    color: #ebc88b;
+    border: 1px solid #ebc88b;
+    background: #2c3e2f;
+    margin-bottom: 10px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.table-number-input:focus{
+    outline:none;
+}
+
+/* Field for total price*/
+.total{
+    font-weight: bold;
+    border-top: 0px dashed #ffd78c;
+    border-bottom: 0px dashed #ffd78c;
+}
+
+.total-time-flexbox{
+    display: flex;
+    font-weight: bold;
+    flex-direction: row;
+    text-align: center;
+    justify-content: center;
+    border-bottom: 1px dashed #ffd78c;
+    gap: 20px;
+    margin-bottom: 10px;
+}
+
+.checkout-basket-items{
+    border-top: 1px dashed #ffd78c;
+}
+
+.details-button,.prep-time{
+    display:inline-block;
+    color: #ffd78c;
+    background: #2c3e2f;
+    padding: 8px;
+    text-decoration: none;
+    cursor:pointer; 
+}
+
+.prep-time{
+    cursor:auto;
+    font-weight: bold;
+}
+
+.details-button:hover{
+    background: #1b251c;
+}

@@ -25,20 +25,23 @@ public class MenuItem {
   private String category;
   private int calories;
   private double price;
+  private double cost;
   private boolean available;
 
   @ManyToMany()
-  @JoinTable(
-      name = "menu_item_allergen",
-      joinColumns = @JoinColumn(name = "item_id"),
-      inverseJoinColumns = @JoinColumn(name = "allergen_id")
-  )
+  @JoinTable(name = "menu_item_allergen", joinColumns = @JoinColumn(name = "item_id"),
+      inverseJoinColumns = @JoinColumn(name = "allergen_id"))
   private List<Allergen> allergens = new ArrayList<>();
 
   @ManyToMany()
   @JoinTable(name = "menu_item_dietary_tag", joinColumns = @JoinColumn(name = "item_id"),
       inverseJoinColumns = @JoinColumn(name = "tag_id"))
   private List<DietaryTag> dietaryTags = new ArrayList<>();
+
+  @ManyToMany()
+  @JoinTable(name = "menu_item_ingredient", joinColumns = @JoinColumn(name = "item_id"),
+      inverseJoinColumns = @JoinColumn(name = "ingredient_id"))
+  private List<Ingredient> ingredients = new ArrayList<>();
 
   private int prepTime;
 
@@ -48,7 +51,7 @@ public class MenuItem {
   public MenuItem() {}
 
   /**
-   * Constructor for MenuItem.
+   * Fallback constructor for MenuItem without cost (defaults cost to 0.0).
    *
    * @param id item id.
    * @param name item name.
@@ -58,11 +61,28 @@ public class MenuItem {
    * @param prepTime preparation time in minutes.
    */
   public MenuItem(Long id, String name, String category, int calories, double price, int prepTime) {
+    this(id, name, category, calories, price, 0.0, prepTime);
+  }
+
+  /**
+   * Constructor for MenuItem.
+   *
+   * @param id item id.
+   * @param name item name.
+   * @param category item category (e.g. main).
+   * @param calories calories in Kcal.
+   * @param price item price.
+   * @param cost production cost of the item.
+   * @param prepTime preparation time in minutes.
+   */
+  public MenuItem(Long id, String name, String category, int calories, double price, double cost,
+      int prepTime) {
     this.id = id;
     this.name = name;
     this.category = category;
     this.calories = calories;
     this.price = price;
+    this.cost = cost;
     this.prepTime = prepTime;
 
     this.available = true;
@@ -139,8 +159,16 @@ public class MenuItem {
     return this.price;
   }
 
+  public double getCost() {
+    return cost;
+  }
+
   public void setPrice(double price) {
     this.price = price;
+  }
+
+  public void setCost(double cost) {
+    this.cost = cost;
   }
 
   public boolean isAvailable() {
@@ -177,7 +205,29 @@ public class MenuItem {
     this.dietaryTags.add(tag);
   }
 
+  /**
+   * Method to add an ingredient of set quantity to a menuitem.
+   *
+   * @param ingredient a class which contains ingredient info
+   * @param quantity int of how many ingredients to add
+   */
+  public void addIngredient(Ingredient ingredient, int quantity) {
+    if (this.getIngredients().contains(ingredient)) {
+      ingredient.setQuantity(ingredient.getQuantity() + quantity);
+    }
+    this.getIngredients().add(ingredient);
+    ingredient.setQuantity(ingredient.getQuantity() + quantity);
+  }
+
   public List<DietaryTag> getDietaryTags() {
     return this.dietaryTags;
+  }
+
+  public List<Ingredient> getIngredients() {
+    return ingredients;
+  }
+
+  public void setIngredients(List<Ingredient> ingredients) {
+    this.ingredients = ingredients;
   }
 }
