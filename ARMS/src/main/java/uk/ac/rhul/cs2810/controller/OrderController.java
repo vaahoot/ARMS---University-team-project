@@ -27,6 +27,7 @@ import uk.ac.rhul.cs2810.model.RestaurantTable;
 import uk.ac.rhul.cs2810.repository.CustomerRepository;
 import uk.ac.rhul.cs2810.repository.IngredientRepository;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
+import uk.ac.rhul.cs2810.repository.OrderItemRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
 import uk.ac.rhul.cs2810.repository.RestaurantTableRepository;
 
@@ -38,6 +39,7 @@ import uk.ac.rhul.cs2810.repository.RestaurantTableRepository;
 public class OrderController {
 
   private final MenuItemRepository itemRepo;
+  private final OrderItemRepository orderItemRepo;
   private final OrderRepository orderRepo;
   private final RestaurantTableRepository tableRepo;
   private final CustomerRepository customerRepo;
@@ -48,15 +50,20 @@ public class OrderController {
    *
    * @param itemRepo menuItem repository
    * @param orderRepo order repository
+   * @param tableRepo table repository
+   * @param customerRepo customer repository
+   * @param ingredientRepo ingredient repository
+   * @param orderItemRepo order item repository
    */
   public OrderController(MenuItemRepository itemRepo, OrderRepository orderRepo,
       RestaurantTableRepository tableRepo, CustomerRepository customerRepo,
-      IngredientRepository ingredientRepo) {
+      IngredientRepository ingredientRepo, OrderItemRepository orderItemRepo) {
     this.itemRepo = itemRepo;
     this.orderRepo = orderRepo;
     this.tableRepo = tableRepo;
     this.customerRepo = customerRepo;
     this.ingredientRepo = ingredientRepo;
+    this.orderItemRepo = orderItemRepo;
   }
 
   /**
@@ -268,23 +275,11 @@ public class OrderController {
   @GetMapping("/{orderId}/getTotalPrice")
   public float calculateTotal(@PathVariable long orderId) {
     Order order =
-        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("order not found"));
 
     return (float) order.calculateTotal();
   }
 
-  /**
-   * Endpoint to create a new orderItem which is the same as the other but with a different name and
-   * ingredient combination.
-   *
-   * @param orderId long value of the order which is accessed
-   * @param itemId requested menuitem which is used in new orderitem
-   * @return OrderRepo with a new item added or a message explaining it already exists
-   */
-  @PostMapping("/saveEdited")
-  public Order saveEditedMenuItem(@RequestBody Long orderId, Long itemId) {
-    return null; /* todo */
-  }
 }
 
 
