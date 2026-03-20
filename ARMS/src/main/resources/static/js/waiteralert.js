@@ -95,7 +95,7 @@ function renderAlerts(alerts) {
         '<p>Status: ' + (alert.status || 'Pending') + '</p>' +
         '<p>Time: ' + formatTime(alert.time) + '</p>' +
         '<p class="waitTime">Elapsed: ' + waitTime + '</p>' +
-        '<button onclick="resolveAlert(' + alert.id + ')">✓ Resolve</button>' +
+        '<button onclick="resolveAlert(' + alert.id + ')"><i class="fas fa-check"></i> Resolve</button>' +
       '</div>';
   });
 
