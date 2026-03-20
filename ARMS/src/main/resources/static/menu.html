@@ -19,32 +19,41 @@
 
 <div class="menu-container">
 
-  <!-- Restaurant Header -->
+  <!-- Restaurant Header and filter button -->
   <header class="restaurant-header">
     <h1 class="restaurant-name">ARMS</h1>
-    <h2 class="menu-title">Restaurant & Dining</h2>
-  </header>
-  
-  <!-- Filter Button-->
-  <div class="filter-section">
-    <button id="filter-toggle-btn">Filter</button>
 
-    <div id="filter-panel" class="hidden">
-      <h3>Filter Menu</h3>
+    <div class="menu-title-row">
+      <h2 class="menu-title">Restaurant & Dining</h2>
 
-      <p>Categories</p>
-      <label><input type="checkbox" value="starter"> Starter</label>
-      <label><input type="checkbox" value="main"> Main</label>
-      <label><input type="checkbox" value="dessert"> Dessert</label>
-      <label><input type="checkbox" value="drink"> Drink</label>
+      <div class="filter-wrapper">
+        <button id="filter-toggle-btn" type="button">Filter</button>
 
-      <p>Exclude Allergens</p>
-      <label><input type="checkbox" value="gluten"> Gluten</label>
-      <label><input type="checkbox" value="dairy"> Dairy</label>
-      <label><input type="checkbox" value="nuts"> Nuts</label>
+        <div id="filter-panel" class="hidden">
+          <h3>Filter Menu</h3>
+
+          <p>Categories</p>
+          <label><input type="checkbox" value="starter" class="category-filter"> Starter</label>
+          <label><input type="checkbox" value="main" class="category-filter"> Main</label>
+          <label><input type="checkbox" value="dessert" class="category-filter"> Dessert</label>
+          <label><input type="checkbox" value="drink" class="category-filter"> Drink</label>
+
+          <p>Exclude Allergens</p>
+          <label><input type="checkbox" value="gluten" class="allergen-filter"> Gluten</label>
+          <label><input type="checkbox" value="dairy" class="allergen-filter"> Dairy</label>
+          <label><input type="checkbox" value="nuts" class="allergen-filter"> Nuts</label>
+
+          <div class="filter-actions">
+            <button id="filter-clear-btn" type="button">Clear</button>
+            <button id="filter-confirm-btn" type="button">Confirm</button>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  </header>
 
+  <p id="no-results-message" class="hidden-message">No menu items match these filters.</p>
+   
   <!-- Starters Section -->
   <section class="category-section">
     <h3 class="category-title">Starters</h3>

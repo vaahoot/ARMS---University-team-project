@@ -98,6 +98,23 @@ INSERT INTO menu_item_ingredient (item_id, ingredient_id, quantity_required) VAL
   (3, 2, 1);
 
 
-INSERT INTO menu_item_allergen (item_id, allergen_id) VALUES (3, 1);
+INSERT INTO menu_item_allergen (item_id, allergen_id) VALUES 
+-- Garlic Bread
+(1, 1), -- Dairy
+(1, 2), -- Gluten
+
+-- Classic Cheeseburger
+(3, 1), -- Dairy
+(3, 2), -- Gluten
+
+-- Pepperoni Pizza
+(4, 1), -- Dairy
+(4, 2), -- Gluten
+
+-- Chocolate Brownie
+(5, 1), -- Dairy
+(5, 2), -- Gluten
+(5, 3); -- Nuts
+
 
 INSERT INTO alert (table_id, waiter_id, type) VALUES (1,1,'CALL_WAITER'),(2,2,'EMERGENCY');

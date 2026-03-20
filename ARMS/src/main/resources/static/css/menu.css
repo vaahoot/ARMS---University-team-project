@@ -326,32 +326,105 @@
 }
 
 /* Filter Button */
-#filter-panel.hidden {
-  display: none;
+.menu-title-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    position: relative;
 }
 
-.filter-section {
-  margin: 20px 0 30px 0;
+.filter-wrapper {
+    position: relative;
+    display: inline-block;
 }
 
 #filter-toggle-btn {
-  padding: 8px 16px;
-  border: 1px solid #ebc88b;
-  border-radius: 8px;
-  background: white;
-  cursor: pointer;
-  font-weight: 600;
+    padding: 8px 16px;
+    border: 1px solid #ebc88b;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+#filter-toggle-btn:hover {
+    background: #000000;
+    color: white;
 }
 
 #filter-panel {
-  margin-top: 15px;
-  padding: 15px;
-  background: #f8f9fa;
-  border-radius: 10px;
-  border: 1px solid #ddd;
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 270px;
+    padding: 18px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    z-index: 900;
+    text-align: left;
+}
+
+#filter-panel.hidden {
+    display: none;
+}
+
+#filter-panel h3 {
+    margin-bottom: 12px;
+}
+
+#filter-panel p {
+    margin-top: 12px;
+    margin-bottom: 8px;
+    font-weight: 600;
 }
 
 #filter-panel label {
-  display: block;
-  margin: 6px 0;
+    display: block;
+    margin: 6px 0;
+}
+
+.filter-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+#filter-clear-btn,
+#filter-confirm-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#filter-clear-btn {
+    background: white;
+    border: 1px solid #ccc;
+}
+
+#filter-confirm-btn {
+    background: #2c3e2f;
+    color: white;
+    border: none;
+}
+
+#filter-confirm-btn:hover {
+    background: #3a5241;
+}
+
+#no-results-message {
+    text-align: center;
+    margin: 30px 0;
+    font-size: 1.1rem;
+    color: #7f8c8d;
+}
+
+.hidden-message {
+    display: none;
 }
