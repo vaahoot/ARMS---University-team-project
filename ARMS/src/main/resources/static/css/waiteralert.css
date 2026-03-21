@@ -45,12 +45,9 @@ body {
   text-decoration: underline;
 }
 
-/*
 .alertBox h3 {
-  margin-top: 5px;
-  margin: 10px 0;
+  padding-top:10px;
 }
- */
 
 .alertBox p {
   font-size: 18px;
@@ -96,6 +93,15 @@ button[data-confirm="true"] {
 .alertBox.resolved {
   opacity: 0.4;
   border: 2px solid grey;
+  border-left: 5px solid green;
+}
+
+.resolvedTab {
+  background: #eee;
+  padding: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 10px;
 }
 
 .alertBox .tick {
