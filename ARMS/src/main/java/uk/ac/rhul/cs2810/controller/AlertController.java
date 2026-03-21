@@ -1,7 +1,10 @@
 package uk.ac.rhul.cs2810.controller;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,5 +51,60 @@ public class AlertController {
 
     alert.setTime(alertTime);
     return alertRepo.save(alert);
+  }
+
+  /**
+   * Method to call setResolved for an alert by its id.
+   *
+   * @param id alertId of the alert to resolve.
+   * @return ok response
+   */
+  @PostMapping("/{id}/resolve")
+  public ResponseEntity<?> resolveAlert(@PathVariable Long id) {
+
+    Optional<Alert> optionalAlert = alertRepo.findById(id);
+
+    if (optionalAlert.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+
+    Alert alert = optionalAlert.get();
+
+    // testing only
+    // System.out.println("BEFORE: " + alert.getStatus());
+
+    alert.setResolved();
+
+    // testing only
+    // System.out.println("AFTER: " + alert.getStatus());
+
+    alertRepo.save(alert);
+
+
+
+    return ResponseEntity.ok(alert);
+  }
+
+  /**
+   * Method to call setReopen for an alert by its id.
+   *
+   * @param id Alert id.
+   * @return ok response.
+   */
+  @PostMapping("/{id}/reopen")
+  public ResponseEntity<?> reopenAlert(@PathVariable Long id) {
+
+    Optional<Alert> optionalAlert = alertRepo.findById(id);
+
+    if (optionalAlert.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+
+    Alert alert = optionalAlert.get();
+
+    alert.setPending();
+    alertRepo.save(alert);
+
+    return ResponseEntity.ok(alert);
   }
 }
