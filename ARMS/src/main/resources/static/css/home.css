@@ -14,7 +14,7 @@ body, html {
 body {
     background-image: url('../assets/backgroundxfade.jpg'); 
     background-color: rgb(19, 18, 18);
-    background-size: contain; 
+    background-size: cover;
     background-position: top center;
     background-repeat: no-repeat;
 }
