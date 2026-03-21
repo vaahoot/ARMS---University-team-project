@@ -23,7 +23,7 @@ public class Alert {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Integer id;
+  private Long id;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "type", length = 50)
@@ -82,7 +82,7 @@ public class Alert {
    *
    * @return the id
    */
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
