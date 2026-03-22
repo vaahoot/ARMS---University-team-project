@@ -359,7 +359,7 @@ async function initializeHeaderModals() {
           setTimeout(() => {
             callWaiterBtn2.textContent = "Call Waiter";
             callWaiterBtn2.disabled    = false;
-          }, 30000);
+          }, 5000);
         } else if (res.status === 404) {
           callWaiterError.textContent   = "Table not found. Please check your number.";
           callWaiterError.style.display = "block";
