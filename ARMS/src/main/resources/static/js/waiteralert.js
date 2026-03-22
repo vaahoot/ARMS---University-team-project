@@ -5,8 +5,8 @@ const ENDPOINT = "/alerts";
 let alertCache = [];
 let showResolved = false;
 let pendingConfirm = new Set(); // track alert indices awaiting confirmation
-
-let currentType;
+let resolvedNeedsRender = false;
+let isAnimating = false;
 
 // format waiting time
 function getWaitTime(time) {
@@ -23,7 +23,7 @@ function getMinutesAgo(time) {
 
 function getMinutesUntilDelete(resolveTime) {
   const minsPassed = Math.floor((Date.now() - new Date(resolveTime)) / 60000);
-  const remaining = Math.max(0, 5 - minsPassed);
+  const remaining = Math.max(0, 15 - minsPassed);
   return `${remaining}m`;
 }
 
@@ -72,25 +72,26 @@ async function markResolved(alert) {
 }
 
 // confirm with the user if they did want to delete the alert.
-function confirmResolve(button, index) {
-
-  if (button.dataset.confirm === "true") {
-    // second click = mark resolved
-    console.log(alertCache[index]);
-    markResolved(alertCache[index]);
+function confirmResolve(button, alertId) {
+  if (pendingConfirm.has(alertId)) {
+    pendingConfirm.delete(alertId);
+    const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
+    if (alert) markResolved(alert);
     return;
   }
 
   // first click = ask for confirmation
-  pendingConfirm.add(index);
+  pendingConfirm.add(alertId);
+
   button.dataset.confirm = "true";
   button.innerText = "Confirm Resolved";
   button.style.backgroundColor = "red";
+  loadAlerts();
 
   // auto reset after 5 seconds
   setTimeout(() => {
-    pendingConfirm.delete(index);
-    render();
+    pendingConfirm.delete(alertId);
+    loadAlerts();
   }, 5000);
 }
 
@@ -118,8 +119,53 @@ function removeOtherAlerts(alerts, userId) {
 }
 
 function toggleResolved() {
+  if (isAnimating) return;
+
   showResolved = !showResolved;
-  loadAlerts();
+  if (showResolved) {
+    resolvedNeedsRender = true;
+    render();
+  } else {
+    isAnimating = true;
+    const tab = container.querySelector(".resolvedTab");
+    const list = container.querySelector(".resolved-list");
+    if (tab) tab.classList.remove("open");
+    if (list) list.classList.remove("open");
+    setTimeout(() => {
+      const inner = container.querySelector(".resolved-list-inner");
+      if (inner) inner.innerHTML = "";
+      isAnimating = false;
+    }, 1000);
+  }
+}
+
+function renderResolvedAlerts() {
+  const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
+  const inner = container.querySelector(".resolved-list-inner");
+  if (!inner) return;
+
+  inner.innerHTML = "";
+  resolvedAlerts.forEach(alert => {
+    const alertId = alert._links.self.href.split("/").pop();
+    const index = alertCache.indexOf(alert);
+    const formattedTime = timeDetails(alert);
+    const formattedResolve = resolveTimeString(alert);
+    const currentType = typeDetails(alert);
+
+    const box = document.createElement("div");
+    box.className = "alertBox resolved";
+    box.dataset.alertId = alertId;
+    box.innerHTML = `
+      <h1>Table ${alert.tableId}</h1>
+      <h3>Alert type: ${currentType}</h3>
+      <p>Time of creation: ${formattedTime}</p>
+      <p>Time of resolve: ${formattedResolve}</p>
+      <p class="resolvedTime">Resolved: ${getMinutesAgo(alert.resolveTime)}</p>
+      <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
+      <button onclick="reopenAlert(${index})">Reopen</button>
+    `;
+    inner.appendChild(box);
+  });
 }
 
 async function loadAlerts() {
@@ -171,6 +217,8 @@ async function loadAlerts() {
 
   alertCache = alerts;
 
+  if (showResolved) resolvedNeedsRender = true;
+
   render();
 };
 
@@ -214,69 +262,118 @@ function render() {
   const activeAlerts = alertCache.filter(a => a.status !== "RESOLVED");
   const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
 
-  const aEmergency = "Emergency";
-  const aOrder = "Order";
-  const aCall = "Call Waiter";
+  let activeCol = container.querySelector(".active-column");
+  if (!activeCol) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "alerts-column-wrapper";
 
-  let html = "<h2>Active Alerts</h2>";
+    const heading = document.createElement("div");
+    heading.className = "column-heading";
+    heading.innerText = "Active Alerts";
 
-  // ACTIVE
+    activeCol = document.createElement("div");
+    activeCol.className = "alerts-column active-column";
+
+    wrapper.appendChild(heading);
+    wrapper.appendChild(activeCol);
+    container.appendChild(wrapper);
+  }
+
+  // Remove boxes that no longer exist OR have been resolved
+  document.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
+    const id = box.dataset.alertId;
+    const alert = alertCache.find(a => a._links.self.href.split("/").pop() === id);
+    if (!alert || alert.status === "RESOLVED") box.remove();
+  });
+
+  let placeholder = activeCol.querySelector(".no-alerts");
+  if (activeAlerts.length === 0) {
+    if (!placeholder) {
+      placeholder = document.createElement("p");
+      placeholder.className = "no-alerts";
+      placeholder.innerText = "No Active Alerts";
+      activeCol.appendChild(placeholder);
+    }
+  } else {
+    if (placeholder) placeholder.remove();
+  }
+
   activeAlerts.forEach(alert => {
-
+    const alertId = alert._links.self.href.split("/").pop();
     const index = alertCache.indexOf(alert);
+    const isPending = pendingConfirm.has(alertId);
     const formattedTime = timeDetails(alert);
     const currentType = typeDetails(alert);
-    const isPending = pendingConfirm.has(index);
 
-    html += `
-      <div class = "alertBox">
+    let box = activeCol.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
+
+    if (!box) {
+      // Create new box
+      box = document.createElement("div");
+      box.className = "alertBox";
+      box.dataset.alertId = alertId;
+      box.innerHTML = `
         <h1>Table ${alert.tableId}</h1>
         <h3>Alert type: ${currentType}</h3>
         <p>Time of creation: ${formattedTime}</p>
         <p class="waitTime">Time elapsed: ${getWaitTime(alert.time)}</p>
-        <button onclick="confirmResolve(this, ${index})"
-          ${isPending ? 'data-confirm="true" style="background-color: red;"' : ''}
-        >
-          ${isPending ? "Confirm Resolved" : "Resolved?"}
-        </button>
-      </div>
+        <button onclick="confirmResolve(this, '${alertId}')">Resolved?</button>
       `;
+      activeCol.appendChild(box);
+    }
+
+    const btn = box.querySelector("button");
+    if (isPending) {
+      box.classList.add("resolving");
+      btn.dataset.confirm = "true";
+      btn.innerText = "Confirm Resolved";
+      btn.style.backgroundColor = "red";
+    } else {
+      box.classList.remove("resolving");
+      btn.dataset.confirm = "false";
+      btn.innerText = "Resolved?";
+      btn.style.backgroundColor = "";
+    }
   });
-  
-  // TAB
-  html += `
-    <div class="resolvedTab" onclick="toggleResolved()">
-      Resolved Alerts (${resolvedAlerts.length})
-    </div>
-  `;
 
-  // RESOLVED
-  if (showResolved) {
-    resolvedAlerts.forEach((alert) => {
+  let divider = container.querySelector(".divider");
+  let resolvedWrapper = container.querySelector(".resolved-column-wrapper");
 
-      const index = alertCache.indexOf(alert);
-      const formattedTime = timeDetails(alert);
-      const currentType = typeDetails(alert);
-
-      html += `
-        <div class="alertBox resolved">
-
-          <h1>Table ${alert.tableId}</h1>
-          <h3>Alert type: ${currentType}</h3>
-          <p>Time of creation: ${formattedTime}</p>
-          <p>Time of resolve: ${resolveTimeString(alert)}</p>
-          <p class="resolvedTime">Resolved: ${getMinutesAgo(alert.resolveTime)}</p>
-          <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
-
-          <button onclick="reopenAlert(${index})">
-            Reopen
-          </button>
-
-        </div>
-      `;
-    });
+  if (!resolvedWrapper) {
+    resolvedWrapper = document.createElement("div");
+    resolvedWrapper.className = "resolved-column-wrapper";
+    resolvedWrapper.innerHTML = `
+      <div class="resolvedTab" onclick="toggleResolved()">
+        <span class="arrow"></span>
+        <span class="tab-label">Resolved Alerts (0)</span>
+      </div>
+      <div class="resolved-list">
+        <div class="resolved-list-inner"></div>
+      </div>
+    `;
   }
-  container.innerHTML = html;
+
+  if (!divider) {
+    divider = document.createElement("div");
+    divider.className = "divider";
+    container.appendChild(divider);
+    container.appendChild(resolvedWrapper);
+  }
+
+  resolvedWrapper.querySelector(".tab-label").innerText = `Resolved Alerts (${resolvedAlerts.length})`;
+
+  const tab = resolvedWrapper.querySelector(".resolvedTab");
+  const list = resolvedWrapper.querySelector(".resolved-list");
+
+  if (showResolved && !tab.classList.contains("open")) {
+    tab.classList.add("open");
+    list.classList.add("open");
+  }
+
+  if (resolvedNeedsRender) {
+    renderResolvedAlerts();
+    resolvedNeedsRender = false;
+  }
 }
 
 setInterval(() => {
