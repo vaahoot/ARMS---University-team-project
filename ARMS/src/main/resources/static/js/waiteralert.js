@@ -3,6 +3,7 @@ const container = document.getElementById("alerts");
 const ENDPOINT = "/alerts";
 
 let alertCache = [];
+let openDetails = new Set();
 let showResolved = false;
 let pendingConfirm = new Set(); // track alert indices awaiting confirmation
 let resolvedNeedsRender = false;
@@ -161,10 +162,17 @@ function toggleResolved() {
 }
 
 function toggleDetails(btn) {
-  const panel = btn.closest(".alertBox").querySelector(".details-panel");
+  const box = btn.closest(".alertBox");
+  const panel = box.querySelector(".details-panel");
+  const alertId = box.dataset.alertId;
   const isOpen = panel.classList.contains("open");
   panel.classList.toggle("open");
   btn.innerText = isOpen ? "Details" : "Hide Details";
+  if (isOpen) {
+    openDetails.delete(alertId);
+  } else {
+    openDetails.add(alertId);
+  }
 }
 
 function renderResolvedAlerts() {
@@ -192,7 +200,7 @@ function renderResolvedAlerts() {
     box.dataset.alertId = alertId;
     box.innerHTML = `
       <h1>Table ${alert.tableId}</h1>
-      <h3>Alert type: ${currentType}</h3>
+      <h3>${currentType}</h3>
       <p class="resolvedTime">Resolved: ${getMinutesAgo(alert.resolveTime)}</p>
       <button class="reopen-btn" onclick="confirmReopen(this, ${index})">Reopen</button>
       <button class="details-btn" onclick="toggleDetails(this)">Details</button>
@@ -208,6 +216,12 @@ function renderResolvedAlerts() {
       box.classList.add("resolving");
       btn.innerText = "Confirm Reopen";
       btn.style.backgroundColor = "red";
+    }
+
+    if (openDetails.has(alertId)) {
+      const panel = box.querySelector(".details-panel");
+      panel.classList.add("open");
+      box.querySelector(".details-btn").innerText = "Hide Details";
     }
 
     inner.appendChild(box);
@@ -226,9 +240,9 @@ async function loadAlerts() {
 
   if (savedUserString) {
     user = JSON.parse(savedUserString);
-    if (user.permissions == "WAITER") {
+    if (user.permissions === "WAITER") {
       alerts = removeOtherAlerts(alerts, user.id);
-    } else if (user.permissions == "MANAGER" || user.permissions == "ADMIN") {
+    } else if (user.permissions === "MANAGER" || user.permissions === "ADMIN") {
       alerts = alerts;
     } else {
       window.location.href = "index.html";
@@ -266,24 +280,42 @@ async function loadAlerts() {
   resolvedNeedsRender = showResolved;
 
   render();
-};
+}
 
 function typeDetails(alert) {
   const aEmergency = "Emergency";
-  const aOrder = "Order";
-  const aCall = "Call Waiter";
+  const aOrder = "New order placed";
+  const aCall = "Customer requires assistance";
 
   let currentType;
-  if (alert.type === "EMERGENCY") {
-    currentType = aEmergency;
-  } else if (alert.type === "ORDER") {
-    currentType = aOrder;
-  } else if (alert.type === "CALL_WAITER") {
-    currentType = aCall;
-  } else {
-    currentType = alert.type;
+  switch (alert.type) {
+    case "EMERGENCY":
+      currentType = aEmergency;
+      break;
+    case "ORDER":
+      currentType = aOrder;
+      break;
+    case "CALL_WAITER":
+      currentType = aCall;
+      break;
+    default:
+      currentType = alert.type;
   }
   return currentType;
+}
+
+function cssType(box, alert) {
+  switch (alert.type) {
+    case "EMERGENCY":
+      box.classList.add("alert-emergency");
+      break;
+    case "ORDER":
+      box.classList.add("alert-order");
+      break;
+    case "CALL_WAITER":
+      box.classList.add("alert-call");
+      break;
+  }
 }
 
 function timeDetails(alert) {
@@ -346,7 +378,6 @@ function render() {
 
   activeAlerts.forEach(alert => {
     const alertId = alert._links.self.href.split("/").pop();
-    const index = alertCache.indexOf(alert);
     const isPending = pendingConfirm.has(alertId);
     const formattedTime = timeDetails(alert);
     const currentType = typeDetails(alert);
@@ -357,10 +388,11 @@ function render() {
       // Create new box
       box = document.createElement("div");
       box.className = "alertBox";
+      cssType(box, alert);
       box.dataset.alertId = alertId;
       box.innerHTML = `
         <h1>Table ${alert.tableId}</h1>
-        <h3>Alert type: ${currentType}</h3>
+        <h3>${currentType}</h3>
         <p class="waitTime">Time elapsed: ${getWaitTime(alert.time)}</p>
         <button class="resolve-btn" onclick="confirmResolve(this, '${alertId}')">Resolved?</button>
         <button class="details-btn" onclick="toggleDetails(this)">Details</button>
@@ -429,7 +461,8 @@ setInterval(() => {
 
   document.querySelectorAll(".alertBox").forEach((box, i) => {
 
-    const alert = alertCache[i];
+    const alertId = box.dataset.alertId;
+    const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
     if (!alert) return;
 
     if (alert.status !== "RESOLVED") {
