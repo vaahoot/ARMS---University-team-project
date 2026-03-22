@@ -28,13 +28,13 @@ public class AlertCleanUpService {
 
   /**
    * Scheduled task that runs every 30 seconds. This method will run and find all alerts with the
-   * AlertStatus.RESOLVED Enum, where resolveTime is now - 5 minutes, e.g. the alerts have been
-   * resolved for the past 5 minutes. All alerts that match this property, are promptly deleted from
-   * the database to not clog the database with completed alerts.
+   * AlertStatus.RESOLVED Enum, where resolveTime is now - 15 minutes, e.g. the alerts have been
+   * resolved for the past 15 minutes. All alerts that match this property, are promptly deleted
+   * from the database to not clog the database with completed alerts.
    */
   @Scheduled(fixedRate = 30_000)
   public void deleteExpiredResolvedAlerts() {
-    LocalDateTime cutoff = LocalDateTime.now().minusMinutes(5);
+    LocalDateTime cutoff = LocalDateTime.now().minusMinutes(15);
 
     List<Alert> expired = alertRepo.findByStatusAndResolveTimeBefore(AlertStatus.RESOLVED, cutoff);
 
