@@ -114,6 +114,27 @@ async function reopenAlert(index) {
   }
 }
 
+function confirmReopen(button, index) {
+  const alertId = alertCache[index]._links.self.href.split("/").pop();
+  const key = "reopen-" + alertId;
+
+  if (pendingConfirm.has(key)) {
+    pendingConfirm.delete(key);
+    reopenAlert(index);
+    return;
+  }
+
+  pendingConfirm.add(key);
+  resolvedNeedsRender = true;
+  loadAlerts();
+
+  setTimeout(() => {
+    pendingConfirm.delete(key);
+    resolvedNeedsRender = true;
+    loadAlerts();
+  }, 5000);
+}
+
 function removeOtherAlerts(alerts, userId) {
   return alerts.filter(alert => alert.waiterId === userId);
 }
@@ -139,15 +160,29 @@ function toggleResolved() {
   }
 }
 
+function toggleDetails(btn) {
+  const panel = btn.closest(".alertBox").querySelector(".details-panel");
+  const isOpen = panel.classList.contains("open");
+  panel.classList.toggle("open");
+  btn.innerText = isOpen ? "Details" : "Hide Details";
+}
+
 function renderResolvedAlerts() {
   const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
   const inner = container.querySelector(".resolved-list-inner");
   if (!inner) return;
 
   inner.innerHTML = "";
+
+  if (resolvedAlerts.length === 0) {
+    inner.innerHTML = `<p class="no-alerts">No resolved alerts in the last 15 minutes</p>`;
+    return;
+  }
+
   resolvedAlerts.forEach(alert => {
     const alertId = alert._links.self.href.split("/").pop();
     const index = alertCache.indexOf(alert);
+    const isPending = pendingConfirm.has("reopen-" + alertId);
     const formattedTime = timeDetails(alert);
     const formattedResolve = resolveTimeString(alert);
     const currentType = typeDetails(alert);
@@ -158,12 +193,23 @@ function renderResolvedAlerts() {
     box.innerHTML = `
       <h1>Table ${alert.tableId}</h1>
       <h3>Alert type: ${currentType}</h3>
-      <p>Time of creation: ${formattedTime}</p>
-      <p>Time of resolve: ${formattedResolve}</p>
       <p class="resolvedTime">Resolved: ${getMinutesAgo(alert.resolveTime)}</p>
-      <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
-      <button onclick="reopenAlert(${index})">Reopen</button>
+      <button class="reopen-btn" onclick="confirmReopen(this, ${index})">Reopen</button>
+      <button class="details-btn" onclick="toggleDetails(this)">Details</button>
+      <div class="details-panel">
+        <p>Time of creation: ${formattedTime}</p>
+        <p>Time of resolve: ${formattedResolve}</p>
+        <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
+      </div>
     `;
+
+    const btn = box.querySelector(".reopen-btn");
+    if (isPending) {
+      box.classList.add("resolving");
+      btn.innerText = "Confirm Reopen";
+      btn.style.backgroundColor = "red";
+    }
+
     inner.appendChild(box);
   });
 }
@@ -207,8 +253,8 @@ async function loadAlerts() {
       return new Date(a.time) - new Date(b.time);
     }
 
-    // RESOLVED → oldest resolved first (closest to deletion LAST)
-    return new Date(a.resolveTime) - new Date(b.resolveTime);
+    // RESOLVED → oldest resolved last
+    return new Date(b.resolveTime) - new Date(a.resolveTime);
   });
 
   const tableIds = await Promise.all(alerts.map(getTableId));
@@ -217,7 +263,7 @@ async function loadAlerts() {
 
   alertCache = alerts;
 
-  if (showResolved) resolvedNeedsRender = true;
+  resolvedNeedsRender = showResolved;
 
   render();
 };
@@ -291,7 +337,7 @@ function render() {
     if (!placeholder) {
       placeholder = document.createElement("p");
       placeholder.className = "no-alerts";
-      placeholder.innerText = "No Active Alerts";
+      placeholder.innerText = "No remaining active alerts";
       activeCol.appendChild(placeholder);
     }
   } else {
@@ -315,9 +361,12 @@ function render() {
       box.innerHTML = `
         <h1>Table ${alert.tableId}</h1>
         <h3>Alert type: ${currentType}</h3>
-        <p>Time of creation: ${formattedTime}</p>
         <p class="waitTime">Time elapsed: ${getWaitTime(alert.time)}</p>
-        <button onclick="confirmResolve(this, '${alertId}')">Resolved?</button>
+        <button class="resolve-btn" onclick="confirmResolve(this, '${alertId}')">Resolved?</button>
+        <button class="details-btn" onclick="toggleDetails(this)">Details</button>
+        <div class="details-panel">
+          <p>Time of creation: ${formattedTime}</p>
+        </div>
       `;
       activeCol.appendChild(box);
     }
