@@ -8,7 +8,7 @@ import uk.ac.rhul.cs2810.model.Alert;
 import uk.ac.rhul.cs2810.model.AlertStatus;
 
 /**
- * WaiterRepository interface.
+ * AlertRepository interface.
  */
 @Repository
 public interface AlertRepository extends JpaRepository<Alert, Long> {

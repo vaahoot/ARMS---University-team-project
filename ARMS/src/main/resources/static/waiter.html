@@ -1,28 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oaxaca - Waiter Panel</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="./css/waiter-style.css">
-    <link rel="stylesheet" href="./css/menu.css">
-    <link rel="stylesheet" href="css/header.css">
-    <link rel="stylesheet" href="css/login.css">
-    <link rel="stylesheet" href="css/basket.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oaxaca - Waiter Panel</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="./css/waiter-style.css">
+  <link rel="stylesheet" href="./css/menu.css">
+  <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/basket.css">
   <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
   <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 </head>
-
 <body>
   <div id="header-placeholder"></div>
-
   <div class="menu-container">
 
     <header class="restaurant-header">
       <h1 class="restaurant-name">Oaxaca</h1>
       <h2 class="menu-title">Waiter Control Panel</h2>
     </header>
+
+    <div class="waiter-action-bar" style="margin-top:0;border-top:none;">
+      <a href="waiteralert.html" class="sync-btn" style="text-decoration:none;">
+        <i class="fas fa-bell"></i> View Alerts
+      </a>
+    </div>
 
     <section class="category-section">
       <h3 class="category-title">Starters</h3>
@@ -33,7 +37,6 @@
       <h3 class="category-title">Main Courses</h3>
       <div id="mains-container"></div>
     </section>
-
 
     <section class="category-section">
       <h3 class="category-title">Desserts</h3>
@@ -55,7 +58,7 @@
     </div>
 
     <footer class="menu-footer">
-      <p>Oaxaca Restaurant • Waiter Panel • Changes sync to customer view </p>
+      <p>Oaxaca Restaurant &bull; Waiter Panel &bull; Changes sync to customer view</p>
     </footer>
   </div>
 

@@ -11,7 +11,7 @@ function checkAuthStatus() {
     const basketDropdown = document.getElementById("dropdown");
     const alertBell = document.getElementById("alertBell");
     const waiterOverview = document.getElementById("waiterOverview");
-
+    const callWaiterBtn   = document.getElementById("callWaiterBtn");
     const savedUserString = localStorage.getItem("current_user");
     let user;
 
@@ -24,6 +24,7 @@ function checkAuthStatus() {
     basketIcon.style.display = "none";
     basketDropdown.style.display = "none";
     waiterOverview.style.display = "none";
+    callWaiterBtn.style.display = "none";
 
     if (savedUserString) {
         const user = JSON.parse(savedUserString);
@@ -37,6 +38,7 @@ function checkAuthStatus() {
           case "CUSTOMER":
             basketIcon.style.display = "flex";
             basketDropdown.style.display = "block";
+            callWaiterBtn.style.display = "flex";
             break;
           case "KITCHEN":
             kitchenPanel.style.display = "flex";
@@ -207,9 +209,10 @@ async function initializeHeaderModals() {
     userExists = await checkUserWithBackend(user);
     if (!userExists) {
       localStorage.removeItem("current_user");
-      window.location.href = "index.html"
+      window.location.href = "index.html";
     }
   }
+
   checkAuthStatus();
 
   const loginModal = document.getElementById("loginModal");
@@ -295,6 +298,90 @@ async function initializeHeaderModals() {
 
     handleRegistration(fullName, email, password, "CUSTOMER");
   });
+
+  // ── Call Waiter modal ─────────────────────────────────────────────────────
+  const callWaiterModal  = document.getElementById("callWaiterModal");
+  const callWaiterBtn2   = document.getElementById("callWaiterBtn");
+  const closeCallWaiter  = document.getElementById("closeCallWaiter");
+  const callWaiterInput  = document.getElementById("callWaiterTableInput");
+  const callWaiterSubmit = document.getElementById("callWaiterSubmit");
+  const callWaiterError  = document.getElementById("callWaiterError");
+
+  if (callWaiterBtn2 && callWaiterModal) {
+    callWaiterBtn2.onclick = function () {
+      let tableId = "";
+
+      // First try checkoutData (table number entered on checkout page)
+      try {
+        const checkoutData = JSON.parse(localStorage.getItem("checkoutData"));
+        if (checkoutData && checkoutData.tableId) {
+          tableId = checkoutData.tableId;
+        }
+      } catch (e) {}
+
+      // Then try the placed order (stored after placeOrder() succeeds)
+      if (!tableId) {
+        try {
+          const order = JSON.parse(localStorage.getItem("order"));
+          if (order && order.table && order.table.id) {
+            tableId = order.table.id;
+          }
+        } catch (e) {}
+      }
+
+      callWaiterInput.value = tableId;
+      callWaiterError.style.display = "none";
+      callWaiterModal.style.display = "block";
+    };
+
+    closeCallWaiter.onclick = function () {
+      callWaiterModal.style.display = "none";
+    };
+
+    callWaiterSubmit.onclick = async function () {
+      const tableId = parseInt(callWaiterInput.value, 10);
+      if (!tableId || tableId <= 0) {
+        callWaiterError.textContent   = "Please enter a valid table number.";
+        callWaiterError.style.display = "block";
+        return;
+      }
+
+      callWaiterSubmit.disabled     = true;
+      callWaiterSubmit.textContent  = "Calling...";
+      callWaiterError.style.display = "none";
+
+      try {
+        const res = await fetch(`/alert/${tableId}/callWaiter`, { method: "POST" });
+        if (res.ok) {
+          callWaiterModal.style.display = "none";
+          callWaiterBtn2.textContent    = "✓ Waiter Called";
+          callWaiterBtn2.disabled       = true;
+          setTimeout(() => {
+            callWaiterBtn2.textContent = "Call Waiter";
+            callWaiterBtn2.disabled    = false;
+          }, 30000);
+        } else if (res.status === 404) {
+          callWaiterError.textContent   = "Table not found. Please check your number.";
+          callWaiterError.style.display = "block";
+        } else {
+          callWaiterError.textContent   = "Could not send alert. Please ask a member of staff.";
+          callWaiterError.style.display = "block";
+        }
+      } catch (err) {
+        callWaiterError.textContent   = "Something went wrong. Please try again.";
+        callWaiterError.style.display = "block";
+      } finally {
+        callWaiterSubmit.disabled    = false;
+        callWaiterSubmit.textContent = "Call Waiter";
+      }
+    };
+
+    window.addEventListener("click", function (event) {
+      if (event.target === callWaiterModal) {
+        callWaiterModal.style.display = "none";
+      }
+    });
+  }
 
   const loginForm = document.getElementById("login-form");
   loginForm.addEventListener("submit", async function(event) {
