@@ -398,7 +398,7 @@ async function initializeHeaderModals() {
         const res = await fetch(endpoint, {method: "POST"});
         if (res.ok) {
           callWaiterModal.style.display = "none";
-          const label = selectedAlertType === "emergency" ? "Emergency Sent" : "\u2713 Waiter Called";
+          const label = selectedAlertType === "emergency" ? "\u2713 Emergency Alert Sent" : "\u2713 Waiter Called";
           callWaiterBtn2.textContent = label;
           callWaiterBtn2.disabled = true;
           setTimeout(() => {
