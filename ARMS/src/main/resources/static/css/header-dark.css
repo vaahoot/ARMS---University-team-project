@@ -45,7 +45,7 @@ a:link, a:visited, a:hover, a:active {
 }
 
 .header-flexbox-right {
-  width: 40%;
+  width: 70%;
   display: flex;
   align-items: center;
   justify-content: end;
