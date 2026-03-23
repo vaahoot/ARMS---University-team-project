@@ -1,6 +1,6 @@
 (function() {
   var u = localStorage.getItem('current_user');
-  if (!u || JSON.parse(u).permissions !== 'MANAGER') {
+  if (!u || (JSON.parse(u).permissions !== 'MANAGER' && JSON.parse(u).permissions !== 'ADMIN')) {
     window.location.href = 'index.html';
   }
 })();
