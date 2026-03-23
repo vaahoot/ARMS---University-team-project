@@ -3,8 +3,13 @@
   margin-bottom: 16px;
 }
 
+.alert-type-heading {
+  margin-bottom: 5px;
+}
+
 .alert-type-label {
-  margin-bottom: 12px;
+  font-size: 18px;
+  margin-bottom: 15px;
 }
 
 .alert-type-buttons {
