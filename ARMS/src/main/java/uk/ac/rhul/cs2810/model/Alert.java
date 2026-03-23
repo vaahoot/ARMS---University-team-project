@@ -23,7 +23,7 @@ public class Alert {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Integer id;
+  private Long id;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "type", length = 50)
@@ -33,19 +33,20 @@ public class Alert {
   @JoinColumn(name = "table_id", nullable = false)
   private RestaurantTable table;
 
+  @Enumerated(EnumType.STRING)
   @Column(name = "status", length = 50)
-  private String status = "Pending";
+  private AlertStatus status = AlertStatus.PENDING;
 
   @CreationTimestamp
   @Column(name = "time", updatable = false)
   private LocalDateTime time;
 
+  @Column(name = "resolve_time")
+  private LocalDateTime resolveTime;
+
   @ManyToOne
   @JoinColumn(name = "waiter_id")
   private Waiter waiter;
-
-  @Column(nullable = false)
-  private boolean resolved = false;
 
   /** Default constructor. */
   public Alert() {}
@@ -59,7 +60,7 @@ public class Alert {
   public Alert(AlertType type, RestaurantTable table) {
     this.type = type;
     this.table = table;
-    this.status = "Pending";
+    this.status = AlertStatus.PENDING;
   }
 
   /**
@@ -81,7 +82,7 @@ public class Alert {
    *
    * @return the id
    */
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
@@ -126,7 +127,7 @@ public class Alert {
    *
    * @return the status
    */
-  public String getStatus() {
+  public AlertStatus getStatus() {
     return status;
   }
 
@@ -135,7 +136,7 @@ public class Alert {
    *
    * @param status the status to set
    */
-  public void setStatus(String status) {
+  public void setStatus(AlertStatus status) {
     this.status = status;
   }
 
@@ -158,20 +159,28 @@ public class Alert {
   }
 
   /**
-   * Getter method for if the alert is resolved.
-   *
-   * @return resolved of type boolean
+   * Setter method to set the status to Resolved and start the resolve timer.
    */
-  public boolean isResolved() {
-    return resolved;
+  public void setResolved() {
+    setStatus(AlertStatus.RESOLVED);
+    setResolveTime(LocalDateTime.now());
   }
 
   /**
-   * Setter method for isResolved.
-   *
-   * @param resolved status to update
+   * Setter method to set the status to Pending and cancel the resolve timer if applicable.
    */
-  public void setResolved(boolean resolved) {
-    this.resolved = resolved;
+  public void setPending() {
+    setStatus(AlertStatus.PENDING);
+    if (this.resolveTime != null) {
+      setResolveTime(null);
+    }
+  }
+
+  public void setResolveTime(LocalDateTime time) {
+    this.resolveTime = time;
+  }
+
+  public LocalDateTime getResolveTime() {
+    return resolveTime;
   }
 }

@@ -16,7 +16,7 @@ public class AlertTest {
     assertNull(alert.getId());
     assertNull(alert.getType());
     assertNull(alert.getTable());
-    assertEquals("Pending", alert.getStatus());
+    assertEquals(AlertStatus.PENDING, alert.getStatus());
     assertNull(alert.getTime());
   }
 
@@ -29,7 +29,7 @@ public class AlertTest {
 
     assertEquals(AlertType.ORDER, alert.getType());
     assertSame(table, alert.getTable());
-    assertEquals("Pending", alert.getStatus());
+    assertEquals(AlertStatus.PENDING, alert.getStatus());
     assertNull(alert.getTime());
   }
 
@@ -41,15 +41,18 @@ public class AlertTest {
 
     alert.setType(AlertType.CALL_WAITER);
     alert.setTable(table);
-    alert.setStatus("Resolved");
-    alert.setResolved(true);
+    alert.setStatus(AlertStatus.PENDING);
     alert.setTime(LocalDateTime.now());
 
     assertEquals(AlertType.CALL_WAITER, alert.getType());
     assertSame(table, alert.getTable());
-    assertEquals("Resolved", alert.getStatus());
-    assertEquals(true, alert.isResolved());
+    assertEquals(AlertStatus.PENDING, alert.getStatus());
     assertNotEquals(null, alert.getTime());
+
+    alert.setResolved();
+    assertEquals(AlertStatus.RESOLVED, alert.getStatus());
+    alert.setPending();
+    assertEquals(AlertStatus.PENDING, alert.getStatus());
   }
 
   @Test

@@ -1,21 +1,24 @@
 package uk.ac.rhul.cs2810.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import uk.ac.rhul.cs2810.model.Alert;
+import uk.ac.rhul.cs2810.model.AlertStatus;
 
 /**
  * AlertRepository interface.
  */
 @Repository
-public interface AlertRepository extends CrudRepository<Alert, Long> {
+public interface AlertRepository extends JpaRepository<Alert, Long> {
 
   /**
-   * Returns all unresolved alerts ordered by creation time ascending.
-   * Spring Data derives the query from the method name automatically.
+   * Finds all alerts with a given status whose resolveTime is before the given cutoff.
    *
-   * @return list of unresolved alerts, oldest first
+   * @param status the alert status to filter by
+   * @param cutoff the cutoff time that decides if the alert is kept or deleted
+   * @return list of matching alerts
    */
-  List<Alert> findByResolvedFalseOrderByTimeAsc();
+  List<Alert> findByStatusAndResolveTimeBefore(AlertStatus status, LocalDateTime cutoff);
 }

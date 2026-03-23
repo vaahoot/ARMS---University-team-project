@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.model.Alert;
+import uk.ac.rhul.cs2810.model.AlertStatus;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderStatus;
 import uk.ac.rhul.cs2810.model.RestaurantTable;
@@ -91,7 +92,7 @@ public class ManagerController {
   public List<Map<String, Object>> getAlerts() {
     List<Map<String, Object>> result = new ArrayList<>();
     alertRepo.findAll().forEach(alert -> {
-      if (!"Resolved".equalsIgnoreCase(alert.getStatus())) {
+      if (AlertStatus.RESOLVED != alert.getStatus()) {
         Map<String, Object> entry = new HashMap<>();
         entry.put("id", alert.getId());
         entry.put("type", alert.getType() != null ? alert.getType().toString() : "UNKNOWN");

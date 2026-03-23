@@ -1,167 +1,491 @@
-/**
- * waiteralert.js
- * Handles all alert display and resolution logic.
- * Polls /alert/pending every 15 seconds.
- * Managers see all alerts; waiters see only their own.
- */
-
-const sound = document.getElementById('ding');
+const container = document.getElementById("alerts");
+//const sound = document.getElementById("ding");
+const ENDPOINT = "/alerts";
 
 let alertCache = [];
-let previousAlertIds = new Set();
+let openDetails = new Set();
+let showResolved = false;
+let pendingConfirm = new Set(); // track alert indices awaiting confirmation
+let resolvedNeedsRender = false;
+let isAnimating = false;
 
-// ── Helpers ────────────────────────────────────────────────────────
-
+// format waiting time
 function getWaitTime(time) {
   const seconds = Math.floor((Date.now() - new Date(time)) / 1000);
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
-  return mins + ':' + String(secs).padStart(2, '0');
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
 
-function alertLabel(type) {
-  switch (type) {
-    case 'CALL_WAITER': return '<i class="fas fa-bell"></i> Customer requesting assistance';
-    case 'ORDER':       return '<i class="fas fa-utensils"></i> New order placed';
-    case 'EMERGENCY':   return '<i class="fas fa-exclamation-circle"></i> Emergency';
-    default:            return type;
-  }
+function getMinutesAgo(time) {
+  const mins = Math.floor((Date.now() - new Date(time)) / 60000);
+  return `${mins}m ago`;
 }
 
-function alertTypeClass(type) {
-  switch (type) {
-    case 'EMERGENCY':   return 'alert-emergency';
-    case 'ORDER':       return 'alert-order';
-    case 'CALL_WAITER': return 'alert-call';
-    default:            return '';
-  }
+function getMinutesUntilDelete(resolveTime) {
+  const minsPassed = Math.floor((Date.now() - new Date(resolveTime)) / 60000);
+  const remaining = Math.max(0, 15 - minsPassed);
+  return `${remaining}m`;
 }
 
-function formatTime(isoString) {
-  const d = new Date(isoString);
-  return d.toLocaleTimeString('en-GB', {
-    hour: '2-digit', minute: '2-digit', second: '2-digit'
-  });
-}
-
-// ── Resolve ────────────────────────────────────────────────────────
-
-window.resolveAlert = function(alertId) {
-  fetch('/alert/' + alertId + '/resolve', { method: 'PUT' })
-  .then(function(res) {
-    if (res.ok) {
-      alertCache = alertCache.filter(function(a) { return a.id !== alertId; });
-      renderAlerts(alertCache);
-    } else {
-      alert('Could not resolve alert.');
-    }
-  })
-  .catch(function(err) {
-    console.error('Resolve error:', err);
-  });
-};
-
-// ── Render ─────────────────────────────────────────────────────────
-
-function renderAlerts(alerts) {
-  const container = document.getElementById('alerts');
-  const badge     = document.getElementById('alert-count-badge');
-
-  if (badge) {
-    if (alerts.length > 0) {
-      badge.textContent = alerts.length;
-      badge.classList.remove('hidden');
-    } else {
-      badge.classList.add('hidden');
-    }
-  }
-
-  if (alerts.length === 0) {
-    container.innerHTML = '<div class="alertBox"><p>No pending alerts.</p></div>';
-    return;
-  }
-
-  var html = '';
-  alerts.forEach(function(alert) {
-    const isLate    = (Date.now() - new Date(alert.time)) > 120000;
-    const tableId   = alert.table ? alert.table.id : '?';
-    const waitTime  = getWaitTime(alert.time);
-    const typeClass = alertTypeClass(alert.type);
-
-    html +=
-      '<div class="alertBox ' + (isLate ? 'late ' : '') + typeClass + '" id="alert-' + alert.id + '">' +
-        '<h1>Table ' + tableId + '</h1>' +
-        '<h3>' + alertLabel(alert.type) + '</h3>' +
-        '<p>Status: ' + (alert.status || 'Pending') + '</p>' +
-        '<p>Time: ' + formatTime(alert.time) + '</p>' +
-        '<p class="waitTime">Elapsed: ' + waitTime + '</p>' +
-        '<button onclick="resolveAlert(' + alert.id + ')"><i class="fas fa-check"></i> Resolve</button>' +
-      '</div>';
-  });
-
-  container.innerHTML = html;
-}
-
-// ── Load ───────────────────────────────────────────────────────────
-
-function loadAlerts() {
-  const savedUserString = localStorage.getItem('current_user');
-  if (!savedUserString) {
-    window.location.href = 'index.html';
-    return;
-  }
-  const user = JSON.parse(savedUserString);
-  if (user.permissions !== 'WAITER' && user.permissions !== 'ADMIN' && user.permissions !== 'MANAGER') {
-    window.location.href = 'index.html';
-    return;
-  }
-
-  fetch('/alert/pending')
-  .then(function(res) {
-    if (!res.ok) throw new Error('Failed to fetch alerts');
-    return res.json();
-  })
-  .then(function(alerts) {
-    // Play sound if new alerts have appeared
-    const currentIds = new Set(alerts.map(function(a) { return a.id; }));
-    if (currentIds.size > previousAlertIds.size) {
-      if (sound) {
-        sound.currentTime = 0;
-        sound.play();
+// extract table id from link
+async function getTableId(alert) {
+  try {
+    if (alert._links?.table?.href) {
+      const res = await fetch(alert._links.table.href);
+      if (res.ok) {
+        const data = await res.json();
+        const href = data._links?.self?.href;
+        if (href) {
+          return href.split("/").pop();
+        }
       }
     }
-    previousAlertIds = currentIds;
+  } catch (e) {
+    console.log("Table fetch failed");
+  }
+  return "Unknown";
+}
 
-    // Waiters only see alerts assigned to their table's waiter
-    if (user.permissions === 'WAITER') {
-      alerts = alerts.filter(function(a) {
-        return !a.waiter || a.waiter.id === user.id;
-      });
+// mark alert as resolved in database
+// now, after 5 minutes of the alert being marked as resolved, the alert will be deleted from the database to stop the alerts from clogging the database.
+async function markResolved(alert) {
+  try {
+
+    const id = alert._links.self.href.split("/").pop();
+
+    const res = await fetch(`/alert/${id}/resolve`, {
+      method: "POST"
+    });
+
+    if (res.ok) {
+
+      const updated = await res.json();
+      console.log("UPDATED ALERT:", updated);
+      setTimeout(loadAlerts,300);
+    } else {
+      console.log("Failed:", res.status);
     }
 
-    // Sort oldest first
-    alerts.sort(function(a, b) { return new Date(a.time) - new Date(b.time); });
-    alertCache = alerts;
-    renderAlerts(alerts);
-  })
-  .catch(function(err) {
-    console.error('Alert load error:', err);
-    const container = document.getElementById('alerts');
-    if (container) container.innerHTML = '<div class="alertBox"><p>Could not load alerts.</p></div>';
+  } catch (e) {
+    console.error("Error resolving alert", e);
+  }
+}
+
+// confirm with the user if they did want to delete the alert.
+function confirmResolve(button, alertId) {
+  if (pendingConfirm.has(alertId)) {
+    pendingConfirm.delete(alertId);
+    const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
+    if (alert) markResolved(alert);
+    return;
+  }
+
+  // first click = ask for confirmation
+  pendingConfirm.add(alertId);
+
+  button.dataset.confirm = "true";
+  button.innerText = "Confirm Resolved";
+  button.style.backgroundColor = "red";
+  loadAlerts();
+
+  // auto reset after 5 seconds
+  setTimeout(() => {
+    pendingConfirm.delete(alertId);
+    loadAlerts();
+  }, 5000);
+}
+
+async function reopenAlert(index) {
+  const alert = alertCache[index];
+
+  const id = alert._links.self.href.split("/").pop();
+
+  try {
+    const res = await fetch(`/alert/${id}/reopen`, {
+      method: "POST"
+    });
+
+    if (res.ok) {
+      loadAlerts();
+    }
+
+  } catch (e) {
+    console.error("Error reopening alert", e);
+  }
+}
+
+function confirmReopen(button, index) {
+  const alertId = alertCache[index]._links.self.href.split("/").pop();
+  const key = "reopen-" + alertId;
+
+  if (pendingConfirm.has(key)) {
+    pendingConfirm.delete(key);
+    reopenAlert(index);
+    return;
+  }
+
+  pendingConfirm.add(key);
+  resolvedNeedsRender = true;
+  loadAlerts();
+
+  setTimeout(() => {
+    pendingConfirm.delete(key);
+    resolvedNeedsRender = true;
+    loadAlerts();
+  }, 5000);
+}
+
+function removeOtherAlerts(alerts, userId) {
+  return alerts.filter(alert => alert.waiterId === userId);
+}
+
+function toggleResolved() {
+  if (isAnimating) return;
+
+  showResolved = !showResolved;
+  if (showResolved) {
+    resolvedNeedsRender = true;
+    render();
+  } else {
+    isAnimating = true;
+    const tab = container.querySelector(".resolvedTab");
+    const list = container.querySelector(".resolved-list");
+    if (tab) tab.classList.remove("open");
+    if (list) list.classList.remove("open");
+    setTimeout(() => {
+      const inner = container.querySelector(".resolved-list-inner");
+      if (inner) inner.innerHTML = "";
+      isAnimating = false;
+    }, 1000);
+  }
+}
+
+function toggleDetails(btn) {
+  const box = btn.closest(".alertBox");
+  const panel = box.querySelector(".details-panel");
+  const alertId = box.dataset.alertId;
+  const isOpen = panel.classList.contains("open");
+  panel.classList.toggle("open");
+  btn.innerText = isOpen ? "Details" : "Hide Details";
+  if (isOpen) {
+    openDetails.delete(alertId);
+  } else {
+    openDetails.add(alertId);
+  }
+}
+
+function renderResolvedAlerts() {
+  const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
+  const inner = container.querySelector(".resolved-list-inner");
+  if (!inner) return;
+
+  inner.innerHTML = "";
+
+  if (resolvedAlerts.length === 0) {
+    inner.innerHTML = `<p class="no-alerts">No resolved alerts in the last 15 minutes</p>`;
+    return;
+  }
+
+  resolvedAlerts.forEach(alert => {
+    const alertId = alert._links.self.href.split("/").pop();
+    const index = alertCache.indexOf(alert);
+    const isPending = pendingConfirm.has("reopen-" + alertId);
+    const formattedTime = timeDetails(alert);
+    const formattedResolve = resolveTimeString(alert);
+    const currentType = typeDetails(alert);
+
+    const box = document.createElement("div");
+    box.className = "alertBox resolved";
+    box.dataset.alertId = alertId;
+    box.innerHTML = `
+      <h1>Table ${alert.tableId}</h1>
+      <h3>${currentType}</h3>
+      <p class="resolvedTime">Resolved: ${getMinutesAgo(alert.resolveTime)}</p>
+      <button class="reopen-btn" onclick="confirmReopen(this, ${index})">Reopen</button>
+      <button class="details-btn" onclick="toggleDetails(this)">Details</button>
+      <div class="details-panel">
+        <p>Time of creation: ${formattedTime}</p>
+        <p>Time of resolve: ${formattedResolve}</p>
+        <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
+      </div>
+    `;
+
+    const btn = box.querySelector(".reopen-btn");
+    if (isPending) {
+      box.classList.add("resolving");
+      btn.innerText = "Confirm Reopen";
+      btn.style.backgroundColor = "red";
+    }
+
+    if (openDetails.has(alertId)) {
+      const panel = box.querySelector(".details-panel");
+      panel.classList.add("open");
+      box.querySelector(".details-btn").innerText = "Hide Details";
+    }
+
+    inner.appendChild(box);
   });
 }
 
-// ── Tick: update elapsed times every second ────────────────────────
+async function loadAlerts() {
 
-setInterval(function() {
-  document.querySelectorAll('.waitTime').forEach(function(el, i) {
-    const alert = alertCache[i];
-    if (!alert) return;
-    el.textContent = 'Elapsed: ' + getWaitTime(alert.time);
+  const response = await fetch(ENDPOINT);
+  const data = await response.json();
+
+  const savedUserString = localStorage.getItem("current_user");
+  let user;
+
+  let alerts = Array.isArray(data) ? data : data._embedded?.alerts || [];
+
+  if (savedUserString) {
+    user = JSON.parse(savedUserString);
+    if (user.permissions === "WAITER") {
+      alerts = removeOtherAlerts(alerts, user.id);
+    } else if (user.permissions === "MANAGER" || user.permissions === "ADMIN") {
+      alerts = alerts;
+    } else {
+      window.location.href = "index.html";
+    }
+  } else {
+    window.location.href = "index.html";
+  }
+
+  // sort oldest first
+  alerts.sort((a, b) => {
+
+    const aResolved = a.status === "RESOLVED";
+    const bResolved = b.status === "RESOLVED";
+
+    // active alerts first
+    if (aResolved !== bResolved) {
+      return aResolved ? 1 : -1;
+    }
+
+    // ACTIVE → longest waiting first
+    if (!aResolved) {
+      return new Date(a.time) - new Date(b.time);
+    }
+
+    // RESOLVED → oldest resolved last
+    return new Date(b.resolveTime) - new Date(a.resolveTime);
   });
+
+  const tableIds = await Promise.all(alerts.map(getTableId));
+
+  alerts = alerts.map((a, i) => ({...a, tableId: tableIds[i]}));
+
+  alertCache = alerts;
+
+  resolvedNeedsRender = showResolved;
+
+  render();
+}
+
+function typeDetails(alert) {
+  const aEmergency = "Emergency";
+  const aOrder = "New order placed";
+  const aCall = "Customer requires assistance";
+
+  let currentType;
+  switch (alert.type) {
+    case "EMERGENCY":
+      currentType = aEmergency;
+      break;
+    case "ORDER":
+      currentType = aOrder;
+      break;
+    case "CALL_WAITER":
+      currentType = aCall;
+      break;
+    default:
+      currentType = alert.type;
+  }
+  return currentType;
+}
+
+function cssType(box, alert) {
+  switch (alert.type) {
+    case "EMERGENCY":
+      box.classList.add("alert-emergency");
+      break;
+    case "ORDER":
+      box.classList.add("alert-order");
+      break;
+    case "CALL_WAITER":
+      box.classList.add("alert-call");
+      break;
+  }
+}
+
+function timeDetails(alert) {
+  const time = new Date(alert.time);
+  return time.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  })
+}
+
+function resolveTimeString(alert) {
+  const time = new Date(alert.resolveTime);
+  return time.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  })
+}
+
+function render() {
+  const activeAlerts = alertCache.filter(a => a.status !== "RESOLVED");
+  const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
+
+  let activeCol = container.querySelector(".active-column");
+  if (!activeCol) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "alerts-column-wrapper";
+
+    const heading = document.createElement("div");
+    heading.className = "column-heading";
+    heading.innerText = "Active Alerts";
+
+    activeCol = document.createElement("div");
+    activeCol.className = "alerts-column active-column";
+
+    wrapper.appendChild(heading);
+    wrapper.appendChild(activeCol);
+    container.appendChild(wrapper);
+  }
+
+  // Remove boxes that no longer exist OR have been resolved
+  document.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
+    const id = box.dataset.alertId;
+    const alert = alertCache.find(a => a._links.self.href.split("/").pop() === id);
+    if (!alert || alert.status === "RESOLVED") box.remove();
+  });
+
+  let placeholder = activeCol.querySelector(".no-alerts");
+  if (activeAlerts.length === 0) {
+    if (!placeholder) {
+      placeholder = document.createElement("p");
+      placeholder.className = "no-alerts";
+      placeholder.innerText = "No remaining active alerts";
+      activeCol.appendChild(placeholder);
+    }
+  } else {
+    if (placeholder) placeholder.remove();
+  }
+
+  activeAlerts.forEach(alert => {
+    const alertId = alert._links.self.href.split("/").pop();
+    const isPending = pendingConfirm.has(alertId);
+    const formattedTime = timeDetails(alert);
+    const currentType = typeDetails(alert);
+
+    let box = activeCol.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
+
+    if (!box) {
+      // Create new box
+      box = document.createElement("div");
+      box.className = "alertBox";
+      cssType(box, alert);
+      box.dataset.alertId = alertId;
+      box.innerHTML = `
+        <h1>Table ${alert.tableId}</h1>
+        <h3>${currentType}</h3>
+        <p class="waitTime">Time elapsed: ${getWaitTime(alert.time)}</p>
+        <button class="resolve-btn" onclick="confirmResolve(this, '${alertId}')">Resolved?</button>
+        <button class="details-btn" onclick="toggleDetails(this)">Details</button>
+        <div class="details-panel">
+          <p>Time of creation: ${formattedTime}</p>
+        </div>
+      `;
+      activeCol.appendChild(box);
+    }
+
+    const btn = box.querySelector("button");
+    if (isPending) {
+      box.classList.add("resolving");
+      btn.dataset.confirm = "true";
+      btn.innerText = "Confirm Resolved";
+      btn.style.backgroundColor = "red";
+    } else {
+      box.classList.remove("resolving");
+      btn.dataset.confirm = "false";
+      btn.innerText = "Resolved?";
+      btn.style.backgroundColor = "";
+    }
+  });
+
+  let divider = container.querySelector(".divider");
+  let resolvedWrapper = container.querySelector(".resolved-column-wrapper");
+
+  if (!resolvedWrapper) {
+    resolvedWrapper = document.createElement("div");
+    resolvedWrapper.className = "resolved-column-wrapper";
+    resolvedWrapper.innerHTML = `
+      <div class="resolvedTab" onclick="toggleResolved()">
+        <span class="arrow"></span>
+        <span class="tab-label">Resolved Alerts (0)</span>
+      </div>
+      <div class="resolved-list">
+        <div class="resolved-list-inner"></div>
+      </div>
+    `;
+  }
+
+  if (!divider) {
+    divider = document.createElement("div");
+    divider.className = "divider";
+    container.appendChild(divider);
+    container.appendChild(resolvedWrapper);
+  }
+
+  resolvedWrapper.querySelector(".tab-label").innerText = `Resolved Alerts (${resolvedAlerts.length})`;
+
+  const tab = resolvedWrapper.querySelector(".resolvedTab");
+  const list = resolvedWrapper.querySelector(".resolved-list");
+
+  if (showResolved && !tab.classList.contains("open")) {
+    tab.classList.add("open");
+    list.classList.add("open");
+  }
+
+  if (resolvedNeedsRender) {
+    renderResolvedAlerts();
+    resolvedNeedsRender = false;
+  }
+}
+
+setInterval(() => {
+
+  document.querySelectorAll(".alertBox").forEach((box, i) => {
+
+    const alertId = box.dataset.alertId;
+    const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
+    if (!alert) return;
+
+    if (alert.status !== "RESOLVED") {
+      const waitEl = box.querySelector(".waitTime");
+      if (waitEl) {
+        waitEl.innerText = "Time elapsed: " + getWaitTime(alert.time);
+      }
+    } else {
+      const resolvedEl = box.querySelector(".resolvedTime");
+      const deleteEl = box.querySelector(".deleteTime");
+
+      if (resolvedEl) {
+        resolvedEl.innerText = "Resolved: " + getMinutesAgo(alert.resolveTime);
+      }
+
+      if (deleteEl) {
+        deleteEl.innerText = "Deletes in: " + getMinutesUntilDelete(alert.resolveTime);
+      }
+    }
+
+  });
+
 }, 1000);
 
-// ── Init ───────────────────────────────────────────────────────────
-
 loadAlerts();
-setInterval(loadAlerts, 15000);
+setInterval(loadAlerts,5000);

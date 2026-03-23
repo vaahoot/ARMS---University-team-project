@@ -1,99 +1,108 @@
 const currentPage = window.location.pathname.split('/').pop();
 
 function checkAuthStatus() {
-  const loginBtn        = document.getElementById("loginBtn");
-  const greeting        = document.getElementById("greeting");
-  const userNameDisplay = document.getElementById("userNameDisplay");
-  const controlPanel    = document.getElementById("controlPanel");
-  const adminPanel      = document.getElementById("adminPanel");
-  const kitchenPanel    = document.getElementById("kitchenPanel");
-  const basketIcon      = document.getElementById("basketIcon");
-  const basketDropdown  = document.getElementById("dropdown");
-  const alertBell       = document.getElementById("alertBell");
-  const callWaiterBtn   = document.getElementById("callWaiterBtn");
-  const savedUserString = localStorage.getItem("current_user");
+    const loginBtn = document.getElementById("loginBtn");
+    const greeting = document.getElementById("greeting");
+    const userNameDisplay = document.getElementById("userNameDisplay");
+    const controlPanel = document.getElementById("controlPanel");
+    const adminPanel = document.getElementById("adminPanel");
+    const kitchenPanel = document.getElementById("kitchenPanel");
+    const basketIcon = document.getElementById("basketIcon");
+    const basketDropdown = document.getElementById("dropdown");
+    const alertBell = document.getElementById("alertBell");
+    const waiterOverview = document.getElementById("waiterOverview");
+    const callWaiterBtn   = document.getElementById("callWaiterBtn");
+    const savedUserString = localStorage.getItem("current_user");
+    let user;
 
-  loginBtn.style.display       = "none";
-  greeting.style.display       = "none";
-  controlPanel.style.display   = "none";
-  adminPanel.style.display     = "none";
-  kitchenPanel.style.display   = "none";
-  alertBell.style.display      = "none";
-  basketIcon.style.display     = "none";
-  basketDropdown.style.display = "none";
-  if (callWaiterBtn) callWaiterBtn.style.display = "none";
+    loginBtn.style.display = "none";
+    greeting.style.display = "none";
+    controlPanel.style.display = "none";
+    adminPanel.style.display = "none";
+    kitchenPanel.style.display = "none";
+    alertBell.style.display = "none";
+    basketIcon.style.display = "none";
+    basketDropdown.style.display = "none";
+    waiterOverview.style.display = "none";
+    callWaiterBtn.style.display = "none";
 
-  if (savedUserString) {
-    const user = JSON.parse(savedUserString);
-    greeting.style.display = "flex";
-    firstName = user.name.split(' ')[0];
-    userNameDisplay.textContent = `Hello, ${firstName}`;
+    if (savedUserString) {
+        const user = JSON.parse(savedUserString);
 
-    switch (user.permissions) {
-      case "CUSTOMER":
-        basketIcon.style.display     = "flex";
+        greeting.style.display = "flex";
+
+        firstName = user.name.split(' ')[0];
+        userNameDisplay.textContent = `Hello, ${firstName}`;
+
+        switch(user.permissions) {
+          case "CUSTOMER":
+            basketIcon.style.display = "flex";
+            basketDropdown.style.display = "block";
+            callWaiterBtn.style.display = "flex";
+            break;
+          case "KITCHEN":
+            kitchenPanel.style.display = "flex";
+            alertBell.style.display = "flex";
+            break;
+          case "WAITER":
+            controlPanel.style.display = "flex";
+            alertBell.style.display = "flex";
+            waiterOverview.style.display = "flex";
+            break;
+          case "MANAGER":
+            controlPanel.style.display = "flex";
+            controlPanel.textContent = "Manager Panel";
+            controlPanel.parentElement.href = "manager-dashboard.html";
+            break;
+          case "ADMIN":
+            adminPanel.style.display = "flex";
+            kitchenPanel.style.display = "flex";
+            alertBell.style.display = "flex";
+            waiterOverview.style.display = "flex";
+            break;
+        }
+
+    } else {
+        loginBtn.style.display = "flex";
+        basketIcon.style.display = "flex";
         basketDropdown.style.display = "block";
-        if (callWaiterBtn) callWaiterBtn.style.display = "flex";
-        break;
-      case "KITCHEN":
-        kitchenPanel.style.display = "flex";
-        alertBell.style.display    = "flex";
-        break;
-      case "WAITER":
-        controlPanel.style.display = "flex";
-        alertBell.style.display    = "flex";
-        break;
-      case "MANAGER":
-        controlPanel.style.display      = "flex";
-        controlPanel.textContent        = "Manager Panel";
-        controlPanel.parentElement.href = "manager-dashboard.html";
-        break;
-      case "ADMIN":
-        adminPanel.style.display   = "flex";
-        kitchenPanel.style.display = "flex";
-        alertBell.style.display    = "flex";
-        break;
     }
-  } else {
-    loginBtn.style.display       = "flex";
-    basketIcon.style.display     = "flex";
-    basketDropdown.style.display = "block";
-  }
-
-  // If the current page has a checkPermissions function (e.g. menu.js),
-  // call it now that auth state is fully resolved.
-  if (typeof checkPermissions === "function") {
-    checkPermissions();
-  }
 }
 
-async function removeRedundancies() {
-  if (window.location.host != "success.html") {
+
+async function removeRedundancies(){
+  if (window.location.host != "success.html"){
     const savedUserString = localStorage.getItem("current_user");
-    if (!savedUserString) return;
+    if (!savedUserString) {
+      return;
+    }
     const user = JSON.parse(savedUserString);
     const userId = user.id;
-    try {
+
+    try{
       const orderResponse = await fetch(`/order/${userId}/getorders`);
       const data = await orderResponse.json();
-      if (orderResponse.ok && orderResponse) {
-        for (let order of data) {
+
+      if(orderResponse.ok && orderResponse){
+        for (let order of data){
           const removeResponse = await fetch(`/order/${order}/cancel`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" }
-          });
+          method: "PUT",
+          headers: {
+          "Content-Type": "application/json"
+        }
+      });
           removeData = await removeResponse.json();
         }
       }
-    } catch (err) {
-      console.log("Error removing redundancies: " + err);
+    } catch (err){
+      console.log("Error removing redundancies: " +err);
     }
   }
-  return;
+return;
 }
 
 async function handleLogin(email, password) {
-  if (localStorage.getItem("current_user")) {
+  if(localStorage.getItem("current_user")) {
     alert("Already logged in!");
     document.getElementById("loginModal").style.display = "none";
     document.getElementById("registerModal").style.display = "none";
@@ -108,16 +117,17 @@ async function handleLogin(email, password) {
 
   if (response.ok) {
     const userData = await response.json();
+
     localStorage.setItem("current_user", JSON.stringify(userData));
     document.getElementById("loginModal").style.display = "none";
     alert(`Welcome, ${userData.name}`);
 
-    switch (userData.permissions) {
+    switch(userData.permissions) {
       case "MANAGER":
         window.location.href = "manager-dashboard.html";
         break;
       case "WAITER":
-        window.location.href = "waiter.html";
+        window.location.href = "waiteroverview.html";
         break;
       case "KITCHEN":
         window.location.href = "kconfirmorder.html";
@@ -129,7 +139,8 @@ async function handleLogin(email, password) {
         checkAuthStatus();
         break;
     }
-  } else {
+
+  } else { 
     const serverMessage = await response.text();
     alert(serverMessage);
   }
@@ -137,13 +148,17 @@ async function handleLogin(email, password) {
 
 async function checkUserWithBackend(user) {
   try {
-    const response = await fetch(`/users/${user.id}`, { method: "GET" });
+    const response = await fetch(`/users/${user.id}`, {
+      method: "GET"
+    });
+
     if (response.ok) {
       const userData = await response.json();
       if (userData.name === user.name && userData.email === user.email && userData.permissions == user.permissions) {
         return true;
       }
     }
+
   } catch (error) {
     console.log(error);
   }
@@ -151,14 +166,18 @@ async function checkUserWithBackend(user) {
 }
 
 async function handleRegistration(name, email, password, permissions) {
-  if (localStorage.getItem("current_user")) {
+  if(localStorage.getItem("current_user")) {
     alert("Log out to create a new user!");
     document.getElementById("registerModal").style.display = "none";
     document.getElementById("loginModal").style.display = "none";
     return;
   }
-
-  const requestBody = { name, email, password, permissions };
+  const requestBody = {
+    name: name,
+    email: email,
+    password: password,
+    permissions: permissions
+  }
 
   let response = await fetch('/user/register', {
     method: 'POST',
@@ -167,11 +186,12 @@ async function handleRegistration(name, email, password, permissions) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(requestBody)
-  });
+  })
 
   if (response.ok) {
     alert("Registered Successfully");
     document.getElementById("registerModal").style.display = "none";
+
     const userData = await response.json();
     localStorage.setItem("current_user", JSON.stringify(userData));
     window.location.reload();
@@ -183,8 +203,9 @@ async function handleRegistration(name, email, password, permissions) {
 
 async function initializeHeaderModals() {
   const savedUserString = localStorage.getItem("current_user");
+  let user;
   if (savedUserString) {
-    const user = JSON.parse(savedUserString);
+    user = JSON.parse(savedUserString);
     userExists = await checkUserWithBackend(user);
     if (!userExists) {
       localStorage.removeItem("current_user");
@@ -194,50 +215,64 @@ async function initializeHeaderModals() {
 
   checkAuthStatus();
 
-  const loginModal    = document.getElementById("loginModal");
+  const loginModal = document.getElementById("loginModal");
   const registerModal = document.getElementById("registerModal");
-  const loginBtn      = document.getElementById("loginBtn");
-  const logoutBtn     = document.getElementById("logoutBtn");
-  const registerBtn   = document.getElementById("registerBtn");
-  const closeLogin    = document.getElementById("closeLogin");
+
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const switchToLoginBtn = document.getElementById("switchToLogin");
+  const registerBtn = document.getElementById("registerBtn");
+
+  const closeLogin = document.getElementById("closeLogin");
   const closeRegister = document.getElementById("closeRegister");
 
-  loginBtn.onclick = function () { loginModal.style.display = "block"; };
-
-  switchToLogin.onclick = function () {
-    loginModal.style.display    = "block";
-    registerModal.style.display = "none";
+  loginBtn.onclick = function() {
+    loginModal.style.display = "block";
   };
 
-  logoutBtn.onclick = function () {
+  switchToLogin.onclick = function() {
+    loginModal.style.display = "block";
+    registerModal.style.display = "none";
+  }
+
+  logoutBtn.onclick = function() {
     localStorage.clear();
     window.location.href = "index.html";
-  };
+  }
 
-  registerBtn.onclick = function () {
-    loginModal.style.display    = "none";
+  registerBtn.onclick = function() {
+    loginModal.style.display = "none";
     registerModal.style.display = "block";
   };
 
-  closeLogin.onclick    = function () { loginModal.style.display = "none"; };
-  closeRegister.onclick = function () { registerModal.style.display = "none"; };
-
-  window.onclick = function (event) {
-    if (event.target === loginModal)    loginModal.style.display = "none";
-    if (event.target === registerModal) registerModal.style.display = "none";
+  closeLogin.onclick = function() {
+    loginModal.style.display = "none";
   };
 
-  const userDropdownBtn  = document.getElementById("userDropdownBtn");
+  closeRegister.onclick = function() {
+    registerModal.style.display = "none";
+  };
+
+  window.onclick = function(event) {
+    if (event.target === loginModal) {
+      loginModal.style.display = "none";
+    }
+    if (event.target === registerModal) {
+      registerModal.style.display = "none";
+    }
+  };
+
+  const userDropdownBtn = document.getElementById("userDropdownBtn");
   const userDropdownMenu = document.getElementById("userDropdownMenu");
 
   if (userDropdownBtn && userDropdownMenu) {
-    userDropdownBtn.onclick = function (event) {
+    userDropdownBtn.onclick = function(event) {
       event.stopPropagation();
       userDropdownMenu.classList.toggle("show-dropdown");
     };
   }
 
-  window.addEventListener('click', function (event) {
+  window.addEventListener('click', function(event) {
     if (userDropdownMenu && userDropdownMenu.classList.contains("show-dropdown")) {
       if (!event.target.closest('#loggedInState')) {
         userDropdownMenu.classList.remove("show-dropdown");
@@ -245,18 +280,22 @@ async function initializeHeaderModals() {
     }
   });
 
-  const registerForm = document.getElementById("register-form");
-  registerForm.addEventListener("submit", async function (event) {
+  const registerForm = document.getElementById("register-form")
+  registerForm.addEventListener("submit", async function(event) {
     event.preventDefault();
-    const formData        = new FormData(event.target);
-    const fullName        = formData.get('fullname');
-    const email           = formData.get('email');
-    const password        = formData.get('password');
+
+    const formData = new FormData(event.target);
+    const fullName = formData.get('fullname');
+    const email = formData.get('email');
+    const password = formData.get('password');
     const confirmPassword = formData.get('confirm_password');
-    if (password !== confirmPassword) {
+    const permissions = "CUSTOMER";
+
+    if(password !== confirmPassword) {
       alert("Passwords don't match");
       return;
     }
+
     handleRegistration(fullName, email, password, "CUSTOMER");
   });
 
@@ -320,7 +359,7 @@ async function initializeHeaderModals() {
           setTimeout(() => {
             callWaiterBtn2.textContent = "Call Waiter";
             callWaiterBtn2.disabled    = false;
-          }, 30000);
+          }, 5000);
         } else if (res.status === 404) {
           callWaiterError.textContent   = "Table not found. Please check your number.";
           callWaiterError.style.display = "block";
@@ -345,23 +384,26 @@ async function initializeHeaderModals() {
   }
 
   const loginForm = document.getElementById("login-form");
-  loginForm.addEventListener("submit", async function (event) {
+  loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
+
     const formData = new FormData(event.target);
-    const email    = formData.get("email");
+    const email = formData.get("email");
     const password = formData.get("password");
+
     handleLogin(email, password);
   });
 }
 
 async function loadHeader() {
-  const response   = await fetch('../header.html');
+  const response = await fetch('../header.html');
   const htmlString = await response.text();
+
   document.getElementById('header-placeholder').innerHTML = htmlString;
 
   initializeHeaderModals();
 
-  if (typeof basketInit === "function") {
+  if (typeof basketInit === "function"){
     basketInit();
   }
 

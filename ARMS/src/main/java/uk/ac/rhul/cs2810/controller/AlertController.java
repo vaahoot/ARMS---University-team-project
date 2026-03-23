@@ -1,9 +1,8 @@
 package uk.ac.rhul.cs2810.controller;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Optional;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -52,8 +51,63 @@ public class AlertController {
   }
 
   /**
-   * Creates a CALL_WAITER alert for a given table.
-   * Called when a customer requests assistance from the menu page.
+   * Method to call setResolved for an alert by its id.
+   *
+   * @param id alertId of the alert to resolve.
+   * @return ok response
+   */
+  @PostMapping("/{id}/resolve")
+  public ResponseEntity<?> resolveAlert(@PathVariable Long id) {
+
+    Optional<Alert> optionalAlert = alertRepo.findById(id);
+
+    if (optionalAlert.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+
+    Alert alert = optionalAlert.get();
+
+    // testing only
+    // System.out.println("BEFORE: " + alert.getStatus());
+
+    alert.setResolved();
+
+    // testing only
+    // System.out.println("AFTER: " + alert.getStatus());
+
+    alertRepo.save(alert);
+
+
+
+    return ResponseEntity.ok(alert);
+  }
+
+  /**
+   * Method to call setReopen for an alert by its id.
+   *
+   * @param id Alert id.
+   * @return ok response.
+   */
+  @PostMapping("/{id}/reopen")
+  public ResponseEntity<?> reopenAlert(@PathVariable Long id) {
+
+    Optional<Alert> optionalAlert = alertRepo.findById(id);
+
+    if (optionalAlert.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+
+    Alert alert = optionalAlert.get();
+
+    alert.setPending();
+    alertRepo.save(alert);
+
+    return ResponseEntity.ok(alert);
+  }
+
+  /**
+   * Creates a CALL_WAITER alert for a given table. Called when a customer requests assistance from
+   * the menu page.
    *
    * @param tableId the table requesting the waiter
    * @return 200 OK with the saved Alert, or 404 if table not found
@@ -64,34 +118,6 @@ public class AlertController {
         .map(table -> {
           Alert alert = new Alert(AlertType.CALL_WAITER, table);
           alert.setTime(LocalDateTime.now());
-          return ResponseEntity.ok(alertRepo.save(alert));
-        })
-        .orElse(ResponseEntity.notFound().build());
-  }
-
-  /**
-   * Returns all unresolved alerts ordered oldest first.
-   * Polled by the waiter dashboard every 15 seconds.
-   *
-   * @return list of unresolved Alert entities
-   */
-  @GetMapping("/pending")
-  public List<Alert> getPendingAlerts() {
-    return alertRepo.findByResolvedFalseOrderByTimeAsc();
-  }
-
-  /**
-   * Marks an alert as resolved.
-   *
-   * @param alertId the ID of the alert to resolve
-   * @return 200 OK, or 404 if not found
-   */
-  @PutMapping("/{alertId}/resolve")
-  public ResponseEntity<?> resolveAlert(@PathVariable long alertId) {
-    return alertRepo.findById(alertId)
-        .map(alert -> {
-          alert.setResolved(true);
-          alert.setStatus("Resolved");
           return ResponseEntity.ok(alertRepo.save(alert));
         })
         .orElse(ResponseEntity.notFound().build());
