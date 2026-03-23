@@ -16,11 +16,11 @@
       <a href="admin.html">
         <button class="nav-button" id="adminPanel">Admin</button>
       </a>
-      <a href="manager.html">
+      <a href="manager-dashboard.html">
         <button class="nav-button" id="managerPanel">Manager</button>
       </a>
       <a href="waiter.html">
-        <button class="nav-button" id="waiterPanel">Control</button>
+        <button class="nav-button" id="waiterPanel">Waiter</button>
       </a>
       <a href="waiteroverview.html">
         <button class="nav-button" id="waiterOverview">Overview</button>
@@ -34,14 +34,18 @@
 
       <button id="userDropdownBtn" class="dropdown-toggle">
         <span id="userNameDisplay"></span>
-        <span class="chevron">▼</span> </button>
+        <span class="chevron">▼</span>
+      </button>
 
       <div id="userDropdownMenu" class="dropdown-menu">
-        <a href="manager.html">
+        <a href="admin.html">
+          <div class="dropdown-item" id="adminDropdown">Admin</div>
+        </a>
+        <a href="manager-dashboard.html">
           <div class="dropdown-item" id="managerDropdown">Manager</div>
         </a>
         <a href="waiter.html">
-          <div class="dropdown-item" id="controlDropdown">Control</div>
+          <div class="dropdown-item" id="waiterDropdown">Waiter</div>
         </a>
         <a href="waiteroverview.html">
           <div class="dropdown-item" id="overviewDropdown">Overview</div>
@@ -49,6 +53,13 @@
         <a href="kconfirmorder.html">
           <div class="dropdown-item" id="kitchenDropdown">Kitchen</div>
         </a>
+        <a href="menu.html">
+          <div class="dropdown-item" id="menuDropdown">Menu</div>
+        </a>
+        <a href="orderprogressc.html">
+          <div class="dropdown-item" id="orderProgressDropdown">Track Order</div>
+        </a>
+        <button id="loginDropdown" class="dropdown-item">Login</button>
         <button id="logoutBtn" class="dropdown-item">Log Out</button>
       </div>
 
