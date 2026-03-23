@@ -71,8 +71,8 @@ public class OrderItemId implements Serializable {
       return false;
     }
     OrderItemId that = (OrderItemId) o;
-    return this.orderId == that.orderId && this.itemId == that.itemId
-        && Objects.equals(this.getItemName(), that.getItemName());
+    return (this.orderId == that.orderId && this.itemId == that.itemId)
+        && (Objects.equals(this.getItemName(), that.getItemName()));
   }
 
   @Override
