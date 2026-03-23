@@ -187,6 +187,7 @@ async function placeOrder(){
 
         const order = await res.json();
         localStorage.setItem("order", JSON.stringify(order));
+        localStorage.removeItem(`alert_sent_${order.id}`);
         const orderId = order.id;
         for (item of checkoutBasketData){   
           const itemName = item.name;
