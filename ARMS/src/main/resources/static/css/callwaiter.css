@@ -1,0 +1,31 @@
+#alertTypeSelector {
+  display: none;
+  margin-bottom: 16px;
+}
+
+.alert-type-label {
+  margin-bottom: 12px;
+}
+
+.alert-type-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+#alertTypeCall {
+  background: #3498db;
+}
+
+#alertTypeEmergency {
+  background: orange;
+}
+
+.customer-text {
+  margin-bottom: 16px;
+}
+
+#callWaiterError {
+  color: #c0392b;
+  display: none;
+}
