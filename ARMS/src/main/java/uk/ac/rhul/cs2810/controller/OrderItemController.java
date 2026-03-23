@@ -45,11 +45,11 @@ public class OrderItemController {
    * @param itemId id of the MenuItem
    * @return Orderitem repoistory with an updated note
    */
-  @PostMapping("/{orderId}/{itemId}/setNote/{note}")
+  @PostMapping("/{orderId}/{itemId}/{itemName}/setNote/{note}")
   public OrderItem addNote(@PathVariable String note, @PathVariable long orderId,
-      @PathVariable long itemId) {
+      @PathVariable long itemId, @PathVariable String itemName) {
 
-    OrderItemId id = new OrderItemId(orderId, itemId);
+    OrderItemId id = new OrderItemId(orderId, itemId, itemName);
 
     OrderItem orderItem =
         orderItemRepo.findById(id).orElseThrow(() -> new RuntimeException("orderItem not found"));
@@ -57,7 +57,7 @@ public class OrderItemController {
     if (orderItem.getNotes().equals("none")) {
       orderItem.setNotes(note);
     } else {
-      orderItem.setNotes(orderItem.getNotes() + note);
+      orderItem.setNotes(orderItem.getNotes() + ", " + note);
     }
 
     return orderItemRepo.save(orderItem);

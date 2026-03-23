@@ -99,7 +99,7 @@ function loadCheckout() {
   } else {
     checkoutBasketData = [];
   }
-
+  console.log(checkoutBasketData);  
 }
 
 function renderCheckoutItems(){
@@ -189,8 +189,9 @@ async function placeOrder(){
         localStorage.setItem("order", JSON.stringify(order));
         const orderId = order.id;
         for (item of checkoutBasketData){   
-            await addToOrderServer(orderId,item.id,item.quantity);
-            }
+          const itemName = item.name;
+          await addToOrderServer(orderId,itemName,item.id,item.quantity);
+          }
         console.log("Order created: ", order);
         const redirectUrl = await generateCheckoutURL(orderId);
         console.log(redirectUrl);
@@ -254,13 +255,13 @@ async function getOverallMenuItemPrepTime(itemData){
     
 }
 
-async function addToOrderServer(orderId,itemId,quantity){
+async function addToOrderServer(orderId,itemName,itemId,quantity){
   if (!orderId || !itemId){
     console.error("No order ID available.");
     return;
   }
 
-  await fetch(`/order/${orderId}/addItem/${itemId}/${quantity}`, {
+  await fetch(`/order/${orderId}/${itemName}/addItem/${itemId}/${quantity}`, {
       method: "PUT"
   })
   .then(response => {

@@ -222,8 +222,8 @@ async function saveChanges(itemId){
       const id = parseInt(element.dataset.id);
       
       const quantity = parseInt(element.querySelector('.ingredient-quantity').textContent);
-      if (quantity > 0){
-        ingredientQuantities.push(`${quantity} ${element.querySelector('.ingredient-name').textContent.split(':')[0]}`);
+      if (quantity < 0){
+        ingredientQuantities.push(`${quantity} ${element.querySelector('.ingredient-name').textContent.split(':')[0].trim()}`);
       }
     });
 
