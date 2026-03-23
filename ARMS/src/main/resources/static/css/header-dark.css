@@ -4,7 +4,10 @@
   font-family: 'PT Sans', sans-serif;
 }
 
-a:link, a:visited, a:hover, a:active {
+a:link,
+a:visited,
+a:hover,
+a:active {
   text-decoration: none;
 }
 
@@ -33,7 +36,7 @@ a:link, a:visited, a:hover, a:active {
   color: rgb(230, 230, 230);
 }
 
-.title-link{
+.title-link {
   text-decoration: none;
   color: inherit;
 }
@@ -65,55 +68,59 @@ a:link, a:visited, a:hover, a:active {
 }
 
 .dropdown-toggle {
-    background: transparent;
-    border: none;
-    color: #ffffff;
-    font-size: 1.2em;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 1.2em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
 }
 
 .dropdown-menu {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    margin-top: 10px;
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 10px;
 
-    background-color: rgba(20, 20, 20, 0.8);
-    backdrop-filter: blur(15px);
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  background-color: rgba(20, 20, 20, 0.8);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
 
-    width: 100%;
-    padding: 8px 0;
-    z-index: 9999;
+  width: 100%;
+  padding: 8px 0;
+  z-index: 9999;
 }
 
 .dropdown-item {
-    background: transparent;
-    border: none;
-    color: rgba(255, 255, 255, 0.85);
-    padding: 10px 20px;
-    text-align: left;
-    width: 100%;
-    cursor: pointer;
-    font-size: 15px;
-    transition: all 0.2s ease;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  padding: 10px 20px;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  font-size: 15px;
+  transition: all 0.2s ease;
 }
 
 .dropdown-item:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: #ef4444;
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
+#logoutBtn {
+  color: #ef4444;
+}
+
+
 .show-dropdown {
-    display: flex !important;
-    flex-direction: column;
+  display: flex !important;
+  flex-direction: column;
 }
 
 .additional-flexbox {

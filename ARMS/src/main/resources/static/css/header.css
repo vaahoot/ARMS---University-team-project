@@ -1,11 +1,13 @@
-
 * {
   margin: 0;
   padding: 0;
   font-family: 'PT Sans', sans-serif;
 }
 
-a:link, a:visited, a:hover, a:active {
+a:link,
+a:visited,
+a:hover,
+a:active {
   text-decoration: none;
 }
 
@@ -33,7 +35,7 @@ a:link, a:visited, a:hover, a:active {
   margin: 0;
 }
 
-.title-link{
+.title-link {
   text-decoration: none;
   color: inherit;
 }
@@ -45,7 +47,7 @@ a:link, a:visited, a:hover, a:active {
 }
 
 .header-flexbox-right {
-  width: 40%;
+  width: 60%;
   display: flex;
   align-items: center;
   justify-content: end;
@@ -69,58 +71,61 @@ a:link, a:visited, a:hover, a:active {
 }
 
 .dropdown-toggle {
-    background: transparent;
-    border: none;
-    color: #1f2937;
-    font-size: 1.2em;
-    font-weight: 500;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
+  background: transparent;
+  border: none;
+  color: #1f2937;
+  font-size: 1.2em;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
 }
 
 .dropdown-menu {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    margin-top: 10px;
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 10px;
 
-    background-color: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(15px);
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
 
-    width: 100%;
-    padding: 8px 0;
-    z-index: 9999;
+  width: 100%;
+  padding: 8px 0;
+  z-index: 9999;
 }
 
 .dropdown-item {
-    background: transparent;
-    border: none;
-    color: #4b5563;
-    padding: 10px 20px;
-    text-align: left;
-    width: 100%;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: 500;
-    transition: all 0.2s ease;
+  background: transparent;
+  border: none;
+  color: #4b5563;
+  padding: 10px 20px;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
 
 .dropdown-item:hover {
-    background-color: rgba(0, 0, 0, 0.04);
-    color: #ef4444;
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+#logoutBtn {
+  color: #ef4444;
 }
 
 /* The toggle class for JavaScript */
 .show-dropdown {
-    display: flex !important;
-    flex-direction: column;
+  display: flex !important;
+  flex-direction: column;
 }
 
 /**Alert Button**/
