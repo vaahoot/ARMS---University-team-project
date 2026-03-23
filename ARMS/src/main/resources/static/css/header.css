@@ -47,7 +47,7 @@ a:active {
 }
 
 .header-flexbox-right {
-  width: 60%;
+  width: 70%;
   display: flex;
   align-items: center;
   justify-content: end;
@@ -79,6 +79,7 @@ a:active {
   cursor: pointer;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 8px 12px;
 }
@@ -120,6 +121,12 @@ a:active {
 
 #logoutBtn {
   color: #ef4444;
+  font-weight: 600;
+}
+
+#loginDropdown {
+  color: #4CAF50;
+  font-weight: 600;
 }
 
 /* The toggle class for JavaScript */
@@ -143,9 +150,14 @@ a:active {
 }
 
 .nav-button {
-  font-size: 1.3em;
-  font-weight: 600;
-  text-align: center;
+  padding: 12px, 20px;
+  min-width: 80px;
+  justify-content: center;
+  align-items: center;
+
+  white-space: nowrap;
+  font-size: 1.2em;
+  font-weight: 550;
   text-decoration: none;
   color: rgb(5, 5, 5);
   padding: 8px 15px;
