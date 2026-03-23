@@ -122,4 +122,20 @@ public class AlertController {
         })
         .orElse(ResponseEntity.notFound().build());
   }
+
+  /**
+   * Creates a EMERGENCY alert for a given table. Can be called only by a Waiter or above when they
+   * need to alert other waiters of an emergency.
+   *
+   * @param tableId the table requesting the waiter
+   * @return 200 OK with the saved Alert, or 404 if table not found
+   */
+  @PostMapping("/{tableId}/emergency")
+  public ResponseEntity<?> callEmergency(@PathVariable long tableId) {
+    return tableRepo.findById(tableId).map(table -> {
+      Alert alert = new Alert(AlertType.EMERGENCY, table);
+      alert.setTime(LocalDateTime.now());
+      return ResponseEntity.ok(alertRepo.save(alert));
+    }).orElse(ResponseEntity.notFound().build());
+  }
 }
