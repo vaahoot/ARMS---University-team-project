@@ -64,10 +64,12 @@ public class OrderItemId implements Serializable {
 
   @Override
   public boolean equals(Object o) {
-    if (this == o)
+    if (this == o) {
       return true;
-    if (!(o instanceof OrderItemId))
+    }
+    if (!(o instanceof OrderItemId)) {
       return false;
+    }
     OrderItemId that = (OrderItemId) o;
     return this.orderId == that.orderId && this.itemId == that.itemId
         && Objects.equals(this.getItemName(), that.getItemName());

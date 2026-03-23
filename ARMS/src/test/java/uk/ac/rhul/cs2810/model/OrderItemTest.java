@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 public class OrderItemTest {
   private Order order1;
   private MenuItem menuItem1;
-  
+
   @BeforeEach
   void setUp() {
     order1 = new Order();
@@ -45,7 +45,7 @@ public class OrderItemTest {
   public void idTest() {
     // Test 3
     OrderItem orderItem1 = new OrderItem();
-    OrderItemId id = new OrderItemId(1L, 1L);
+    OrderItemId id = new OrderItemId(1L, 1L, "test");
 
     orderItem1.setId(id);
 
