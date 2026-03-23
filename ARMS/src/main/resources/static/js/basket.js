@@ -279,7 +279,7 @@ function removeFromBasket(item, quantity){
     itemToFind.quantity -= quantity;
 
     if(itemToFind.quantity <= 0){
-        basketData = basketData.filter(items => items.id !== item.id && items.name == item.name);
+        basketData = basketData.filter(items => !(items.id == itemToFind.id && items.name == itemToFind.name));
     }
 
     saveBasket();
