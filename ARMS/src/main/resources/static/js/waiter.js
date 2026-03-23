@@ -1,11 +1,11 @@
 async function checkWaiterPermissions() {
   const savedUserString = localStorage.getItem("current_user");
-  const controlPanel   = document.getElementById("controlPanel");
-  const basketIcon     = document.getElementById("basketIcon");
+  const waiterPanel = document.getElementById("waiterPanel");
+  const basketIcon = document.getElementById("basketIcon");
   const basketDropdown = document.getElementById("dropdown");
-  basketIcon.style.display     = "none";
+  basketIcon.style.display = "none";
   basketDropdown.style.display = "none";
-  controlPanel.style.display   = "none";
+  waiterPanel.style.display = "none";
   const accessDeniedText = "<h2>Log in with a staff account to access this page. <a href='index.html'>Back to homepage</a></h2>";
 
   if (savedUserString) {
@@ -23,27 +23,27 @@ async function checkWaiterPermissions() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", async function () {
+document.addEventListener("DOMContentLoaded", async function() {
   const ENDPOINT = "/menuItems";
   let menuItemsCache = [];
 
   // ── Menu availability ──────────────────────────────────────────────────────
 
   async function loadWaiterMenu() {
-    const response  = await fetch(ENDPOINT);
-    const data      = await response.json();
+    const response = await fetch(ENDPOINT);
+    const data = await response.json();
     const menuItems = data._embedded.menuItems;
-    menuItemsCache  = menuItems;
+    menuItemsCache = menuItems;
 
     const starter = document.getElementById('starters-container');
-    const main    = document.getElementById('mains-container');
+    const main = document.getElementById('mains-container');
     const dessert = document.getElementById('desserts-container');
-    const drink   = document.getElementById('drinks-container');
+    const drink = document.getElementById('drinks-container');
 
     starter.innerHTML = '';
-    main.innerHTML    = '';
+    main.innerHTML = '';
     dessert.innerHTML = '';
-    drink.innerHTML   = '';
+    drink.innerHTML = '';
 
     menuItems.forEach(item => {
       const itemHTML = `
@@ -65,14 +65,14 @@ document.addEventListener("DOMContentLoaded", async function () {
       `;
       switch (item.category.toLowerCase()) {
         case 'starter': starter.innerHTML += itemHTML; break;
-        case 'main':    main.innerHTML    += itemHTML; break;
+        case 'main': main.innerHTML += itemHTML; break;
         case 'dessert': dessert.innerHTML += itemHTML; break;
-        case 'drink':   drink.innerHTML   += itemHTML; break;
+        case 'drink': drink.innerHTML += itemHTML; break;
       }
     });
   }
 
-  window.handleToggle = function (id, status) {
+  window.handleToggle = function(id, status) {
     const item = menuItemsCache.find(i => i.id === id);
     if (item) item.available = status;
   };
