@@ -14,14 +14,13 @@ public class MenuItemTest {
 
   @BeforeEach
   void setUp() {
-    item = new MenuItem(
-        1l,         // ID
-        "Soup",     // Name
-        "Main",     // Category
-        1000,       // Calories
-        10.99,      // Price
-        3.99,       // Cost
-        20          // Preparation Time in minutes
+    item = new MenuItem(1l, // ID
+        "Soup", // Name
+        "Main", // Category
+        1000, // Calories
+        10.99, // Price
+        3.99, // Cost
+        20 // Preparation Time in minutes
     );
 
     allergen = new Allergen(1l, "wheat");
@@ -45,16 +44,16 @@ public class MenuItemTest {
   }
 
   // Need Ingredients table to exist.
-  //@Test
-  //void addIngredientTest() {
-  //  String ingredient1 = "Potatos";
-  //  String ingredient2 = "Onions";
+  // @Test
+  // void addIngredientTest() {
+  // String ingredient1 = "Potatos";
+  // String ingredient2 = "Onions";
 
-  //  item.addIngredient(ingredient1);
-  //  item.addIngredient(ingredient2);
+  // item.addIngredient(ingredient1);
+  // item.addIngredient(ingredient2);
 
-  //  assertEquals(2, item.getIngredients().size());
-  //}
+  // assertEquals(2, item.getIngredients().size());
+  // }
 
   @Test
   void addAllergenTest() {
@@ -69,9 +68,7 @@ public class MenuItemTest {
     item.addAllergen(allergen);
     item.addDietaryTag(tag);
 
-    String expected = "Calories: 1000\n" +
-                      "Allergens: wheat\n" +
-                      "Dietary Tags: no gluten";
+    String expected = "Calories: 1000\n" + "Allergens: wheat\n" + "Dietary Tags: no gluten";
 
     assertEquals(expected, item.getNutritionalInfo());
   }
@@ -141,5 +138,21 @@ public class MenuItemTest {
     assertEquals(50, testItem.getCost());
     assertEquals(false, testItem.isAvailable());
     assertEquals(100, testItem.getPrepTime());
+  }
+
+  @Test
+  void ingredientsTest() {
+    MenuItem testItem = new MenuItem();
+
+    Ingredient ingredient = new Ingredient(1L, "beans", "unit", 10, 20.0f, false);
+
+    testItem.addIngredient(ingredient, 1);
+    assertEquals((ingredient), testItem.getIngredients().get(0));
+
+    testItem.addIngredient(ingredient, 2);
+    assertEquals(3, testItem.getIngredients().get(0).getQuantity());
+
+    testItem.setIngredients(null);
+    assertEquals(null, testItem.getIngredients());
   }
 }

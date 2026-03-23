@@ -35,10 +35,12 @@ public class OrderItemTest {
     orderItem1.setQuantity(6);
     orderItem1.setItem(menuItem1);
     orderItem1.setOrder(order1);
+    orderItem1.setNotes("this is a test");
 
     assertEquals(6, orderItem1.getQuantity());
     assertEquals(menuItem1, orderItem1.getItem());
     assertEquals(order1, orderItem1.getOrder());
+    assertEquals("this is a test", orderItem1.getNotes());
   }
 
   @Test
