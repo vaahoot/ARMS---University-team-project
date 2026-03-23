@@ -92,13 +92,26 @@
   <div class="modal-content">
     <span class="icon-close" id="closeCallWaiter">&times;</span>
     <div class="form-box">
-      <h2>Call Waiter</h2>
-      <p>Enter your table number and we'll send a waiter over.</p>
+      <h2 class="alert-type-heading">Call Waiter</h2>
+
+      <!-- Waiter-only alert type selector -->
+      <div id="alertTypeSelector">
+        <p class="alert-type-label">Select alert type:</p>
+        <div class="alert-type-buttons">
+          <button class="btn" id="alertTypeCall">Call Waiter</button>
+          <button class="btn" id="alertTypeEmergency">Emergency</button>
+        </div>
+      </div>
+
+      <div id="customerText">
+        <p class="customer-text">Enter your table number and we'll send a waiter over.</p>
+      </div>
+
       <div class="input-box">
-        <input type="number" id="callWaiterTableInput" min="1" placeholder=" " required>
+        <input type="number" id="callWaiterTableInput" min="1" required inputmode="numeric">
         <label>Table Number</label>
       </div>
-      <p id="callWaiterError" style="color:#c0392b;display:none;"></p>
+      <p id="callWaiterError"></p>
       <button class="btn" id="callWaiterSubmit">Call Waiter</button>
     </div>
   </div>
