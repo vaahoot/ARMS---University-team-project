@@ -78,7 +78,6 @@ async function markResolved(alert) {
     if (res.ok) {
 
       const updated = await res.json();
-      console.log("UPDATED ALERT:", updated);
       setTimeout(loadAlerts,300);
     } else {
       console.log("Failed:", res.status);
@@ -193,7 +192,6 @@ async function submitAssignWaiter() {
 
 function removeOtherAlerts(alerts, userId) {
   return alerts.filter(alert => {
-    console.log(alert);
     if (alert.type === "EMERGENCY") return true;
     if (alert.waiter?.id === userId) return true;
     return alert.waiterId === userId;
@@ -258,7 +256,6 @@ function renderResolvedAlerts() {
     const box = document.createElement("div");
     box.className = "alertBox resolved";
     box.dataset.alertId = alertId;
-    console.log(alert);
     box.innerHTML = `
       <h1>Table ${alert.tableId}</h1>
       <h3>${currentType}</h3>
