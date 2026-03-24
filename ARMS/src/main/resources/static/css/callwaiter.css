@@ -34,3 +34,7 @@
   color: #c0392b;
   display: none;
 }
+
+#alertTypeAssistance {
+  background: red;
+}

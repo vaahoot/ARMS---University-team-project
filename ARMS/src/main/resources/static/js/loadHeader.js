@@ -414,6 +414,20 @@ async function initializeHeaderModals() {
   const alertTypeSelector = document.getElementById("alertTypeSelector");
   const alertTypeCall = document.getElementById("alertTypeCall");
   const alertTypeEmergency = document.getElementById("alertTypeEmergency");
+  const closeAssignWaiter = document.getElementById("closeAssignWaiter");
+  const assignWaiterModal = document.getElementById("assignWaiterModal");
+  const alertTypeAssistance = document.getElementById("alertTypeAssistance");
+
+  if (closeAssignWaiter && assignWaiterModal) {
+    closeAssignWaiter.onclick = function () {
+      assignWaiterModal.style.display = "none";
+    };
+    window.addEventListener("click", function (event) {
+      if (event.target === assignWaiterModal) {
+        assignWaiterModal.style.display = "none";
+      }
+    });
+  }
 
   let selectedAlertType = "callWaiter"; // default
 
@@ -421,7 +435,10 @@ async function initializeHeaderModals() {
     selectedAlertType = type;
     alertTypeCall.style.outline = type === "callWaiter" ? "3px solid white" : "none";
     alertTypeEmergency.style.outline = type === "emergency" ? "3px solid white" : "none";
-    callWaiterSubmit.textContent = type === "emergency" ? "Send Emergency" : "Call Waiter";
+    alertTypeAssistance.style.outline = type === "waiterAssistance" ? "3px solid white" : "none";
+    callWaiterSubmit.textContent =
+      type === "emergency" ? "Send Emergency" :
+        type === "waiterAssistance" ? "Request Waiter" : "Call Waiter";
   }
 
   if (callWaiterBtn2 && callWaiterModal) {
@@ -469,6 +486,10 @@ async function initializeHeaderModals() {
       }
     };
 
+
+    alertTypeAssistance.onclick = function () {
+      setAlertType("waiterAssistance");
+    };
     alertTypeCall.onclick = function () {
       setAlertType("callWaiter");
     };
@@ -492,9 +513,11 @@ async function initializeHeaderModals() {
       callWaiterSubmit.textContent = "Sending...";
       callWaiterError.style.display = "none";
 
-      const endpoint = selectedAlertType === "emergency"
-        ? `/alert/${tableId}/emergency`
-        : `/alert/${tableId}/callWaiter`;
+      const userId = user?.id;
+      const endpoint =
+        selectedAlertType === "emergency" ? `/alert/${tableId}/emergency` :
+          selectedAlertType === "waiterAssistance" ? `/alert/${tableId}/waiterAssistance/${userId}` :
+            `/alert/${tableId}/callWaiter`;
 
       try {
         const res = await fetch(endpoint, {method: "POST"});
