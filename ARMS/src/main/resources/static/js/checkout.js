@@ -337,8 +337,8 @@ async function editItem(itemId, itemName){
     const res = await fetch (`/menuItems/${itemId}/ingredients`);
     if (!res.ok) throw new Error("Failed to fetch ingredients.");
     const data = await res.json();
-    const allItems = data._embedded.ingredients;
-    const items = allItems.filter(item => item.isEditable === true);
+    const allOriginalItems = data._embedded.ingredients;
+    const items = allOriginalItems.filter(item => item.isEditable === true);
 
     for (const item of items){
       count ++;
@@ -372,7 +372,7 @@ async function editItem(itemId, itemName){
 
     document.querySelectorAll('.save-changes').forEach(a => {
       a.onclick = () => {
-      saveChanges(edittedItem, originalName);
+      saveChanges(edittedItem, originalName,allOriginalItems);
       };
     });
     console.log("ingredients shown!");
@@ -381,7 +381,7 @@ async function editItem(itemId, itemName){
   }
 }
 
-async function saveChanges(itemId, itemName){
+async function saveChanges(itemId, itemName,allOriginalItems){
   try{
     const originalItem = checkoutBasketData.find(item=> item.id == itemId && item.name == itemName);
     if (!originalItem){
@@ -415,6 +415,11 @@ async function saveChanges(itemId, itemName){
       prepTime: originalItem.prepTime,
       ingredients: ingredientQuantities
     };
+
+    if (JSON.stringify(ingredientQuantities) === JSON.stringify(allOriginalItems)){
+      console.log("No changes detected.");
+      return;
+    }
 
     removeFromCheckout(originalItem,1);
     addToCheckout(editedItem);

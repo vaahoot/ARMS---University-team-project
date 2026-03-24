@@ -169,8 +169,8 @@ async function editItem(itemId, itemName){
     const res = await fetch (`/menuItems/${itemId}/ingredients`);
     if (!res.ok) throw new Error("Failed to fetch ingredients.");
     const data = await res.json();
-    const allItems = data._embedded.ingredients;
-    const items = allItems.filter(item => item.isEditable === true);
+    const allOriginalItems = data._embedded.ingredients;
+    const items = allOriginalItems.filter(item => item.isEditable === true);
 
     for (const item of items){
       count ++;
@@ -204,7 +204,7 @@ async function editItem(itemId, itemName){
 
     document.querySelectorAll('.save-changes').forEach(a => {
       a.onclick = () => {
-      saveChanges(edittedItem, originalName);
+      saveChanges(edittedItem, originalName,allOriginalItems);
       };
     });
     console.log("ingredients shown!");
@@ -213,7 +213,7 @@ async function editItem(itemId, itemName){
   }
 }
 
-async function saveChanges(itemId, itemName){
+async function saveChanges(itemId, itemName,allOriginalItems){
   try{
     const originalItem = basketData.find(item=> item.id == itemId && item.name == itemName);
     if (!originalItem){
@@ -248,8 +248,17 @@ async function saveChanges(itemId, itemName){
       ingredients: ingredientQuantities
     };
 
+    const originalFormatted = allOriginalItems
+    .filter(item => item.isEditable)
+    .map(item => `${item.quantity} ${item.name}`);
+
+    if (JSON.stringify(ingredientQuantities) === JSON.stringify(originalFormatted)){
+      console.log("No changes detected.");
+      editedItem.name = editedItem.name.split("(Edited: ")[0];
+    }
     removeFromBasket(originalItem,1);
     addToCart(editedItem);
+
     document.getElementById("edit-outer").classList.add("hidden");
 
     console.log("Edited item saved to basket!");
@@ -267,6 +276,7 @@ function addToCart(item){
   } else {
     basketData.push({
       id: item.id,
+      ingredients: item.ingredients,
       name: item.name,
       price: item.price,
       quantity: 1,
