@@ -8,6 +8,7 @@ async function checkoutInit(){
     await setPrepTimes();
     await calculateETA();
     await paramCheck();
+    await setupDetailsOuter();
   } catch(err){
     console.error("Initialisation failed: ", err);
   }
@@ -117,10 +118,34 @@ function renderCheckoutItems(){
       <span>£${item.price.toFixed(2)} each</span>
       <p></p> 
       <div class = "basket-flexbox">
+        <a class = "optionButton" onclick ="editItem(${item.id})">Edit</a>
+         |
+        <a class = "details-button" data-id ="${item.id}" data-name="${item.name}"> Details </a>
+         |
         <a class="prep-time"> Prep Time: <span class = "time"> 0</span>mins </a>
       </div>
     </div>`);
   checkoutContainer.innerHTML = htmlItems.join("");
+
+  //insert edit and details stuff here
+
+  document.querySelectorAll(".details-button").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const id = btn.dataset.id;
+    const name = btn.dataset.name;
+
+    const response = await fetch(`/menuItem/${id}/nutrition`);
+    if (!response.ok) {
+      alert("Could not fetch item details");
+      return;
+    }
+    const info = await response.text();
+
+    document.getElementById("details-title").textContent = name;
+    document.getElementById("details-content").textContent = info;
+    document.getElementById("details-outer").classList.remove("hidden");
+  })
+})
 
 }
 
@@ -269,5 +294,17 @@ async function addToOrderServer(orderId,itemName,itemId,quantity){
       }
   });
 
+}
+
+function setupDetailsOuter() {
+  document.getElementById("close-details").addEventListener("click", () => {
+    document.getElementById("details-outer").classList.add("hidden");
+  });
+  document.getElementById("details-outer").addEventListener("click", () => {
+    document.getElementById("details-outer").classList.add("hidden");
+  });
+  document.getElementById("details-box").addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
 }
 
