@@ -1,7 +1,7 @@
 /* commit marker */
 
 const REFRESH_MS = 3000;
-const USE_TEST_DATA = false; 
+const USE_TEST_DATA = true; 
 
 let orderData = {};
 let progress;
@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadOrder();
 
     // waiting time update
+    setInterval(loadOrder, REFRESH_MS);
     setInterval(updateWaitingTimeUI, 1000);
 });
 
@@ -34,7 +35,7 @@ async function loadOrder() {
                 { item: { name: "Orange Juice" } }
             ],
             orderTime: new Date(Date.now() - 14.5 * 60000).toISOString(),
-            status: "RECEIVED"
+            status: "PENDING"   // changed to match backend enum
         };
 
     } else {
@@ -148,14 +149,32 @@ function updateProgress(step) {
 //status 
 
 function mapStatus(status) {
+
+    if (status === "CANCELLED") {
+        showCancelled();
+        return 0;
+    }
+
     switch (status) {
-        case "ORDER RECEIVED": return 0;
-        case "PREPARING": return 1;
-        case "COOKING": return 2;
+        case "PENDING": return 0;
+        case "SENT": return 1;
+        case "PREPARING": return 2;
         case "READY": return 3;
-        case "SERVED": return 4;
+        case "DELIVERED": return 4;
         default: return 0;
     }
+}
+
+// CANCELLED UI
+function showCancelled() {
+
+    progress.style.width = '0%';
+
+    steps.forEach(s => {
+        s.classList.remove('active', 'completed');
+    });
+
+    document.getElementById('orderNumber').innerText = "Order Cancelled";
 }
 
 //test simulation to make sure ui working good
@@ -169,16 +188,16 @@ function simulateProgress() {
         const now = new Date();
         const minutes = (now - startTime) / 60000;
 
-        let newStatus = "RECEIVED";
+        let newStatus = "PENDING";
 
         if (minutes >= 15) {
-            newStatus = "READY";
-        } else if (minutes >= 12) {
-            newStatus = "READY";
+            newStatus = "DELIVERED";
         } else if (minutes >= 7) {
-            newStatus = "COOKING";
+            newStatus = "READY";
         } else if (minutes >= 3) {
             newStatus = "PREPARING";
+        } else if (minutes >= 1) {
+            newStatus = "SENT";
         }
 
         if (orderData.status !== newStatus) {
