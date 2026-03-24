@@ -90,6 +90,10 @@ public class Alert {
     }
   }
 
+  public void setWaiter(Waiter waiter) {
+    this.waiter = waiter;
+  }
+
   /**
    * Method to return the WaiterId from the table link.
    *

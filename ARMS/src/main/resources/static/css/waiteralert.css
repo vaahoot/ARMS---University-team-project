@@ -305,3 +305,9 @@ button.reopen-btn {
   max-height: 160px;
   opacity: 1;
 }
+
+button.assign-btn {
+  background: #3498db;
+  color: white;
+  margin-top: 5px;
+}

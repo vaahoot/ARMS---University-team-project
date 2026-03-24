@@ -63,7 +63,7 @@ INSERT INTO users (name, email, password_hash, permissions) VALUES
 
 INSERT INTO staff (user_id, is_working) VALUES
   (1, true),
-  (2, false),
+  (2, true),
   (3, true),
   (4, false),
   (7, true),
