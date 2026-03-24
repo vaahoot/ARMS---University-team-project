@@ -16,6 +16,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     // waiting time update
     setInterval(loadOrder, REFRESH_MS);
     setInterval(updateWaitingTimeUI, 1000);
+
+    // ensure simulate runs only once
+    if (USE_TEST_DATA) {
+        simulateProgress();
+    }
 });
 
 //fetch backend/test data
@@ -26,6 +31,11 @@ async function loadOrder() {
 
         console.log("Using TEST DATA");
 
+        // FIX: keep orderTime ثابت (not resetting every 3s)
+        if (!window.fixedOrderTime) {
+            window.fixedOrderTime = new Date(Date.now() - 14.5 * 60000).toISOString();
+        }
+
         orderData = {
             id: 112,
             customer: { name: "Justin Time" },
@@ -34,8 +44,8 @@ async function loadOrder() {
                 { item: { name: "Wings" } },
                 { item: { name: "Orange Juice" } }
             ],
-            orderTime: new Date(Date.now() - 14.5 * 60000).toISOString(),
-            status: "PENDING"   // changed to match backend enum
+            orderTime: window.fixedOrderTime,
+            status: "PENDING"
         };
 
     } else {
@@ -47,7 +57,13 @@ async function loadOrder() {
 
             const data = await res.json();
 
+            // FIX: keep orderTime ثابت
+            if (!window.fixedOrderTime) {
+                window.fixedOrderTime = data.orderTime || data.timePlaced;
+            }
+
             orderData = data;
+            orderData.orderTime = window.fixedOrderTime;
 
         } catch (err) {
             console.error("Backend error:", err);
@@ -56,11 +72,6 @@ async function loadOrder() {
     }
 
     updateUI();
-
-    // only simulate in test mode
-    if (USE_TEST_DATA) {
-        simulateProgress();
-    }
 }
 
 //ui update
@@ -90,8 +101,12 @@ function updateUI() {
             .map(i => i.item?.name)
             .join(' ,  ')}`;
 
-    document.getElementById('timePlaced').innerText =
-        `Time Placed: ${formattedTime}`;
+    // FIX: only set once
+    const timePlacedEl = document.getElementById('timePlaced');
+    if (!timePlacedEl.dataset.set) {
+        timePlacedEl.innerText = `Time Placed: ${formattedTime}`;
+        timePlacedEl.dataset.set = "true";
+    }
 
     updateProgress(mapStatus(orderData.status));
     updateWaitingTimeUI();
@@ -104,7 +119,12 @@ function calculateWaitingTime(orderTime) {
     const start = new Date(orderTime);
     if (isNaN(start)) return 0;
 
-    return Math.floor((now - start) / 60000);
+    const diff = (now - start) / 1000; // seconds
+
+    const minutes = Math.floor(diff / 60);
+    const seconds = Math.floor(diff % 60);
+
+    return `${minutes}m ${seconds}s`;
 }
 
 function updateWaitingTimeUI() {
@@ -115,8 +135,9 @@ function updateWaitingTimeUI() {
     const waitingTime = calculateWaitingTime(time);
 
     const element = document.getElementById("waitingTime");
+    if (!element) return;
 
-    element.innerText = "Waiting Time: " + waitingTime + " minutes";
+    element.innerText = "Waiting Time: " + waitingTime + " seconds";
 
     if (waitingTime >= 15) {
         element.style.color = "red";
@@ -129,6 +150,8 @@ function updateWaitingTimeUI() {
 //progress
 
 function updateProgress(step) {
+
+    if (step === -1) return; // FIX: stop when cancelled
 
     steps.forEach((s, index) => {
 
@@ -152,7 +175,7 @@ function mapStatus(status) {
 
     if (status === "CANCELLED") {
         showCancelled();
-        return 0;
+        return -1; // FIX
     }
 
     switch (status) {
