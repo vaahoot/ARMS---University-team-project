@@ -20,6 +20,7 @@ public class Ingredient {
   private String unit;
   private int quantity;
   private float stockQuantity;
+  private double pricePerUnit;
   private boolean isAllergen;
 
   /**
@@ -36,11 +37,12 @@ public class Ingredient {
    * @param stockQuantity float value of its overall quantity
    * @param isAllergen boolean to determine if its an allergen
    */
-  public Ingredient(Long id, String name, String unit, int quantity, float stockQuantity,
-      boolean isAllergen) {
+  public Ingredient(Long id, String name, String unit, int quantity, double pricePerUnit,
+      float stockQuantity, boolean isAllergen) {
     this.id = id;
     this.name = name;
     this.unit = unit;
+    this.pricePerUnit = pricePerUnit;
     this.stockQuantity = stockQuantity;
     this.quantity = quantity;
     this.isAllergen = isAllergen;
@@ -142,6 +144,14 @@ public class Ingredient {
 
   public void setQuantity(int quantity) {
     this.quantity = quantity;
+  }
+
+  public double getPricePerUnit() {
+    return pricePerUnit;
+  }
+
+  public void setPricePerUnit(double pricePerUnit) {
+    this.pricePerUnit = pricePerUnit;
   }
 
 

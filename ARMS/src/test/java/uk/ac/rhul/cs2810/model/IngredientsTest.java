@@ -10,7 +10,7 @@ public class IngredientsTest {
 
   @Test
   void constructorTest() {
-    Ingredient ingredient = new Ingredient(1L, "test", "unit", 20, 50.0f, true);
+    Ingredient ingredient = new Ingredient(1L, "test", "unit", 20, 2.20d, 50.0f, true);
 
     assertEquals(1L, ingredient.getId());
     assertEquals("test", ingredient.getName());
@@ -18,6 +18,7 @@ public class IngredientsTest {
     assertEquals(20, ingredient.getQuantity());
     assertEquals(50.0f, ingredient.getStockQuantity());
     assertEquals(true, ingredient.getIsAllergen());
+    assertEquals(2.20d, ingredient.getPricePerUnit());
 
   }
 
@@ -31,6 +32,7 @@ public class IngredientsTest {
     ingredient2.setQuantity(20);
     ingredient2.setStockQuantity(50.0f);
     ingredient2.setIsAllergen(true);
+    ingredient2.setPricePerUnit(1.20d);
 
     assertEquals(1L, ingredient2.getId());
     assertEquals("test", ingredient2.getName());
@@ -38,5 +40,6 @@ public class IngredientsTest {
     assertEquals(20, ingredient2.getQuantity());
     assertEquals(50.0f, ingredient2.getStockQuantity());
     assertEquals(true, ingredient2.getIsAllergen());
+    assertEquals(1.20d, ingredient2.getPricePerUnit());
   }
 }

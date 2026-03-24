@@ -30,6 +30,7 @@ CREATE TABLE ingredient (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     unit VARCHAR(20),
+    price_per_unit DEVIMAL(10,2) NOT NULL DEFAULT 0.00,
     quantity INT DEFAULT 1,
     stock_quantity DECIMAL(10, 2) DEFAULT 0.00,
     is_allergen BOOLEAN DEFAULT FALSE
