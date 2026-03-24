@@ -1,5 +1,7 @@
 package uk.ac.rhul.cs2810.controller;
 
+import com.stripe.model.Charge;
+import com.stripe.model.PaymentIntent;
 import com.stripe.model.Refund;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.RequestOptions;
@@ -13,6 +15,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -171,8 +174,8 @@ public class PaymentController {
   @PostMapping("/refund")
   public ResponseEntity<?> fullRefund(@Valid @RequestBody RefundRequest request) {
     try {
-      User user = userRepo.findById(request.getUserId())
-          .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found"));
+      User user = userRepo.findById(request.getUserId()).orElseThrow(
+          () -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found"));
 
       UserStatus permissions = user.getPermissions();
       if (permissions != UserStatus.ADMIN && permissions != UserStatus.MANAGER
@@ -181,8 +184,8 @@ public class PaymentController {
       }
 
       Long orderId = request.getOrderId();
-      Order order = orderRepo.findById(orderId)
-          .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Order doesn't exist"));
+      Order order = orderRepo.findById(orderId).orElseThrow(
+          () -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Order doesn't exist"));
 
       if (!order.getIsPaid()) {
         return ResponseEntity.badRequest().body(
@@ -192,7 +195,7 @@ public class PaymentController {
 
       if (order.getStatus() == OrderStatus.REFUNDED || order.getStatus() == OrderStatus.CANCELLED) {
         return ResponseEntity.badRequest()
-            .body(Map.of("message", "Order has been refunded already"));
+            .body(Map.of("message", "Order has already been refunded"));
       }
 
       String sessionId = request.getSessionId();
@@ -208,9 +211,30 @@ public class PaymentController {
         return ResponseEntity.badRequest().body(Map.of("message", "Session does not match order"));
       }
 
+      // Get refund details.
+      PaymentIntent paymentIntent =
+          PaymentIntent.retrieve(session.getPaymentIntent(), requestOptions);
+      Charge charge = Charge.retrieve(paymentIntent.getLatestCharge(), requestOptions);
+
+      long alreadyRefunded = charge.getAmountRefunded();
+      long refundable = session.getAmountTotal() - alreadyRefunded;
+
+      Long amount = Optional.ofNullable(request.getAmount()).orElse(refundable);
+      if (amount <= 0) {
+        return ResponseEntity.badRequest().body(
+            Map.of("message", "Refund amount must be greater than zero"));
+      }
+      if (amount > refundable) {
+        return ResponseEntity.badRequest().body(
+            Map.of("message", "Refund amount exceeds the remaining refundable amount"));
+      }
+      Reason reason = Optional.ofNullable(request.getReason())
+          .map(Reason::valueOf)
+          .orElse(Reason.REQUESTED_BY_CUSTOMER);
+
       RefundCreateParams params = RefundCreateParams.builder()
-          .setAmount(session.getAmountTotal())
-          .setReason(Reason.REQUESTED_BY_CUSTOMER)
+          .setAmount(amount)
+          .setReason(reason)
           .setPaymentIntent(session.getPaymentIntent())
           .build();
 
@@ -218,8 +242,11 @@ public class PaymentController {
       String status = refund.getStatus();
 
       if ("succeeded".equals(status)) {
-        order.setStatus(OrderStatus.REFUNDED);
-        orderRepo.save(order);
+        // If the payment was fully refunded.
+        if (refundable == amount) {
+          order.setStatus(OrderStatus.REFUNDED);
+          orderRepo.save(order);
+        }
 
         return ResponseEntity.ok(Map.of(
             "message", "Refund success",
