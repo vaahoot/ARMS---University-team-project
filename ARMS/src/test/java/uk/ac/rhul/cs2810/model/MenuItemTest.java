@@ -144,7 +144,7 @@ public class MenuItemTest {
   void ingredientsTest() {
     MenuItem testItem = new MenuItem();
 
-    Ingredient ingredient = new Ingredient(1L, "beans", "unit", 10, 1.20d, 20.0f, false);
+    Ingredient ingredient = new Ingredient(1L, "beans", "unit", 10, 1.20d, 20.0f, false, true);
 
     testItem.addIngredient(ingredient, 1);
     assertEquals((ingredient), testItem.getIngredients().get(0));

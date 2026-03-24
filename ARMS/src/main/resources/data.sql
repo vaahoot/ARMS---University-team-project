@@ -86,10 +86,10 @@ INSERT INTO menu_item (name, category, calories, price, available, prep_time) VA
 INSERT INTO customer (user_id) VALUES (5), (6);
 INSERT INTO restaurant_table (assigned_waiter_id) VALUES (1), (2);
 
-INSERT INTO ingredient (name, unit, stock_quantity, is_allergen) VALUES
-  ('Beef Patty', 'unit', 50, false),
-  ('Cheese Slice', 'unit', 100, true),
-  ('Pizza Dough', 'unit', 30, true);
+INSERT INTO ingredient (name, unit, price_per_unit, stock_quantity, is_allergen, is_editable) VALUES
+  ('Beef Patty', 'unit', 2.20, 50, false, true),
+  ('Cheese Slice', 'unit', 1.30, 100, true, true),
+  ('Pizza Dough', 'unit', 0.00, 30, true, false);
 
 INSERT INTO allergen (name) VALUES ('Dairy'), ('Gluten'), ('Nuts');
 

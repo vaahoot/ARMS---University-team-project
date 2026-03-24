@@ -169,7 +169,8 @@ async function editItem(itemId, itemName){
     const res = await fetch (`/menuItems/${itemId}/ingredients`);
     if (!res.ok) throw new Error("Failed to fetch ingredients.");
     const data = await res.json();
-    const items = data._embedded.ingredients;
+    const allItems = data._embedded.ingredients;
+    const items = allItems.filter(item => item.isEditable === true);
 
     for (const item of items){
       count ++;
@@ -181,6 +182,7 @@ async function editItem(itemId, itemName){
         <a class="editQuantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}"> + </a>   
         |
         <a class="editQuantityBtn minus-btn" data-id="${item.id}" data-name="${item.name}"> - </a> 
+        <a class="pricePerUnit"> (Price per: £${item.pricePerUnit})</a>
       </div>`;
 
       contentHTML.innerHTML += editHTML;
