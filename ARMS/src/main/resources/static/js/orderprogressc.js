@@ -24,14 +24,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 //fetch backend/test data
-
 async function loadOrder() {
 
     if (USE_TEST_DATA) {
 
         console.log("Using TEST DATA");
 
-        // FIX: keep orderTime ثابت (not resetting every 3s)
+        // fix: keep fixed time for test data
         if (!window.fixedOrderTime) {
             window.fixedOrderTime = new Date(Date.now() - 14.5 * 60000).toISOString();
         }
@@ -57,7 +56,7 @@ async function loadOrder() {
 
             const data = await res.json();
 
-            // FIX: keep orderTime ثابت
+            // order time consiwwstent 
             if (!window.fixedOrderTime) {
                 window.fixedOrderTime = data.orderTime || data.timePlaced;
             }
@@ -72,10 +71,9 @@ async function loadOrder() {
     }
 
     updateUI();
-}
+} // missing bracket
 
 //ui update
-
 function updateUI() {
 
     if (!orderData) return;
@@ -113,14 +111,12 @@ function updateUI() {
 }
 
 //waiting time and delayed logic
-
 function calculateWaitingTime(orderTime) {
     const now = new Date();
     const start = new Date(orderTime);
     if (isNaN(start)) return 0;
 
     const diff = (now - start) / 1000; // seconds
-
     const minutes = Math.floor(diff / 60);
     const seconds = Math.floor(diff % 60);
 
@@ -137,9 +133,12 @@ function updateWaitingTimeUI() {
     const element = document.getElementById("waitingTime");
     if (!element) return;
 
-    element.innerText = "Waiting Time: " + waitingTime + " seconds";
+    element.innerText = "Waiting Time: " + waitingTime;
 
-    if (waitingTime >= 15) {
+    const [minutesStr] = waitingTime.split('m');
+    const minutes = parseInt(minutesStr, 10);
+
+    if (minutes >= 15) {
         element.style.color = "red";
         element.innerText += " ⚠ Delayed";
     } else {
@@ -148,10 +147,9 @@ function updateWaitingTimeUI() {
 }
 
 //progress
-
 function updateProgress(step) {
 
-    if (step === -1) return; // FIX: stop when cancelled
+    if (step === -1) return; // stop when cancelled
 
     steps.forEach((s, index) => {
 
@@ -170,12 +168,11 @@ function updateProgress(step) {
 }
 
 //status 
-
 function mapStatus(status) {
 
     if (status === "CANCELLED") {
         showCancelled();
-        return -1; // FIX
+        return -1; // stop progress
     }
 
     switch (status) {
@@ -201,7 +198,6 @@ function showCancelled() {
 }
 
 //test simulation to make sure ui working good
-
 function simulateProgress() {
 
     const startTime = new Date(orderData.orderTime);
