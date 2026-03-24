@@ -143,4 +143,9 @@ body {
 .step.completed .circle::after {
     content: "✔";
 }
+
+.step.cancelled .circle {
+    background-color: red;
+    color: white;
+}
 /* comment*/
