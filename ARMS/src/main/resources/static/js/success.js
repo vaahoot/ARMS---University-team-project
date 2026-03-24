@@ -34,9 +34,10 @@ async function sendOrderAlert(){
      return; }
 
   if (order){
+    const orderId = order.id;
     const tableId = order.table.id;
     try{
-          const res = await fetch(`/alert/${tableId}/makeOrderAlert`, {
+          const res = await fetch(`/alert/${tableId}/makeOrderAlert/${orderId}`, {
               method: "PUT",
               headers:{
                   "Content-Type": "application/json"

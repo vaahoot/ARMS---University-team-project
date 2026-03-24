@@ -58,7 +58,7 @@ public class OrderItem {
     this.order = order;
     this.item = item;
     this.quantity = quantity;
-    this.id = new OrderItemId(order.getId(), item.getId());
+    this.id = new OrderItemId(order.getId(), item.getId(), item.getName());
     this.timeToMake = Duration.ofSeconds(item.getPrepTime());
   }
 
