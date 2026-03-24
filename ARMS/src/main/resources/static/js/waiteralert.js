@@ -50,7 +50,7 @@ async function getTableId(alert) {
 
 async function getWaiter(alert) {
   try {
-    if (alert.type === "WAITER_ASSISTANCE" && alert._links?.waiter?.href) {
+    if (alert._links?.waiter?.href) {
       const res = await fetch(alert._links.waiter.href);
       if (res.ok) {
         const data = await res.json();
@@ -153,10 +153,49 @@ function confirmReopen(button, index) {
   }, 5000);
 }
 
+async function openAssignWaiter(alertId) {
+  let waiters = [];
+  try {
+    const res = await fetch("/waiter/working");
+    if (res.ok) waiters = await res.json();
+  } catch (e) {
+    console.error("Failed to fetch working waiters", e);
+    return;
+  }
+
+  const modal = document.getElementById("assignWaiterModal");
+  const select = document.getElementById("assignWaiterSelect");
+  const confirmBtn = document.getElementById("assignWaiterConfirm");
+
+  select.innerHTML = waiters.map(w => `<option value="${w.id}">${w.name}</option>`).join("");
+  modal.dataset.alertId = alertId;
+  modal.style.display = "block";
+}
+
+async function submitAssignWaiter() {
+  const modal = document.getElementById("assignWaiterModal");
+  const select = document.getElementById("assignWaiterSelect");
+  const alertId = modal.dataset.alertId;
+  const waiterId = select.value;
+
+  try {
+    const res = await fetch(`/alert/${alertId}/assignWaiter/${waiterId}`, { method: "PUT" });
+    if (res.ok) {
+      modal.style.display = "none";
+      loadAlerts();
+    } else {
+      console.error("Failed to assign waiter", res.status);
+    }
+  } catch (e) {
+    console.error("Error assigning waiter", e);
+  }
+}
+
 function removeOtherAlerts(alerts, userId) {
   return alerts.filter(alert => {
+    console.log(alert);
     if (alert.type === "EMERGENCY") return true;
-    if (alert.type === "WAITER_ASSISTANCE") return alert.waiter?.id === userId;
+    if (alert.waiter?.id === userId) return true;
     return alert.waiterId === userId;
   });
 }
@@ -230,7 +269,7 @@ function renderResolvedAlerts() {
         <p>Time of creation: ${formattedTime}</p>
         <p>Time of resolve: ${formattedResolve}</p>
         <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
-        ${alert.waiter && (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") ? `<p>Requested by: ${alert.waiter.name}</p>` : ""}
+        ${alert.waiter && (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") ? `<p>Requested to: ${alert.waiter.name}</p>` : ""}
       </div>
     `;
 
@@ -424,9 +463,10 @@ function render() {
         <p class="waitTime">Time elapsed: ${getWaitTime(alert.time)}</p>
         <button class="resolve-btn" onclick="confirmResolve(this, '${alertId}')">Resolved?</button>
         <button class="details-btn" onclick="toggleDetails(this)">Details</button>
+        <button class="assign-btn" onclick="openAssignWaiter('${alertId}')">Assign Waiter</button>
         <div class="details-panel">
           <p>Time of creation: ${formattedTime}</p>
-          ${alert.waiter && (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") ? `<p>Requested by: ${alert.waiter.name}</p>` : ""}
+          ${alert.waiter && (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") ? `<p>Requested to: ${alert.waiter.name}</p>` : ""}
         </div>
       `;
       activeCol.appendChild(box);
