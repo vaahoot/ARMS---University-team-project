@@ -170,6 +170,11 @@ body {
   /*background: rgba(52, 152, 219, 0.25);*/
 }
 
+.alert-assistance {
+  border-color: red;
+  box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.4);
+}
+
 
 
 button {
@@ -297,6 +302,6 @@ button.reopen-btn {
 .details-panel.open {
   margin-top: 10px;
   padding-top: 10px;
-  max-height: 120px;
+  max-height: 160px;
   opacity: 1;
 }

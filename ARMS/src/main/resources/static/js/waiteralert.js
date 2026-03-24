@@ -8,6 +8,7 @@ let showResolved = false;
 let pendingConfirm = new Set(); // track alert indices awaiting confirmation
 let resolvedNeedsRender = false;
 let isAnimating = false;
+let currentUser = null;
 
 // format waiting time
 function getWaitTime(time) {
@@ -45,6 +46,22 @@ async function getTableId(alert) {
     console.log("Table fetch failed");
   }
   return "Unknown";
+}
+
+async function getWaiter(alert) {
+  try {
+    if (alert.type === "WAITER_ASSISTANCE" && alert._links?.waiter?.href) {
+      const res = await fetch(alert._links.waiter.href);
+      if (res.ok) {
+        const data = await res.json();
+        const id = parseInt(data._links.self.href.split("/").pop());
+        return {...data, id};
+      }
+    }
+  } catch (e) {
+    console.log("Waiter fetch failed", e);
+  }
+  return null;
 }
 
 // mark alert as resolved in database
@@ -137,7 +154,11 @@ function confirmReopen(button, index) {
 }
 
 function removeOtherAlerts(alerts, userId) {
-  return alerts.filter(alert => alert.waiterId === userId);
+  return alerts.filter(alert => {
+    if (alert.type === "EMERGENCY") return true;
+    if (alert.type === "WAITER_ASSISTANCE") return alert.waiter?.id === userId;
+    return alert.waiterId === userId;
+  });
 }
 
 function toggleResolved() {
@@ -198,6 +219,7 @@ function renderResolvedAlerts() {
     const box = document.createElement("div");
     box.className = "alertBox resolved";
     box.dataset.alertId = alertId;
+    console.log(alert);
     box.innerHTML = `
       <h1>Table ${alert.tableId}</h1>
       <h3>${currentType}</h3>
@@ -208,6 +230,7 @@ function renderResolvedAlerts() {
         <p>Time of creation: ${formattedTime}</p>
         <p>Time of resolve: ${formattedResolve}</p>
         <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
+        ${alert.waiter && (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") ? `<p>Requested by: ${alert.waiter.name}</p>` : ""}
       </div>
     `;
 
@@ -229,7 +252,6 @@ function renderResolvedAlerts() {
 }
 
 async function loadAlerts() {
-
   const response = await fetch(ENDPOINT);
   const data = await response.json();
 
@@ -240,45 +262,37 @@ async function loadAlerts() {
 
   if (savedUserString) {
     user = JSON.parse(savedUserString);
-    if (user.permissions === "WAITER") {
-      alerts = removeOtherAlerts(alerts, user.id);
-    } else if (user.permissions === "MANAGER" || user.permissions === "ADMIN") {
-      alerts = alerts;
-    } else {
-      window.location.href = "index.html";
-    }
+    currentUser = user;
   } else {
     window.location.href = "index.html";
+    return;
   }
 
   // sort oldest first
   alerts.sort((a, b) => {
-
     const aResolved = a.status === "RESOLVED";
     const bResolved = b.status === "RESOLVED";
-
-    // active alerts first
-    if (aResolved !== bResolved) {
-      return aResolved ? 1 : -1;
-    }
-
-    // ACTIVE → longest waiting first
-    if (!aResolved) {
-      return new Date(a.time) - new Date(b.time);
-    }
-
-    // RESOLVED → oldest resolved last
+    if (aResolved !== bResolved) return aResolved ? 1 : -1;
+    if (!aResolved) return new Date(a.time) - new Date(b.time);
     return new Date(b.resolveTime) - new Date(a.resolveTime);
   });
 
   const tableIds = await Promise.all(alerts.map(getTableId));
+  const waiters = await Promise.all(alerts.map(getWaiter));
 
-  alerts = alerts.map((a, i) => ({...a, tableId: tableIds[i]}));
+  alerts = alerts.map((a, i) => ({...a, tableId: tableIds[i], waiter: waiters[i]}));
+
+  if (user.permissions === "WAITER") {
+    alerts = removeOtherAlerts(alerts, user.id);
+  } else if (user.permissions === "MANAGER" || user.permissions === "ADMIN") {
+    // show all
+  } else {
+    window.location.href = "index.html";
+    return;
+  }
 
   alertCache = alerts;
-
   resolvedNeedsRender = showResolved;
-
   render();
 }
 
@@ -286,6 +300,8 @@ function typeDetails(alert) {
   const aEmergency = "Emergency";
   const aOrder = "New order placed";
   const aCall = "Customer requires assistance";
+  const aAssist = "Waiter requests help";
+  const aReady = "Order is ready";
 
   let currentType;
   switch (alert.type) {
@@ -297,6 +313,12 @@ function typeDetails(alert) {
       break;
     case "CALL_WAITER":
       currentType = aCall;
+      break;
+    case "WAITER_ASSISTANCE":
+      currentType = aAssist;
+      break;
+    case "ORDER_READY":
+      currentType = aReady;
       break;
     default:
       currentType = alert.type;
@@ -314,6 +336,12 @@ function cssType(box, alert) {
       break;
     case "CALL_WAITER":
       box.classList.add("alert-call");
+      break;
+    case "WAITER_ASSISTANCE":
+      box.classList.add("alert-assistance");
+      break;
+    case "ORDER_READY":
+      box.classList.add("alert-ready");
       break;
   }
 }
@@ -398,6 +426,7 @@ function render() {
         <button class="details-btn" onclick="toggleDetails(this)">Details</button>
         <div class="details-panel">
           <p>Time of creation: ${formattedTime}</p>
+          ${alert.waiter && (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") ? `<p>Requested by: ${alert.waiter.name}</p>` : ""}
         </div>
       `;
       activeCol.appendChild(box);
@@ -415,6 +444,13 @@ function render() {
       btn.innerText = "Resolved?";
       btn.style.backgroundColor = "";
     }
+  });
+
+  // Re-sort DOM to match alertCache order
+  activeAlerts.forEach(alert => {
+    const alertId = alert._links.self.href.split("/").pop();
+    const box = activeCol.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
+    if (box) activeCol.appendChild(box);
   });
 
   let divider = container.querySelector(".divider");
