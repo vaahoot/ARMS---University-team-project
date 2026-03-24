@@ -1,8 +1,10 @@
 package uk.ac.rhul.cs2810.controller;
 
-import com.stripe.Stripe;
+import com.stripe.model.Refund;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.RequestOptions;
+import com.stripe.param.RefundCreateParams;
+import com.stripe.param.RefundCreateParams.Reason;
 import com.stripe.param.checkout.SessionCreateParams;
 import com.stripe.param.checkout.SessionExpireParams;
 import java.time.Instant;
@@ -11,13 +13,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.model.BasketItem;
+import uk.ac.rhul.cs2810.model.Order;
+import uk.ac.rhul.cs2810.model.OrderStatus;
+import uk.ac.rhul.cs2810.model.RefundRequest;
+import uk.ac.rhul.cs2810.model.User;
+import uk.ac.rhul.cs2810.model.UserStatus;
+import uk.ac.rhul.cs2810.repository.OrderRepository;
+import uk.ac.rhul.cs2810.repository.UserRepository;
 
 /**
  * Controller for handling Stripe payment and making checkout sessions.
@@ -30,14 +41,19 @@ public class PaymentController {
   private String stripeApiKey;
 
   private final OrderController orderController;
+  private final OrderRepository orderRepo;
+  private final UserRepository userRepo;
 
   /**
    * Constructor for PaymentController.
    *
    * @param orderController the OrderController used to fetch order info/items
    */
-  public PaymentController(OrderController orderController) {
+  public PaymentController(OrderController orderController, OrderRepository orderRepo,
+      UserRepository userRepo) {
     this.orderController = orderController;
+    this.orderRepo = orderRepo;
+    this.userRepo = userRepo;
   }
 
   /**
@@ -67,14 +83,11 @@ public class PaymentController {
 
       long thirtyMinutes = Instant.now().plus(30, ChronoUnit.MINUTES).getEpochSecond();
 
-      SessionCreateParams params =
-          SessionCreateParams.builder().setMode(SessionCreateParams.Mode.PAYMENT)
-              .setExpiresAt(thirtyMinutes)
-              .setSuccessUrl("http://localhost:2810/success.html?session_id={CHECKOUT_SESSION_ID}")
-              .setCancelUrl("http://localhost:2810/cancel.html?session_id={CHECKOUT_SESSION_ID}")
-              .putMetadata("order_id", String.valueOf(orderId))
-              .addAllLineItem(stripeLineItems)
-              .build();
+      SessionCreateParams params = SessionCreateParams.builder()
+          .setMode(SessionCreateParams.Mode.PAYMENT).setExpiresAt(thirtyMinutes)
+          .setSuccessUrl("http://localhost:2810/success.html?session_id={CHECKOUT_SESSION_ID}")
+          .setCancelUrl("http://localhost:2810/cancel.html?session_id={CHECKOUT_SESSION_ID}")
+          .putMetadata("order_id", String.valueOf(orderId)).addAllLineItem(stripeLineItems).build();
 
       RequestOptions requestOptions = RequestOptions.builder().setApiKey(stripeApiKey).build();
 
@@ -94,9 +107,7 @@ public class PaymentController {
   @GetMapping("/verify/{sessionId}")
   public ResponseEntity<?> verify(@PathVariable String sessionId) {
     try {
-      RequestOptions requestOptions = RequestOptions.builder()
-          .setApiKey(stripeApiKey)
-          .build();
+      RequestOptions requestOptions = RequestOptions.builder().setApiKey(stripeApiKey).build();
 
       Session session = Session.retrieve(sessionId, requestOptions);
 
@@ -112,11 +123,8 @@ public class PaymentController {
 
         String transactionId = session.getPaymentIntent();
 
-        return ResponseEntity.ok(Map.of(
-          "message", "Payment verified successfully!",
-          "transactionId", transactionId,
-          "orderId", orderId
-        ));
+        return ResponseEntity.ok(Map.of("message", "Payment verified successfully!",
+            "transactionId", transactionId, "orderId", orderId));
       } else {
         return ResponseEntity.badRequest().body(Map.of("message", "Payment not complete."));
       }
@@ -135,9 +143,7 @@ public class PaymentController {
   @GetMapping("/expire/{sessionId}")
   public ResponseEntity<?> expire(@PathVariable String sessionId) {
     try {
-      RequestOptions requestOptions = RequestOptions.builder()
-          .setApiKey(stripeApiKey)
-          .build();
+      RequestOptions requestOptions = RequestOptions.builder().setApiKey(stripeApiKey).build();
 
       Session session = Session.retrieve(sessionId, requestOptions);
 
@@ -149,6 +155,87 @@ public class PaymentController {
     } catch (Exception e) {
       return ResponseEntity.internalServerError()
           .body("Error expiring the session" + e.getMessage());
+    }
+  }
+
+  /**
+   * Issue a refund.
+   *
+   * @param request JSON body containing : {@code user_id} (Long) - ID of the user initiating the
+   *        refund. {@code session_id} (String) - Stripe session ID. {@code order_id} (Long) - ID of
+   *        the order to refund.
+   */
+  @PostMapping("/fullRefund")
+  public ResponseEntity<?> fullRefund(@RequestBody RefundRequest request) {
+    try {
+      Long userId = request.getUserId();
+      if (userId == null) {
+        return ResponseEntity.badRequest().body(Map.of("message", "User ID required"));
+      }
+
+      User user = userRepo.findById(userId).orElse(null);
+      if (user == null) {
+        return ResponseEntity.badRequest().body(Map.of("message", "User not found"));
+      }
+
+      UserStatus permissions = user.getPermissions();
+      if (permissions != UserStatus.ADMIN && permissions != UserStatus.MANAGER
+          && permissions != UserStatus.WAITER) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access denied");
+      }
+
+      Long orderId = request.getOrderId();
+      if (orderId == null) {
+        return ResponseEntity.badRequest().body("Order ID is required");
+      }
+      Order order = orderRepo.findById(orderId).orElse(null);
+      if (order == null) {
+        return ResponseEntity.badRequest().body(Map.of("message", "Order doesn't exist"));
+      }
+
+      if (!order.getIsPaid()) {
+        return ResponseEntity.badRequest().body(
+            Map.of("message", "Cannot issue refund, payment for this order has not been complete")
+        );
+      }
+
+      if (order.getStatus() == OrderStatus.REFUNDED || order.getStatus() == OrderStatus.CANCELLED) {
+        return ResponseEntity.badRequest()
+            .body(Map.of("message", "Order has been refunded already"));
+      }
+
+      String sessionId = request.getSessionId();
+      if (sessionId == null) {
+        return ResponseEntity.badRequest().body("Session ID is required");
+      }
+
+      RequestOptions requestOptions = RequestOptions.builder().setApiKey(stripeApiKey).build();
+      Session session = Session.retrieve(sessionId, requestOptions);
+
+      String orderIdFromSession = session.getMetadata().get("order_id");
+      if (!String.valueOf(orderId).equals(orderIdFromSession)) {
+        return ResponseEntity.badRequest().body(Map.of("message", "Session does not match order"));
+      }
+
+      RefundCreateParams params = RefundCreateParams.builder().setAmount(session.getAmountTotal())
+          .setReason(Reason.REQUESTED_BY_CUSTOMER).setPaymentIntent(session.getPaymentIntent())
+          .build();
+
+      Refund refund = Refund.create(params, requestOptions);
+      String status = refund.getStatus();
+
+      if ("succeeded".equals(status)) {
+        order.setStatus(OrderStatus.REFUNDED);
+        orderRepo.save(order);
+
+        return ResponseEntity.ok(Map.of("message", "Refund success", "refundId", refund.getId(),
+            "status", refund.getStatus()));
+      } else {
+        return ResponseEntity.badRequest().body("Refund Failed");
+      }
+    } catch (Exception e) {
+      return ResponseEntity.internalServerError()
+          .body("Error refunding the payment");
     }
   }
 }
