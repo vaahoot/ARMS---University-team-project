@@ -109,8 +109,8 @@ function renderCheckoutItems(){
     return;
   }
 
-  const htmlItems = checkoutBasketData.map(item =>`
-    <div class = "basket-item" id="item-${item.id}">
+  const htmlItems = checkoutBasketData.map((item, index) =>`
+    <div class = "basket-item" id="item-${item.id}-${index}">
       <span>${item.name} x ${item.quantity} | </span>
       <span>£${item.price.toFixed(2)} each</span>
       <p></p> 
@@ -173,12 +173,14 @@ async function calculateETA(){
     }
 
 async function setPrepTimes(){
-    for(const item of checkoutBasketData){
-        const prepTime = await getMenuItemPrepTime(item.id);
-        const timeToUpdate = document.querySelector(`#item-${item.id} .time`);
-        timeToUpdate.innerHTML=prepTime;
+  checkoutBasketData.forEach(async (item, index) => {
+    const prepTime = await getMenuItemPrepTime(item.id);
+    const timeToUpdate = document.querySelector(`#item-${item.id}-${index} .time`);
+    
+    if (timeToUpdate) {
+      timeToUpdate.innerHTML = prepTime;
     }
-
+  });
 }
 
 async function placeOrder(){
@@ -278,16 +280,25 @@ async function getMenuItemPrepTime(itemId){
 
 async function getOverallMenuItemPrepTime(itemData){
     let totalPrepTime = 0;
+    let totalCount = 0;
+
     for(const item of itemData){
         const res = await fetch (`/menuItems/${item.id}`);
         if (!res.ok) throw new Error("Failed to fetch MenuItem.");
         data = await res.json();
+
         let prepTime = data.prepTime;
+        let quantity = item.quantity || 1;
         if (prepTime && typeof prepTime === "number"){
-            totalPrepTime += prepTime;
+            totalPrepTime += prepTime * quantity;
+            totalCount += quantity;
         }
     }
-    return totalPrepTime;
+    if (totalCount === 0){
+      return 0;}
+
+    const meanPrepTime = Math.trunc(totalPrepTime / Math.trunc(totalCount/2));
+    return meanPrepTime;
     
 }
 
@@ -407,6 +418,7 @@ async function saveChanges(itemId, itemName,allOriginalItems){
     else{
       editedName = `${originalItem.name} (Edited: ${ingredientQuantities.join(', ')})`;
     }
+
     const editedItem ={
       id: originalItem.id,
       name: editedName,
@@ -416,17 +428,23 @@ async function saveChanges(itemId, itemName,allOriginalItems){
       ingredients: ingredientQuantities
     };
 
-    if (JSON.stringify(ingredientQuantities) === JSON.stringify(allOriginalItems)){
-      console.log("No changes detected.");
-      return;
-    }
+    const originalFormatted = allOriginalItems
+    .filter(item => item.isEditable)
+    .map(item => `${item.quantity} ${item.name}`);
 
+    if (JSON.stringify(ingredientQuantities) === JSON.stringify(originalFormatted)){
+      console.log("No changes detected.");
+      editedItem.name = editedItem.name.split(" (Edited: ")[0];
+    }
     removeFromCheckout(originalItem,1);
     addToCheckout(editedItem);
+
     document.getElementById("edit-outer").classList.add("hidden");
 
     console.log("Edited item saved to checkout!");
-    updateTotalPrice();
+    await loadCheckout();
+    await setPrepTimes();
+    await calculateETA();
 
   } catch (err) {
     console.error("Error saving edited item:", err);
