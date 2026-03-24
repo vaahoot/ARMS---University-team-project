@@ -19,7 +19,10 @@
 <section class="admin-panel">
     <div class="panel-header">
         <h2>Staff Management</h2>
-        <button class="open-modal-btn" onclick="openRegisterModal()">+ Register Staff</button>
+        <div class="panel-header-actions">
+            <button class="open-modal-btn" onclick="openRegisterModal()">+ Register Staff</button>
+            <button class="sort-btn" onclick="loadUsers()">&#8597; Sort by Role</button>
+        </div>
     </div>
     <table id="usersTable">
         <thead>

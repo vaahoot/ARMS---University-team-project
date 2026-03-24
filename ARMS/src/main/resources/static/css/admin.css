@@ -9,9 +9,9 @@
   --btn-primary: #4caf51;
   --btn-hover: #3a853e;
   --role-admin-bg: #EBF4FF;   --role-admin-text: #3182CE;
-  --role-waiter-bg: #F0FFF4;  --role-waiter-text: #38A169;
+  --role-waiter-bg: #DCFCE7;  --role-waiter-text: #38A169;
   --role-kitchen-bg: #FFEDD5; --role-kitchen-text: #C2410C;
-  --role-manager-bg: #FFF5F5;--role-manager-text: #E53E3E;
+  --role-manager-bg: #FFE4E4;--role-manager-text: #E53E3E;
 }
 
 * {
@@ -56,9 +56,9 @@ thead th {
 }
 
 thead th:nth-child(1) { width: 10%; }
-thead th:nth-child(2) { width: 30%; }
+thead th:nth-child(2) { width: 25%; }
 thead th:nth-child(3) { width: 20%; }
-thead th:nth-child(4) { width: 15%; }
+thead th:nth-child(4) { width: 20%; }
 
 tbody td {
   padding: 15px 10px;
@@ -99,7 +99,8 @@ tbody td {
 .controls-cell {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 
 select {
@@ -140,6 +141,41 @@ select {
 
 .open-modal-btn:hover {
   background-color: var(--btn-hover);
+}
+
+.panel-header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.remove-btn {
+  background-color: #dc2626;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.remove-btn:hover {
+  background-color: #b91c1c;
+}
+
+.sort-btn {
+  background-color: #4f83cc;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.sort-btn:hover {
+  background-color: #3a6aad;
 }
 
 .modal-overlay {
@@ -264,7 +300,7 @@ select {
   color: white;
   border: none;
   border-radius: 6px;
-  padding: 8px 16px;
+  padding: 8px 10px;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -273,4 +309,18 @@ select {
 
 .controls-cell button:hover {
   background-color: var(--btn-hover);
+}
+
+.controls-cell button:disabled,
+.controls-cell select:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.controls-cell .remove-btn {
+  background-color: #6b7280;
+}
+
+.controls-cell .remove-btn:hover {
+  background-color: #dc2626;
 }
