@@ -1,7 +1,7 @@
 <!-- Nav Bar -->
 <div class="header">
   <div class="header-flexbox-left">
-    <a href = "index.html" class="title-link">
+    <a href="index.html" class="title-link">
       <h1 class="title">Oaxaca</h1>
     </a>
   </div>
@@ -13,17 +13,20 @@
       </a>
       <button class="nav-button" id="loginBtn">Login</button>
       <button class="nav-button" id="callWaiterBtn">Call Waiter</button>
-      <a href="waiter.html">
-        <button class="nav-button" id="controlPanel">Control</button>
-      </a>
       <a href="admin.html">
         <button class="nav-button" id="adminPanel">Admin</button>
       </a>
-      <a href="kconfirmorder.html">
-        <button class="nav-button" id="kitchenPanel">Kitchen</button>
+      <a href="manager-dashboard.html">
+        <button class="nav-button" id="managerPanel">Manager</button>
+      </a>
+      <a href="waiter.html">
+        <button class="nav-button" id="waiterPanel">Waiter</button>
       </a>
       <a href="waiteroverview.html">
         <button class="nav-button" id="waiterOverview">Overview</button>
+      </a>
+      <a href="kconfirmorder.html">
+        <button class="nav-button" id="kitchenPanel">Kitchen</button>
       </a>
     </div>
 
@@ -31,9 +34,32 @@
 
       <button id="userDropdownBtn" class="dropdown-toggle">
         <span id="userNameDisplay"></span>
-        <span class="chevron">▼</span> </button>
+        <span class="chevron">▼</span>
+      </button>
 
       <div id="userDropdownMenu" class="dropdown-menu">
+        <a href="admin.html">
+          <div class="dropdown-item" id="adminDropdown">Admin</div>
+        </a>
+        <a href="manager-dashboard.html">
+          <div class="dropdown-item" id="managerDropdown">Manager</div>
+        </a>
+        <a href="waiter.html">
+          <div class="dropdown-item" id="waiterDropdown">Waiter</div>
+        </a>
+        <a href="waiteroverview.html">
+          <div class="dropdown-item" id="overviewDropdown">Overview</div>
+        </a>
+        <a href="kconfirmorder.html">
+          <div class="dropdown-item" id="kitchenDropdown">Kitchen</div>
+        </a>
+        <a href="menu.html">
+          <div class="dropdown-item" id="menuDropdown">Menu</div>
+        </a>
+        <a href="orderprogressc.html">
+          <div class="dropdown-item" id="orderProgressDropdown">Track Order</div>
+        </a>
+        <button id="loginDropdown" class="dropdown-item">Login</button>
         <button id="logoutBtn" class="dropdown-item">Log Out</button>
       </div>
 
@@ -41,7 +67,7 @@
 
     <div class="additional-flexbox">
       <a href="waiteralert.html" class="alert-button" id="alertBell">
-        <img src="./assets/nav/bell.png" alt = "Alerts">
+        <img src="./assets/nav/bell.png" alt="Alerts">
       </a>
 
       <!--Basket Icon-->
@@ -54,38 +80,38 @@
 </div>
 
 <!--Basket dropdown-->
-  <div class = "dropdown-basket" id = "dropdown">
-    <div class = "basket-header">
-      <h1>Basket</h1>
-      <i class = "fas fa-shopping-basket"></i>
-    </div>
-    <div class = "total">
-      Total: £<span class ="total-price">0</span>
-    </div>
-    <section class = "dropdown-section">
-    <div class ="basket-items" id="basketItems">
-        <!-- filled in JS-->
+<div class="dropdown-basket" id="dropdown">
+  <div class="basket-header">
+    <h1>Basket</h1>
+    <i class="fas fa-shopping-basket"></i>
+  </div>
+  <div class="total">
+    Total: £<span class="total-price">0</span>
+  </div>
+  <section class="dropdown-section">
+    <div class="basket-items" id="basketItems">
+      <!-- filled in JS-->
     </div>
   </section>
-  <section class = "dropdown-section-head">
-    <div class = "basket-flexbox" id="basketFlex">
+  <section class="dropdown-section-head">
+    <div class="basket-flexbox" id="basketFlex">
       <a class="dropdown-basket-item" onclick="goToCheckout()">Checkout</a>
       <a class="dropdown-basket-item" onclick="removeAllFromBasket()">Clear</a>
     </div>
   </section>
-  </div>
+</div>
 
-  <!-- Edit Popup-->
-  <div id="edit-outer" class="hidden">
-    <div id="edit-box">
-      <h2 id="edit-title">Customize your item: <span id = edit-name> ...</span></h2>
-        <p id="edit-content">
-          
-        </p>
-      <button id="close-edit">Close</button>
-      <button class = "save-changes" id = "close-edit" onclick = "saveChanges()">Save Changes</button>
-    </div>
+<!-- Edit Popup-->
+<div id="edit-outer" class="hidden">
+  <div id="edit-box">
+    <h2 id="edit-title">Customize your item: <span id=edit-name> ...</span></h2>
+    <p id="edit-content">
+
+    </p>
+    <button id="close-edit">Close</button>
+    <button class="save-changes" id="close-edit" onclick="saveChanges()">Save Changes</button>
   </div>
+</div>
 
 <!-- Call Waiter Modal -->
 <div id="callWaiterModal" class="modal" style="display:none;">
@@ -141,7 +167,7 @@
 
         <div class="caption">
           <p>Not registered yet?
-          <a href="#" id="registerBtn" class="register-link">Register</a>
+            <a href="#" id="registerBtn" class="register-link">Register</a>
           </p>
         </div>
       </form>
@@ -157,35 +183,35 @@
     <div class="form-box">
       <h2>Registration</h2>
       <form id="register-form">
-          <div class="input-box">
-            <span class="icon"><ion-icon name="person-outline"></ion-icon></span>
-            <input type="text" name="fullname" required>
-            <label>Full Name</label>
-          </div>
-          <div class="input-box">
-            <span class="icon"><ion-icon name="mail-outline"></ion-icon></span>
-            <input type="email" name="email" required>
-            <label>Email</label>
-          </div>
-          <div class="input-box">
-            <span class="icon"><ion-icon name="lock-closed-outline"></ion-icon></span>
-            <input type="password" name="password" required>
-            <label>Password</label>
-          </div>
-          <div class="input-box">
-            <span class="icon"><ion-icon name="lock-closed-outline"></ion-icon></span>
-            <input type="password" name="confirm_password" required>
-            <label>Re-enter Password</label>
-          </div>
+        <div class="input-box">
+          <span class="icon"><ion-icon name="person-outline"></ion-icon></span>
+          <input type="text" name="fullname" required>
+          <label>Full Name</label>
+        </div>
+        <div class="input-box">
+          <span class="icon"><ion-icon name="mail-outline"></ion-icon></span>
+          <input type="email" name="email" required>
+          <label>Email</label>
+        </div>
+        <div class="input-box">
+          <span class="icon"><ion-icon name="lock-closed-outline"></ion-icon></span>
+          <input type="password" name="password" required>
+          <label>Password</label>
+        </div>
+        <div class="input-box">
+          <span class="icon"><ion-icon name="lock-closed-outline"></ion-icon></span>
+          <input type="password" name="confirm_password" required>
+          <label>Re-enter Password</label>
+        </div>
 
-          <button type="submit" class="btn">Register</button>
-          <div class="caption">
-          <p >Already have an account? <a href="#" id="switchToLogin">Sign in here</a></p>
-          </div>
+        <button type="submit" class="btn">Register</button>
+        <div class="caption">
+          <p>Already have an account? <a href="#" id="switchToLogin">Sign in here</a></p>
+        </div>
       </form>
     </div>
   </div>
 </div>
 
 <script src="js/menu.js"></script>
-<script src = "js/basket.js"></script>
+<script src="js/basket.js"></script>

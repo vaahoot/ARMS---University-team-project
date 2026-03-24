@@ -1,80 +1,177 @@
 const currentPage = window.location.pathname.split('/').pop();
+const minWidthForButtons = 700;
 
 function checkAuthStatus() {
-    const loginBtn = document.getElementById("loginBtn");
-    const greeting = document.getElementById("greeting");
+  // Get the browser window width.
+  const screenWidth = document.body.offsetWidth;
+
+  // Login.
+  const loginBtn = document.getElementById("loginBtn");
+  const loginDropdown = document.getElementById("loginDropdown");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  // Customer.
+  const greeting = document.getElementById("greeting");
+  const menuBtn = document.getElementById("menuBtn");
+  const callWaiterBtn = document.getElementById("callWaiterBtn");
+
+  // Staff panels.
+  const adminPanel = document.getElementById("adminPanel");
+  const managerPanel = document.getElementById("managerPanel");
+  const waiterPanel = document.getElementById("waiterPanel");
+  const waiterOverview = document.getElementById("waiterOverview");
+  const kitchenPanel = document.getElementById("kitchenPanel");
+
+  // Basket.
+  const basketIcon = document.getElementById("basketIcon");
+  const basketDropdown = document.getElementById("dropdown");
+
+  // Waiter & Kitchen.
+  const alertBell = document.getElementById("alertBell");
+
+  // Fetch user from localStorage.
+  const savedUserString = localStorage.getItem("current_user");
+
+  // Dropdowns.
+  const adminDropdown = document.getElementById("adminDropdown");
+  const managerDropdown = document.getElementById("managerDropdown");
+  const waiterDropdown = document.getElementById("waiterDropdown");
+  const overviewDropdown = document.getElementById("overviewDropdown");
+  const kitchenDropdown = document.getElementById("kitchenDropdown");
+
+  const menuDropdown = document.getElementById("menuDropdown");
+  const orderProgressDropdown = document.getElementById("orderProgressDropdown");
+
+  // Hide buttons by default.
+
+  // Customers.
+  loginBtn.style.display = "none";
+  greeting.style.display = "none";
+  menuBtn.style.display = "none";
+
+  // Staff.
+  adminPanel.style.display = "none";
+  managerPanel.style.display = "none";
+  waiterPanel.style.display = "none";
+  waiterOverview.style.display = "none";
+  kitchenPanel.style.display = "none";
+  alertBell.style.display = "none";
+
+  // Basket.
+  basketIcon.style.display = "none";
+  basketDropdown.style.display = "none";
+  callWaiterBtn.style.display = "none";
+
+  // Hide dropdowns by default.
+  loginDropdown.style.display = "none";
+
+  adminDropdown.style.display = "none";
+  managerDropdown.style.display = "none";
+  waiterDropdown.style.display = "none";
+  overviewDropdown.style.display = "none";
+  kitchenDropdown.style.display = "none";
+
+  menuDropdown.style.display = "none";
+  orderProgressDropdown.style.display = "none";
+
+  if (savedUserString) {
+    const user = JSON.parse(savedUserString);
+
+    greeting.style.display = "flex";
+
     const userNameDisplay = document.getElementById("userNameDisplay");
-    const controlPanel = document.getElementById("controlPanel");
-    const adminPanel = document.getElementById("adminPanel");
-    const kitchenPanel = document.getElementById("kitchenPanel");
-    const basketIcon = document.getElementById("basketIcon");
-    const basketDropdown = document.getElementById("dropdown");
-    const alertBell = document.getElementById("alertBell");
-    const waiterOverview = document.getElementById("waiterOverview");
-    const callWaiterBtn   = document.getElementById("callWaiterBtn");
-    const savedUserString = localStorage.getItem("current_user");
-    let user;
+    firstName = user.name.split(' ')[0];
+    userNameDisplay.textContent = `Hello, ${firstName}`;
 
-    loginBtn.style.display = "none";
-    greeting.style.display = "none";
-    controlPanel.style.display = "none";
-    adminPanel.style.display = "none";
-    kitchenPanel.style.display = "none";
-    alertBell.style.display = "none";
-    basketIcon.style.display = "none";
-    basketDropdown.style.display = "none";
-    waiterOverview.style.display = "none";
-    callWaiterBtn.style.display = "none";
-
-    if (savedUserString) {
-        const user = JSON.parse(savedUserString);
-
-        greeting.style.display = "flex";
-
-        firstName = user.name.split(' ')[0];
-        userNameDisplay.textContent = `Hello, ${firstName}`;
-
-        switch(user.permissions) {
-          case "CUSTOMER":
-            basketIcon.style.display = "flex";
-            basketDropdown.style.display = "block";
-            callWaiterBtn.style.display = "flex";
-            break;
-          case "KITCHEN":
-            kitchenPanel.style.display = "flex";
-            alertBell.style.display = "flex";
-            break;
-          case "WAITER":
-            controlPanel.style.display = "flex";
-            alertBell.style.display = "flex";
-            waiterOverview.style.display = "flex";
-            callWaiterBtn.style.display = "flex";
-            break;
-          case "MANAGER":
-            controlPanel.style.display = "flex";
-            controlPanel.textContent = "Manager Panel";
-            controlPanel.parentElement.href = "manager-dashboard.html";
-            callWaiterBtn.style.display = "flex";
-            break;
-          case "ADMIN":
-            adminPanel.style.display = "flex";
-            kitchenPanel.style.display = "flex";
-            alertBell.style.display = "flex";
-            waiterOverview.style.display = "flex";
-            callWaiterBtn.style.display = "flex";
-            break;
-        }
-
-    } else {
-        loginBtn.style.display = "flex";
+    switch (user.permissions) {
+      case "CUSTOMER":
+        // Basket.
         basketIcon.style.display = "flex";
         basketDropdown.style.display = "block";
+
+        // Buttons
+        callWaiterBtn.style.display = "flex";
+        menuBtn.style.display = "flex";
+
+        // Dropdowns.
+        orderProgressDropdown.style.display = "flex";
+        break;
+      case "KITCHEN":
+        // Buttons.
+        if (screenWidth >= minWidthForButtons) {
+          kitchenPanel.style.display = "flex";
+        } else {
+          kitchenDropdown.style.display = "flex";
+        }
+
+        // Dropdowns.
+        menuDropdown.style.display = "flex";
+        break;
+      case "WAITER":
+        // Buttons.
+        callWaiterBtn.style.display = "flex";
+        if (screenWidth >= minWidthForButtons) {
+          waiterPanel.style.display = "flex";
+          waiterOverview.style.display = "flex";
+        } else {
+          waiterDropdown.style.display = "flex";
+          overviewDropdown.style.display = "flex";
+        }
+        alertBell.style.display = "flex";
+
+        // Dropdowns.
+        menuDropdown.style.display = "flex";
+        break;
+      case "MANAGER":
+        // Buttons.
+        callWaiterBtn.style.display = "flex";
+        if (screenWidth >= minWidthForButtons) {
+          managerPanel.style.display = "flex";
+        } else {
+          managerDropdown.style.display = "flex";
+        }
+        alertBell.style.display = "flex";
+
+        // Dropdowns.
+        overviewDropdown.style.display = "flex";
+        kitchenDropdown.style.display = "flex";
+        break;
+      case "ADMIN":
+        // Buttons.
+        callWaiterBtn.style.display = "flex";
+        if (screenWidth >= minWidthForButtons) {
+          adminPanel.style.display = "flex";
+        } else {
+          adminDropdown.style.display = "flex";
+        }
+        alertBell.style.display = "flex";
+
+        // Dropdowns.
+        managerDropdown.style.display = "flex";
+        overviewDropdown.style.display = "flex";
+        kitchenDropdown.style.display = "flex";
+        break;
     }
+  } else {
+    if (screenWidth >= minWidthForButtons) {
+      loginBtn.style.display = "flex";
+      menuBtn.style.display = "flex";
+    } else {
+      greeting.style.display = "flex";
+      userNameDisplay.textContent = "Hello, Guest";
+
+      menuDropdown.style.display = "flex";
+      loginDropdown.style.display = "flex";
+      logoutBtn.style.display = "none";
+    }
+    basketIcon.style.display = "flex";
+    basketDropdown.style.display = "block";
+  }
 }
 
 
-async function removeRedundancies(){
-  if (window.location.host != "success.html"){
+async function removeRedundancies() {
+  if (window.location.host != "success.html") {
     const savedUserString = localStorage.getItem("current_user");
     if (!savedUserString) {
       return;
@@ -82,30 +179,30 @@ async function removeRedundancies(){
     const user = JSON.parse(savedUserString);
     const userId = user.id;
 
-    try{
+    try {
       const orderResponse = await fetch(`/order/${userId}/getorders`);
       const data = await orderResponse.json();
 
-      if(orderResponse.ok && orderResponse){
-        for (let order of data){
+      if (orderResponse.ok && orderResponse) {
+        for (let order of data) {
           const removeResponse = await fetch(`/order/${order}/cancel`, {
-          method: "PUT",
-          headers: {
-          "Content-Type": "application/json"
-        }
-      });
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json"
+            }
+          });
           removeData = await removeResponse.json();
         }
       }
-    } catch (err){
-      console.log("Error removing redundancies: " +err);
+    } catch (err) {
+      console.log("Error removing redundancies: " + err);
     }
   }
-return;
+  return;
 }
 
 async function handleLogin(email, password) {
-  if(localStorage.getItem("current_user")) {
+  if (localStorage.getItem("current_user")) {
     alert("Already logged in!");
     document.getElementById("loginModal").style.display = "none";
     document.getElementById("registerModal").style.display = "none";
@@ -125,7 +222,7 @@ async function handleLogin(email, password) {
     document.getElementById("loginModal").style.display = "none";
     alert(`Welcome, ${userData.name}`);
 
-    switch(userData.permissions) {
+    switch (userData.permissions) {
       case "MANAGER":
         window.location.href = "manager-dashboard.html";
         break;
@@ -143,7 +240,7 @@ async function handleLogin(email, password) {
         break;
     }
 
-  } else { 
+  } else {
     const serverMessage = await response.text();
     alert(serverMessage);
   }
@@ -169,7 +266,7 @@ async function checkUserWithBackend(user) {
 }
 
 async function handleRegistration(name, email, password, permissions) {
-  if(localStorage.getItem("current_user")) {
+  if (localStorage.getItem("current_user")) {
     alert("Log out to create a new user!");
     document.getElementById("registerModal").style.display = "none";
     document.getElementById("loginModal").style.display = "none";
@@ -222,6 +319,7 @@ async function initializeHeaderModals() {
   const registerModal = document.getElementById("registerModal");
 
   const loginBtn = document.getElementById("loginBtn");
+  const loginDropdown = document.getElementById("loginDropdown");
   const logoutBtn = document.getElementById("logoutBtn");
   const switchToLoginBtn = document.getElementById("switchToLogin");
   const registerBtn = document.getElementById("registerBtn");
@@ -233,7 +331,11 @@ async function initializeHeaderModals() {
     loginModal.style.display = "block";
   };
 
-  switchToLogin.onclick = function() {
+  loginDropdown.onclick = function() {
+    loginModal.style.display = "block";
+  };
+
+  switchToLoginBtn.onclick = function() {
     loginModal.style.display = "block";
     registerModal.style.display = "none";
   }
@@ -294,12 +396,12 @@ async function initializeHeaderModals() {
     const confirmPassword = formData.get('confirm_password');
     const permissions = "CUSTOMER";
 
-    if(password !== confirmPassword) {
+    if (password !== confirmPassword) {
       alert("Passwords don't match");
       return;
     }
 
-    handleRegistration(fullName, email, password, "CUSTOMER");
+    handleRegistration(fullName, email, password, permissions);
   });
 
   // call waiter modal
@@ -446,14 +548,19 @@ async function loadHeader() {
 
   document.getElementById('header-placeholder').innerHTML = htmlString;
 
-  initializeHeaderModals();
+  await initializeHeaderModals();
 
-  if (typeof basketInit === "function"){
+  if (typeof basketInit === "function") {
     basketInit();
   }
 
   if (currentPage === 'checkout.html' && typeof checkoutInit === "function") {
     checkoutInit();
+  }
+
+  if (currentPage === 'manager.html' || currentPage === 'manager-dashboard.html') {
+    document.getElementById("managerPanel").style.display = "none";
+    document.getElementById("managerDropdown").style.display = "none";
   }
 
   await removeRedundancies();
