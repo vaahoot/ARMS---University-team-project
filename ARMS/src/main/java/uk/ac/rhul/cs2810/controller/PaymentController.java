@@ -246,6 +246,8 @@ public class PaymentController {
         if (refundable == amount) {
           order.setStatus(OrderStatus.REFUNDED);
           orderRepo.save(order);
+        } else {
+          order.setStatus(OrderStatus.PARTIALLY_REFUNDED);
         }
 
         return ResponseEntity.ok(Map.of(
