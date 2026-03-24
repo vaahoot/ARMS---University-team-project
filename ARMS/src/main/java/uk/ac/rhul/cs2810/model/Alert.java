@@ -64,6 +64,33 @@ public class Alert {
   }
 
   /**
+   * Constructs an Alert with the given type, table and waiter.
+   *
+   * @param type the alert type
+   * @param table the restaurant table
+   * @param waiter the waiter
+   */
+  public Alert(AlertType type, RestaurantTable table, Waiter waiter) {
+    this.type = type;
+    this.table = table;
+    this.waiter = waiter;
+    this.status = AlertStatus.PENDING;
+  }
+
+  /**
+   * Return the waiter linked to the alert, else return null.
+   *
+   * @return Waiter object if present, else null.
+   */
+  public Waiter getWaiter() {
+    if (this.waiter != null) {
+      return this.waiter;
+    } else {
+      return null;
+    }
+  }
+
+  /**
    * Method to return the WaiterId from the table link.
    *
    * @return Long waiterId
