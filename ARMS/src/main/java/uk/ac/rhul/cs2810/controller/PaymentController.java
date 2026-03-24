@@ -7,6 +7,7 @@ import com.stripe.param.RefundCreateParams;
 import com.stripe.param.RefundCreateParams.Reason;
 import com.stripe.param.checkout.SessionCreateParams;
 import com.stripe.param.checkout.SessionExpireParams;
+import jakarta.validation.Valid;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import uk.ac.rhul.cs2810.model.BasketItem;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderStatus;
@@ -161,37 +163,26 @@ public class PaymentController {
   /**
    * Issue a refund.
    *
-   * @param request JSON body containing : {@code user_id} (Long) - ID of the user initiating the
-   *        refund. {@code session_id} (String) - Stripe session ID. {@code order_id} (Long) - ID of
-   *        the order to refund.
+   * @param request JSON body containing : {@code userId} (Long) - ID of the user initiating the
+   *        refund. {@code sessionId} (String) - Stripe session ID. {@code orderId} (Long) - ID of
+   *        the order to refund. {@code amount} - The amount in pennies to refund. {@code reason} -
+   *        Refund Reason, one of: fraudulent, duplicate, requested_by_customer
    */
-  @PostMapping("/fullRefund")
-  public ResponseEntity<?> fullRefund(@RequestBody RefundRequest request) {
+  @PostMapping("/refund")
+  public ResponseEntity<?> fullRefund(@Valid @RequestBody RefundRequest request) {
     try {
-      Long userId = request.getUserId();
-      if (userId == null) {
-        return ResponseEntity.badRequest().body(Map.of("message", "User ID required"));
-      }
-
-      User user = userRepo.findById(userId).orElse(null);
-      if (user == null) {
-        return ResponseEntity.badRequest().body(Map.of("message", "User not found"));
-      }
+      User user = userRepo.findById(request.getUserId())
+          .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found"));
 
       UserStatus permissions = user.getPermissions();
       if (permissions != UserStatus.ADMIN && permissions != UserStatus.MANAGER
           && permissions != UserStatus.WAITER) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access denied");
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", "Access denied"));
       }
 
       Long orderId = request.getOrderId();
-      if (orderId == null) {
-        return ResponseEntity.badRequest().body("Order ID is required");
-      }
-      Order order = orderRepo.findById(orderId).orElse(null);
-      if (order == null) {
-        return ResponseEntity.badRequest().body(Map.of("message", "Order doesn't exist"));
-      }
+      Order order = orderRepo.findById(orderId)
+          .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Order doesn't exist"));
 
       if (!order.getIsPaid()) {
         return ResponseEntity.badRequest().body(
@@ -217,8 +208,10 @@ public class PaymentController {
         return ResponseEntity.badRequest().body(Map.of("message", "Session does not match order"));
       }
 
-      RefundCreateParams params = RefundCreateParams.builder().setAmount(session.getAmountTotal())
-          .setReason(Reason.REQUESTED_BY_CUSTOMER).setPaymentIntent(session.getPaymentIntent())
+      RefundCreateParams params = RefundCreateParams.builder()
+          .setAmount(session.getAmountTotal())
+          .setReason(Reason.REQUESTED_BY_CUSTOMER)
+          .setPaymentIntent(session.getPaymentIntent())
           .build();
 
       Refund refund = Refund.create(params, requestOptions);
@@ -228,14 +221,18 @@ public class PaymentController {
         order.setStatus(OrderStatus.REFUNDED);
         orderRepo.save(order);
 
-        return ResponseEntity.ok(Map.of("message", "Refund success", "refundId", refund.getId(),
-            "status", refund.getStatus()));
+        return ResponseEntity.ok(Map.of(
+            "message", "Refund success",
+            "refundId", refund.getId(),
+            "status", status
+        ));
       } else {
         return ResponseEntity.badRequest().body("Refund Failed");
       }
+    } catch (ResponseStatusException e) {
+      return ResponseEntity.status(e.getStatusCode()).body(Map.of("message", e.getReason()));
     } catch (Exception e) {
-      return ResponseEntity.internalServerError()
-          .body("Error refunding the payment");
+      return ResponseEntity.internalServerError().body("Error refunding the payment");
     }
   }
 }
