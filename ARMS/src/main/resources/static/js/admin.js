@@ -42,11 +42,12 @@ function getBadgeStyle(role) {
   return roles[role] || roles['ADMIN'];
 }
 
-window.addEventListener('DOMContentLoaded', async () => {
+async function loadUsers() {
+  const currentUser = JSON.parse(localStorage.getItem('current_user'));
+  const currentUserId = String(currentUser?.id);
+
   const response = await fetch('/users');
   const data = await response.json();
-
-  checkPermissions();
 
   const tbody = document.getElementById('usersTableBody');
   tbody.innerHTML = '';
@@ -64,6 +65,9 @@ window.addEventListener('DOMContentLoaded', async () => {
       const updateUrl = user._links.self.href;
       const urlParts = updateUrl.split('/');
       const userId = urlParts[urlParts.length - 1];
+
+      const isOtherAdmin = user.permissions === 'ADMIN' && userId !== currentUserId;
+      const disabled = isOtherAdmin ? 'disabled' : '';
 
       const initials = getInitials(user.name);
       const badgeStyle = getBadgeStyle(user.permissions);
@@ -84,13 +88,14 @@ window.addEventListener('DOMContentLoaded', async () => {
                     </td>
                     <td>
                         <div class="controls-cell">
-                            <select id="role-select-${userId}">
+                            <select id="role-select-${userId}" ${disabled}>
                                 <option value="WAITER" ${user.permissions === 'WAITER' ? 'selected' : ''}>Waiter</option>
                                 <option value="KITCHEN" ${user.permissions === 'KITCHEN' ? 'selected' : ''}>Kitchen</option>
                                 <option value="MANAGER" ${user.permissions === 'MANAGER' ? 'selected' : ''}>Manager</option>
                                 <option value="ADMIN" ${user.permissions === 'ADMIN' ? 'selected' : ''}>Admin</option>
                             </select>
-                            <button onclick="updateRole('${userId}', '${updateUrl}')">Save</button>
+                            <button onclick="updateRole('${userId}', '${updateUrl}')" ${disabled}>Save</button>
+                            <button class="remove-btn" onclick="removeUser('${userId}', '${user.name}')" ${disabled}>Remove</button>
                         </div>
                     </td>
                 </tr>
@@ -100,6 +105,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   } else {
     tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No users found in the system.</td></tr>';
   }
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  checkPermissions();
+  await loadUsers();
 });
 
 
@@ -147,6 +157,22 @@ async function registerStaff(event) {
   } catch (error) {
     msg.textContent = 'Network error. Could not reach the server.';
     msg.className = 'register-msg error';
+  }
+}
+
+async function removeUser(userId, name) {
+  if (!confirm(`Are you sure you want to remove ${name}? This cannot be undone.`)) return;
+
+  try {
+    const response = await fetch(`/users/${userId}`, { method: 'DELETE' });
+    if (response.ok) {
+      await loadUsers();
+    } else {
+      alert('Failed to remove user. Check server logs.');
+    }
+  } catch (error) {
+    console.error('Error removing user:', error);
+    alert('Network error. Could not reach the server.');
   }
 }
 
