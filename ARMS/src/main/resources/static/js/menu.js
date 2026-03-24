@@ -36,6 +36,17 @@ async function checkPermissions() {
   }
 }
 
+async function getFormattedIngredients(itemId) {
+const res = await fetch(`/menuItems/${itemId}/ingredients`);
+  if (!res.ok) throw new Error("Failed to fetch ingredients");
+
+  const data = await res.json();
+
+  return data._embedded.ingredients
+    .filter(item => item.isEditable)
+    .map(item => `${item.quantity} ${item.name}`)
+}
+
 // ── Load menu ────────────────────────────────────────────────────────────────
 
 async function loadMenu() {
@@ -55,7 +66,6 @@ async function loadMenu() {
         const nutritionText = await nutritionResponse.text();
         allergens = extractAllergensFromText(nutritionText);
       }
-
       return {
         ...item,
         allergens: allergens
@@ -142,14 +152,22 @@ async function renderMenu(menuItems) {
   })
 
   document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      addToCart({
-        id:       btn.dataset.id,
-        name:     btn.dataset.name,
-        price:    parseFloat(btn.dataset.price),
-        quantity: 1,
-        prepTime: btn.dataset.preptime
-      });
+    btn.addEventListener("click", async () => {
+      try{
+        const ingredients = await getFormattedIngredients(btn.dataset.id);
+
+        addToCart({
+          id:       btn.dataset.id,
+          name:     btn.dataset.name,
+          price:    parseFloat(btn.dataset.price),
+          quantity: 1,
+          prepTime: btn.dataset.preptime,
+          ingredients: ingredients
+        });
+        
+      }catch (error){
+        console.error("Failed to add item with ingredients: ",e);
+      }
     })
   })
 

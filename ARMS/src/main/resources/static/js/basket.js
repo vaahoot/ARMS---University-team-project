@@ -254,7 +254,7 @@ async function saveChanges(itemId, itemName,allOriginalItems){
 
     if (JSON.stringify(ingredientQuantities) === JSON.stringify(originalFormatted)){
       console.log("No changes detected.");
-      editedItem.name = editedItem.name.split("(Edited: ")[0];
+      editedItem.name = editedItem.name.split(" (Edited: ")[0];
     }
     removeFromBasket(originalItem,1);
     addToCart(editedItem);
