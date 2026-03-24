@@ -184,4 +184,27 @@ public class AlertController {
     alert.setTime(LocalDateTime.now());
     return ResponseEntity.ok(alertRepo.save(alert));
   }
+
+  /**
+   * Assigns an additional waiter to an existing alert.
+   *
+   * @param alertId the alert to update
+   * @param waiterId the waiter to assign
+   * @return 200 OK with updated alert, or 404 if not found
+   */
+  @PutMapping("/{alertId}/assignWaiter/{waiterId}")
+  public ResponseEntity<?> assignWaiter(@PathVariable Long alertId, @PathVariable Long waiterId) {
+    Optional<Alert> optionalAlert = alertRepo.findById(alertId);
+    Optional<Waiter> optionalWaiter = waiterRepo.findById(waiterId);
+
+    if (optionalAlert.isEmpty() || optionalWaiter.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+
+    Alert alert = optionalAlert.get();
+    alert.setWaiter(optionalWaiter.get());
+    alertRepo.save(alert);
+
+    return ResponseEntity.ok(alert);
+  }
 }
