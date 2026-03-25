@@ -312,13 +312,11 @@ async function getOverallMenuItemPrepTime(itemData){
     if (totalCount === 0){
       return 0;}
 
-    if (itemData.length === 0){
+    if (itemData.length === 1){
     const meanPrepTime = Math.trunc(totalPrepTime / Math.trunc(totalCount/2));
     return meanPrepTime;}
     
-    return totalPrepTime
-
-    
+    return totalPrepTime;  
 }
 
 async function addToOrderServer(orderId,itemName,itemId,quantity){
