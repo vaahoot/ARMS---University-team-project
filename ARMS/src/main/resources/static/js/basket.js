@@ -23,6 +23,11 @@ let dropdown;
 function setupBasketDropdown(){
   basketIcon = document.getElementById("basketIcon");
   dropdown = document.getElementById("dropdown");
+  
+  // safety check
+  if (!basketIcon || !dropdown) {
+      return;
+  }
 
   //Listener to open the basket dropdown
   basketIcon.addEventListener("click", (e) => {
@@ -59,6 +64,10 @@ function setupBasketDropdown(){
   document.getElementById("edit-box").addEventListener("click", (event) => {
     event.stopPropagation();
   });
+  
+  if (window.setupRecommendationPopup) {
+    window.setupRecommendationPopup();
+  }
 }
 
 /**
@@ -94,6 +103,7 @@ function loadBasket() {
  * or an alert if the basket is empty.
  */
 function goToCheckout() {
+  /*
   const savedUserString = localStorage.getItem("current_user");
   if (!savedUserString || savedUserString === null) {
     const loginModal = document.getElementById("loginModal");
@@ -106,6 +116,28 @@ function goToCheckout() {
   } else {
     alert("There is nothing inside of your basket!");
   }
+  */
+  
+  // 
+  const savedUserString = localStorage.getItem("current_user");
+    if (!savedUserString || savedUserString === null) {
+      const loginModal = document.getElementById("loginModal");
+      loginModal.style.display = "block";
+      return;
+    }
+
+    if (basketData.length <= 0) { 
+      alert("There is nothing inside of your basket!");
+      return;
+    }
+
+    // goes to recomendation window instead :P
+    if (window.handleCheckoutRecommendations) {
+      await window.handleCheckoutRecommendations();
+    } else {
+      window.location.href = "checkout.html";
+    }
+  
 }
 
 /**
@@ -561,3 +593,11 @@ function createOrder(basketItems) {
   };
   localStorage.setItem("currentOrder", JSON.stringify(order));
 }
+
+// for recommendations.js to allow it to use some functions in here
+window.getBasketData = () => basketData;
+window.addToCart = addToCart;
+window.editItem = editItem;
+window.goDirectToCheckout = () => {
+  window.location.href = "checkout.html";
+};
