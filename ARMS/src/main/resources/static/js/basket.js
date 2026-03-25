@@ -268,7 +268,7 @@ async function saveChanges(itemId, itemName,allOriginalItems){
       console.log("No changes detetced.");
       editedName = originalItem.name.split(" (Edited:")[0];
     } else{
-      const baseName = originalItem.name.split (" Edited:")[0];
+      const baseName = originalItem.name.split (" (Edited:")[0];
       const newData = ingredientQuantities.map(item => `${item.quantity} ${item.name}`).join(', ');
       editedName = `${baseName} (Edited: ${newData})`;
     }
