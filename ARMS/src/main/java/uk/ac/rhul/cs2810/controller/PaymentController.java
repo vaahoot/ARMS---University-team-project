@@ -10,6 +10,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -55,12 +57,28 @@ public class PaymentController {
       for (BasketItem item : basketItems) {
         long priceInPence = (long) (item.getPrice() * 100);
 
+        String fullItemName = item.getName();
+        String name;
+        String modifications;
+
+        Pattern p = Pattern.compile("^(.+?)\\s*\\((.+)\\)$");
+        Matcher m = p.matcher(fullItemName);
+
+        if (m.matches()) {
+          name = m.group(1);
+          modifications = m.group(2);
+        } else {
+          name = fullItemName;
+          modifications = null;
+        }
+
+        System.out.println(name);
         stripeLineItems
             .add(SessionCreateParams.LineItem.builder().setQuantity((long) item.getQuantity())
                 .setPriceData(SessionCreateParams.LineItem.PriceData.builder().setCurrency("gbp")
                     .setUnitAmount(priceInPence)
                     .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                        .setName(item.getName()).build())
+                        .setName(name).setDescription(modifications).build())
                     .build())
                 .build());
       }
