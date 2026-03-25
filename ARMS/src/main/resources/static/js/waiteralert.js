@@ -50,13 +50,12 @@ async function getTableId(alert) {
 
 async function getWaiter(alert) {
   try {
-    if (alert._links?.waiter?.href) {
+    if (alert._links?.waiter?.href && alert.additionalWaiterId != null) {
       const res = await fetch(alert._links.waiter.href);
-      if (res.ok) {
-        const data = await res.json();
-        const id = parseInt(data._links.self.href.split("/").pop());
-        return {...data, id};
-      }
+      if (!res.ok) return null ;
+      const data = await res.json();
+      const id = parseInt(data._links.self.href.split("/").pop());
+      return {...data, id};
     }
   } catch (e) {
     console.log("Waiter fetch failed", e);
@@ -174,9 +173,27 @@ async function openAssignWaiter(alertId) {
 async function submitAssignWaiter() {
   const modal = document.getElementById("assignWaiterModal");
   const select = document.getElementById("assignWaiterSelect");
-  const alertId = modal.dataset.alertId;
   const waiterId = select.value;
 
+  // New flow: called from the call waiter modal
+  if (modal.dataset.mode === "callWaiter") {
+    const tableId = modal.dataset.tableId;
+    modal.dataset.mode = "";
+    try {
+      const res = await fetch(`/alert/${tableId}/waiterAssistance/${waiterId}`, { method: "POST" });
+      if (res.ok) {
+        modal.style.display = "none";
+      } else {
+        console.error("Failed to send waiter assistance alert", res.status);
+      }
+    } catch (e) {
+      console.error("Error sending waiter assistance alert", e);
+    }
+    return;
+  }
+
+  // Original flow: called from the alerts page
+  const alertId = modal.dataset.alertId;
   try {
     const res = await fetch(`/alert/${alertId}/assignWaiter/${waiterId}`, { method: "PUT" });
     if (res.ok) {
@@ -193,8 +210,10 @@ async function submitAssignWaiter() {
 function removeOtherAlerts(alerts, userId) {
   return alerts.filter(alert => {
     if (alert.type === "EMERGENCY") return true;
-    if (alert.waiter?.id === userId) return true;
-    return alert.waiterId === userId;
+    if (alert.type === "WAITER_ASSISTANCE") {
+      return alert.additionalWaiterId == userId;
+    }
+    return alert.waiterId == userId || alert.additionalWaiterId == userId;
   });
 }
 
@@ -252,6 +271,9 @@ function renderResolvedAlerts() {
     const formattedTime = timeDetails(alert);
     const formattedResolve = resolveTimeString(alert);
     const currentType = typeDetails(alert);
+    const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
+    const isEmergency = alert.type === "EMERGENCY";
+    const isAssistance = alert.type === "WAITER_ASSISTANCE";
 
     const box = document.createElement("div");
     box.className = "alertBox resolved";
@@ -266,7 +288,12 @@ function renderResolvedAlerts() {
         <p>Time of creation: ${formattedTime}</p>
         <p>Time of resolve: ${formattedResolve}</p>
         <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
-        ${alert.waiter && (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") ? `<p>Requested to: ${alert.waiter.name}</p>` : ""}
+        ${isManagerOrAdmin && !isAssistance && !isEmergency
+          ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
+          : ""}
+        ${alert.waiter && isManagerOrAdmin && !isEmergency
+          ? `<p class="assigned-waiter-line">${isAssistance ? "Assigned to" : "Requested to"}: ${alert.waiter.name}</p>`
+          : ""}
       </div>
     `;
 
@@ -445,6 +472,9 @@ function render() {
     const isPending = pendingConfirm.has(alertId);
     const formattedTime = timeDetails(alert);
     const currentType = typeDetails(alert);
+    const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
+    const isEmergency = alert.type === "EMERGENCY";
+    const isAssistance = alert.type === "WAITER_ASSISTANCE";
 
     let box = activeCol.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
 
@@ -460,13 +490,60 @@ function render() {
         <p class="waitTime">Time elapsed: ${getWaitTime(alert.time)}</p>
         <button class="resolve-btn" onclick="confirmResolve(this, '${alertId}')">Resolved?</button>
         <button class="details-btn" onclick="toggleDetails(this)">Details</button>
-        <button class="assign-btn" onclick="openAssignWaiter('${alertId}')">Assign Waiter</button>
+        ${(alert.type !== "WAITER_ASSISTANCE" && alert.type !== "EMERGENCY") ? `<button class="assign-btn" onclick="openAssignWaiter('${alertId}')">Request Waiter</button>` : ""}
         <div class="details-panel">
           <p>Time of creation: ${formattedTime}</p>
-          ${alert.waiter && (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") ? `<p>Requested to: ${alert.waiter.name}</p>` : ""}
+            ${isManagerOrAdmin && !isAssistance && !isEmergency
+              ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
+              : ""}
+            ${alert.waiter && isManagerOrAdmin && !isEmergency
+              ? `<p class="assigned-waiter-line">${isAssistance ? "Assigned to" : "Requested to"}: ${alert.waiter.name}</p>`
+              : ""}
         </div>
       `;
       activeCol.appendChild(box);
+    }
+
+    const detailsPanel = box.querySelector(".details-panel");
+    if (detailsPanel) {
+      const existingWaiterLine = detailsPanel.querySelector(".assigned-waiter-line");
+      const existingTableWaiterLine = detailsPanel.querySelector(".table-waiter-line");
+      if (alert.type !== "EMERGENCY") {
+        if (alert.waiter && (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN")) {
+          const label = alert.type === "WAITER_ASSISTANCE" ? "Assigned to" : "Requested to";
+          if (!existingWaiterLine) {
+            const p = document.createElement("p");
+            p.className = "assigned-waiter-line";
+            p.textContent = `${label}: ${alert.waiter.name}`;
+            detailsPanel.appendChild(p);
+          } else {
+            existingWaiterLine.textContent = `${label}: ${alert.waiter.name}`;
+          }
+        } else if (existingWaiterLine) {
+          existingWaiterLine.remove();
+        }
+
+        if (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") {
+          if (alert.type !== "WAITER_ASSISTANCE") {
+            if (!existingTableWaiterLine) {
+              const p = document.createElement("p");
+              p.className = "table-waiter-line";
+              p.textContent = `Assigned to: ${alert.tableWaiterName ?? "Unassigned"}`;
+              detailsPanel.appendChild(p);
+            } else {
+              existingTableWaiterLine.textContent = `Assigned to: ${alert.tableWaiterName ?? "Unassigned"}`;
+            }
+          } else if (existingTableWaiterLine) {
+            existingTableWaiterLine.remove();
+          }
+        } else if (existingTableWaiterLine) {
+          existingTableWaiterLine.remove();
+        }
+      } else {
+        // EMERGENCY — remove both lines if they exist
+        if (existingWaiterLine) existingWaiterLine.remove();
+        if (existingTableWaiterLine) existingTableWaiterLine.remove();
+      }
     }
 
     const btn = box.querySelector("button");
