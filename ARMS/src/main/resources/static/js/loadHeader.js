@@ -509,18 +509,41 @@ async function initializeHeaderModals() {
         return;
       }
 
+      callWaiterError.style.display = "none";
+
+      // If waiter assistance, open the waiter picker first
+      if (selectedAlertType === "waiterAssistance") {
+        let waiters = [];
+        try {
+          const res = await fetch("/waiter/working");
+          if (res.ok) waiters = await res.json();
+        } catch (e) {
+          callWaiterError.textContent = "Could not load waiters. Please try again.";
+          callWaiterError.style.display = "block";
+          return;
+        }
+
+        const select = document.getElementById("assignWaiterSelect");
+        select.innerHTML = waiters.map(w => `<option value="${w.id}">${w.name}</option>`).join("");
+
+        // Store tableId for use when confirmed
+        assignWaiterModal.dataset.tableId = tableId;
+        assignWaiterModal.dataset.mode = "callWaiter"; // distinguish from alert-assign flow
+        callWaiterModal.style.display = "none";
+        assignWaiterModal.style.display = "block";
+        return;
+      }
+
       callWaiterSubmit.disabled = true;
       callWaiterSubmit.textContent = "Sending...";
-      callWaiterError.style.display = "none";
 
       const userId = user?.id;
       const endpoint =
         selectedAlertType === "emergency" ? `/alert/${tableId}/emergency` :
-          selectedAlertType === "waiterAssistance" ? `/alert/${tableId}/waiterAssistance/${userId}` :
-            `/alert/${tableId}/callWaiter`;
+          `/alert/${tableId}/callWaiter`;
 
       try {
-        const res = await fetch(endpoint, {method: "POST"});
+        const res = await fetch(endpoint, { method: "POST" });
         if (res.ok) {
           callWaiterModal.style.display = "none";
           const label = selectedAlertType === "emergency" ? "\u2713 Emergency Alert Sent" : "\u2713 Waiter Called";
