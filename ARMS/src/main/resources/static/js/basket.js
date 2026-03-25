@@ -13,6 +13,7 @@ let basketData = [];
 let basketIcon;
 /**
  * @type {Object.<string, HTMLElement>} Map of dropdown element.
+ **/
 let dropdown;
 
 /**
@@ -102,7 +103,7 @@ function loadBasket() {
  * and have items in their basket. Shows a login modal if not logged in,
  * or an alert if the basket is empty.
  */
-function goToCheckout() {
+async function goToCheckout() {
   /*
   const savedUserString = localStorage.getItem("current_user");
   if (!savedUserString || savedUserString === null) {
@@ -122,7 +123,7 @@ function goToCheckout() {
   const savedUserString = localStorage.getItem("current_user");
     if (!savedUserString || savedUserString === null) {
       const loginModal = document.getElementById("loginModal");
-      loginModal.style.display = "block";
+      loginModal.style.display= "block";
       return;
     }
 
@@ -192,7 +193,8 @@ async function renderBasketItems() {
         name: btn.dataset.name,
         price: parseFloat(btn.dataset.price),
         quantity: 1,
-        prepTime: btn.dataset.prepTime
+        prepTime: btn.dataset.prepTime,
+        category: btn.dataset.category // for popup
         });
     });
   });
@@ -208,9 +210,11 @@ async function renderBasketItems() {
   document.querySelectorAll('.removeButton').forEach(btn => {
     btn.addEventListener('click', () => {
       const item = basketData[btn.dataset.index];
-      const quantity = parseInt(basketData[btn.dataset.quantity])
       
-      removeFromBasket(item, item.quantity);
+      document.querySelectorAll('.removeButton').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = basketData[btn.dataset.index];
+          removeFromBasket(item, item.quantity);
     });
   });
 
