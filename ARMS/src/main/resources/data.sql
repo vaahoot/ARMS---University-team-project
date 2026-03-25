@@ -117,4 +117,6 @@ INSERT INTO menu_item_allergen (item_id, allergen_id) VALUES
 (5, 3); -- Nuts
 
 
-INSERT INTO alert (table_id, type) VALUES (1,'CALL_WAITER'),(2,'EMERGENCY');
+INSERT INTO alert (table_id, type) VALUES (1,'CALL_WAITER'),(2,'EMERGENCY'),(1,'ORDER_READY'),(1,'ORDER');
+INSERT INTO alert (table_id, waiter_id, type) VALUES (1,2,'WAITER_ASSISTANCE');
+
