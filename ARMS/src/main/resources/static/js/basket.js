@@ -84,7 +84,7 @@ function saveBasket() {
   localStorage.setItem("basket", JSON.stringify(basketData));
 }
 
-function renderBasketItems() {
+async function renderBasketItems() {
   const basketContainer = document.getElementById("basketItems");
   basketContainer.innerHTML = "";
 
@@ -98,10 +98,12 @@ function renderBasketItems() {
     return;
   }
 
+  const prices = await Promise.all(basketData.map(item => getItemTotalPrice(item)));
+
   const htmlItems = basketData.map((item, index) =>`
     <div class = "basket-item">
       <span>${item.name} x ${item.quantity} | </span>
-      <span>£${item.price.toFixed(2)} each</span>
+      <span>£${prices[index].toFixed(2)} each</span>
       <p></p>
       <div class="basket-flexbox">
         <a class="quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-prepTime="${item.prepTime}">   +   </a>
@@ -372,6 +374,25 @@ async function updateTotalPrice() {
   if (totalVal) {
     totalVal.textContent = total.toFixed(2);
   }
+}
+
+async function getItemTotalPrice(item) {
+  if (!item.ingredients || item.ingredients.length === 0) return item.price;
+
+  const ingredientResponse = await fetch(`/menuItems/${item.id}/ingredients`);
+  const ingredientData = await ingredientResponse.json();
+  const defaultIngredients = ingredientData._embedded.ingredients;
+
+  let extraCost = 0;
+  for (let ingredient of item.ingredients) {
+    const foundIngredient = defaultIngredients.find(d => d.id === ingredient.id);
+    if (foundIngredient && ingredient.quantity > foundIngredient.quantity) {
+      const extra = ingredient.quantity - foundIngredient.quantity;
+      extraCost += extra * foundIngredient.pricePerUnit;
+    }
+  }
+
+  return item.price + extraCost;
 }
 
 function removeAllFromBasket() {

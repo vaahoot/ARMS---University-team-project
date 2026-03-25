@@ -10,7 +10,7 @@
     padding: 10px;
     left:30%;
     margin-top: 25px;
-    min-width: 40%;
+    width: 40%;
     box-shadow: 0 5px 15px rgba(0,0,0,0.2);
     z-index: 1;
 }
