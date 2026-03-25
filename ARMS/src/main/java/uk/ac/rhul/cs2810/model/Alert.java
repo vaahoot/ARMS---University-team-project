@@ -68,6 +68,37 @@ public class Alert {
   }
 
   /**
+   * Constructs an Alert with the given type, table and waiter.
+   *
+   * @param type the alert type
+   * @param table the restaurant table
+   * @param waiter the waiter
+   */
+  public Alert(AlertType type, RestaurantTable table, Waiter waiter) {
+    this.type = type;
+    this.table = table;
+    this.waiter = waiter;
+    this.status = AlertStatus.PENDING;
+  }
+
+  /**
+   * Return the waiter linked to the alert, else return null.
+   *
+   * @return Waiter object if present, else null.
+   */
+  public Waiter getWaiter() {
+    if (this.waiter != null) {
+      return this.waiter;
+    } else {
+      return null;
+    }
+  }
+
+  public void setWaiter(Waiter waiter) {
+    this.waiter = waiter;
+  }
+
+  /**
    * Method to return the WaiterId from the table link.
    *
    * @return Long waiterId
@@ -75,6 +106,27 @@ public class Alert {
   public Long getWaiterId() {
     if (table != null && table.getWaiter() != null) {
       return table.getWaiter().getId();
+    }
+    return null;
+  }
+
+  /**
+   * Getter method to return the waiter id of the additional waiter set through the waiter field.
+   *
+   * @return waiter id, if found, else null.
+   */
+  public Long getAdditionalWaiterId() {
+    return this.waiter != null ? this.waiter.getId() : null;
+  }
+
+  /**
+   * Getter method to get the waiter name from the table link.
+   *
+   * @return name of the waiter as a string.
+   */
+  public String getTableWaiterName() {
+    if (table != null && table.getWaiter() != null) {
+      return table.getWaiter().getName();
     }
     return null;
   }
@@ -194,13 +246,5 @@ public class Alert {
 
   public void setOrder(Order order) {
     this.order = order;
-  }
-
-  public Waiter getWaiter() {
-    return waiter;
-  }
-
-  public void setWaiter(Waiter waiter) {
-    this.waiter = waiter;
   }
 }

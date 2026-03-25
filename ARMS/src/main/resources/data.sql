@@ -63,7 +63,7 @@ INSERT INTO users (name, email, password_hash, permissions) VALUES
 
 INSERT INTO staff (user_id, is_working) VALUES
   (1, true),
-  (2, false),
+  (2, true),
   (3, true),
   (4, false),
   (7, true),
@@ -117,4 +117,6 @@ INSERT INTO menu_item_allergen (item_id, allergen_id) VALUES
 (5, 3); -- Nuts
 
 
-INSERT INTO alert (table_id, waiter_id, type) VALUES (1,1,'CALL_WAITER'),(2,2,'EMERGENCY');
+INSERT INTO alert (table_id, type) VALUES (1,'CALL_WAITER'),(2,'EMERGENCY'),(1,'ORDER_READY'),(1,'ORDER');
+INSERT INTO alert (table_id, waiter_id, type) VALUES (1,2,'WAITER_ASSISTANCE');
+

@@ -109,6 +109,7 @@ function checkAuthStatus() {
         break;
       case "WAITER":
         // Buttons.
+        callWaiterBtn.style.display = "flex";
         if (screenWidth >= minWidthForButtons) {
           waiterPanel.style.display = "flex";
           waiterOverview.style.display = "flex";
@@ -123,6 +124,7 @@ function checkAuthStatus() {
         break;
       case "MANAGER":
         // Buttons.
+        callWaiterBtn.style.display = "flex";
         if (screenWidth >= minWidthForButtons) {
           managerPanel.style.display = "flex";
         } else {
@@ -136,6 +138,7 @@ function checkAuthStatus() {
         break;
       case "ADMIN":
         // Buttons.
+        callWaiterBtn.style.display = "flex";
         if (screenWidth >= minWidthForButtons) {
           adminPanel.style.display = "flex";
         } else {
@@ -401,46 +404,104 @@ async function initializeHeaderModals() {
     handleRegistration(fullName, email, password, permissions);
   });
 
-  // ── Call Waiter modal ─────────────────────────────────────────────────────
+  // call waiter modal
   const callWaiterModal = document.getElementById("callWaiterModal");
   const callWaiterBtn2 = document.getElementById("callWaiterBtn");
   const closeCallWaiter = document.getElementById("closeCallWaiter");
   const callWaiterInput = document.getElementById("callWaiterTableInput");
   const callWaiterSubmit = document.getElementById("callWaiterSubmit");
   const callWaiterError = document.getElementById("callWaiterError");
+  const alertTypeSelector = document.getElementById("alertTypeSelector");
+  const alertTypeCall = document.getElementById("alertTypeCall");
+  const alertTypeEmergency = document.getElementById("alertTypeEmergency");
+  const closeAssignWaiter = document.getElementById("closeAssignWaiter");
+  const assignWaiterModal = document.getElementById("assignWaiterModal");
+  const alertTypeAssistance = document.getElementById("alertTypeAssistance");
+
+  if (closeAssignWaiter && assignWaiterModal) {
+    closeAssignWaiter.onclick = function () {
+      assignWaiterModal.style.display = "none";
+    };
+    window.addEventListener("click", function (event) {
+      if (event.target === assignWaiterModal) {
+        assignWaiterModal.style.display = "none";
+      }
+    });
+  }
+
+  let selectedAlertType = "callWaiter"; // default
+
+  function setAlertType(type) {
+    selectedAlertType = type;
+    alertTypeCall.style.outline = type === "callWaiter" ? "3px solid white" : "none";
+    alertTypeEmergency.style.outline = type === "emergency" ? "3px solid white" : "none";
+    alertTypeAssistance.style.outline = type === "waiterAssistance" ? "3px solid white" : "none";
+    callWaiterSubmit.textContent =
+      type === "emergency" ? "Send Emergency" :
+        type === "waiterAssistance" ? "Request Waiter" : "Call Waiter";
+  }
 
   if (callWaiterBtn2 && callWaiterModal) {
-    callWaiterBtn2.onclick = function() {
+    callWaiterBtn2.onclick = function () {
+      const savedUserString = localStorage.getItem("current_user");
+      const user = savedUserString ? JSON.parse(savedUserString) : null;
+      const isWaiter = user && (user.permissions === "WAITER" || user.permissions === "MANAGER" || user.permissions === "ADMIN");
+
       let tableId = "";
 
-      // First try checkoutData (table number entered on checkout page)
-      try {
-        const checkoutData = JSON.parse(localStorage.getItem("checkoutData"));
-        if (checkoutData && checkoutData.tableId) {
-          tableId = checkoutData.tableId;
-        }
-      } catch (e) { }
-
-      // Then try the placed order (stored after placeOrder() succeeds)
-      if (!tableId) {
+      if (!isWaiter) {
+        // Customer — get table from checkout/order as before
         try {
-          const order = JSON.parse(localStorage.getItem("order"));
-          if (order && order.table && order.table.id) {
-            tableId = order.table.id;
+          const checkoutData = JSON.parse(localStorage.getItem("checkoutData"));
+          if (checkoutData && checkoutData.tableId) tableId = checkoutData.tableId;
+        } catch (e) {
+        }
+        if (!tableId) {
+          try {
+            const order = JSON.parse(localStorage.getItem("order"));
+            if (order && order.table && order.table.id) tableId = order.table.id;
+          } catch (e) {
           }
-        } catch (e) { }
+        }
+        alertTypeSelector.style.display = "none";
+      } else {
+        // Waiter — show alert type selector, reset to default
+        alertTypeSelector.style.display = "block";
+        setAlertType("callWaiter");
       }
 
       callWaiterInput.value = tableId;
       callWaiterError.style.display = "none";
       callWaiterModal.style.display = "block";
+
+      const customerText = document.getElementById("customerText");
+
+      if (!isWaiter) {
+        alertTypeSelector.style.display = "none";
+        customerText.style.display = "block";
+      } else {
+        alertTypeSelector.style.display = "block";
+        customerText.style.display = "none";
+        setAlertType("callWaiter");
+      }
     };
 
-    closeCallWaiter.onclick = function() {
+
+    alertTypeAssistance.onclick = function () {
+      setAlertType("waiterAssistance");
+    };
+    alertTypeCall.onclick = function () {
+      setAlertType("callWaiter");
+    };
+    alertTypeEmergency.onclick = function () {
+      setAlertType("emergency");
+    };
+
+    closeCallWaiter.onclick = function () {
       callWaiterModal.style.display = "none";
     };
 
-    callWaiterSubmit.onclick = async function() {
+    callWaiterSubmit.onclick = async function () {
       const tableId = parseInt(callWaiterInput.value, 10);
       if (!tableId || tableId <= 0) {
         callWaiterError.textContent = "Please enter a valid table number.";
@@ -448,15 +509,46 @@ async function initializeHeaderModals() {
         return;
       }
 
-      callWaiterSubmit.disabled = true;
-      callWaiterSubmit.textContent = "Calling...";
       callWaiterError.style.display = "none";
 
+      // If waiter assistance, open the waiter picker first
+      if (selectedAlertType === "waiterAssistance") {
+        let waiters = [];
+        try {
+          const res = await fetch("/waiter/working");
+          if (res.ok) waiters = await res.json();
+          waiters = waiters.filter(w => w.id != user?.id);
+        } catch (e) {
+          callWaiterError.textContent = "Could not load waiters. Please try again.";
+          callWaiterError.style.display = "block";
+          return;
+        }
+
+        const select = document.getElementById("assignWaiterSelect");
+        select.innerHTML = waiters.map(w => `<option value="${w.id}">${w.name}</option>`).join("");
+
+        // Store tableId for use when confirmed
+        assignWaiterModal.dataset.tableId = tableId;
+        assignWaiterModal.dataset.mode = "callWaiter"; // distinguish from alert-assign flow
+        callWaiterModal.style.display = "none";
+        assignWaiterModal.style.display = "block";
+        return;
+      }
+
+      callWaiterSubmit.disabled = true;
+      callWaiterSubmit.textContent = "Sending...";
+
+      const userId = user?.id;
+      const endpoint =
+        selectedAlertType === "emergency" ? `/alert/${tableId}/emergency` :
+          `/alert/${tableId}/callWaiter`;
+
       try {
-        const res = await fetch(`/alert/${tableId}/callWaiter`, { method: "POST" });
+        const res = await fetch(endpoint, { method: "POST" });
         if (res.ok) {
           callWaiterModal.style.display = "none";
-          callWaiterBtn2.textContent = "✓ Waiter Called";
+          const label = selectedAlertType === "emergency" ? "\u2713 Emergency Alert Sent" : "\u2713 Waiter Called";
+          callWaiterBtn2.textContent = label;
           callWaiterBtn2.disabled = true;
           setTimeout(() => {
             callWaiterBtn2.textContent = "Call Waiter";
@@ -474,11 +566,11 @@ async function initializeHeaderModals() {
         callWaiterError.style.display = "block";
       } finally {
         callWaiterSubmit.disabled = false;
-        callWaiterSubmit.textContent = "Call Waiter";
+        callWaiterSubmit.textContent = selectedAlertType === "emergency" ? "Send Emergency" : "Call Waiter";
       }
     };
 
-    window.addEventListener("click", function(event) {
+    window.addEventListener("click", function (event) {
       if (event.target === callWaiterModal) {
         callWaiterModal.style.display = "none";
       }
