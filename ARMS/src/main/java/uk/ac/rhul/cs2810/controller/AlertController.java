@@ -12,9 +12,11 @@ import uk.ac.rhul.cs2810.model.Alert;
 import uk.ac.rhul.cs2810.model.AlertType;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.RestaurantTable;
+import uk.ac.rhul.cs2810.model.Waiter;
 import uk.ac.rhul.cs2810.repository.AlertRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
 import uk.ac.rhul.cs2810.repository.RestaurantTableRepository;
+import uk.ac.rhul.cs2810.repository.WaiterRepository;
 
 /**
  * Controller for /alert endpoint to manage alerts.
@@ -25,6 +27,7 @@ public class AlertController {
 
   private final AlertRepository alertRepo;
   private final RestaurantTableRepository tableRepo;
+  private final WaiterRepository waiterRepo;
   private final OrderRepository orderRepo;
 
   /**
@@ -32,11 +35,14 @@ public class AlertController {
    *
    * @param alertRepo alert repository
    * @param tableRepo table repository
+   * @param waiterRepo waiter repository
+   * @param orderRepo order repository
    */
   public AlertController(AlertRepository alertRepo, RestaurantTableRepository tableRepo,
-      OrderRepository orderRepo) {
+      OrderRepository orderRepo, WaiterRepository waiterRepo) {
     this.alertRepo = alertRepo;
     this.tableRepo = tableRepo;
+    this.waiterRepo = waiterRepo;
     this.orderRepo = orderRepo;
   }
 
@@ -57,7 +63,6 @@ public class AlertController {
     Alert alert = new Alert(AlertType.ORDER, restaurantTable);
     alert.setOrder(order);
     alert.setTime(LocalDateTime.now());
-    alert.setWaiter(restaurantTable.getWaiter());
     return alertRepo.save(alert);
   }
 
@@ -130,5 +135,84 @@ public class AlertController {
       alert.setTime(LocalDateTime.now());
       return ResponseEntity.ok(alertRepo.save(alert));
     }).orElse(ResponseEntity.notFound().build());
+  }
+
+  /**
+   * Creates a EMERGENCY alert for a given table. Can be called only by a Waiter or above when they
+   * need to alert other waiters of an emergency.
+   *
+   * @param tableId the table requesting the waiter
+   * @return 200 OK with the saved Alert, or 404 if table not found
+   */
+  @PostMapping("/{tableId}/emergency")
+  public ResponseEntity<?> callEmergency(@PathVariable long tableId) {
+    return tableRepo.findById(tableId).map(table -> {
+      Alert alert = new Alert(AlertType.EMERGENCY, table);
+      alert.setTime(LocalDateTime.now());
+      return ResponseEntity.ok(alertRepo.save(alert));
+    }).orElse(ResponseEntity.notFound().build());
+  }
+
+  /**
+   * Creates an alert with ORDER_READY with the AlertStatus enum for a given table. Should be
+   * created by kitchen staff when orders are ready.
+   *
+   *
+   * @param tableId the table where the order is ready to be delivered to
+   * @return response, 200 OK or 404 if table not found
+   */
+  @PostMapping("/{tableId}/orderReady")
+  public ResponseEntity<?> orderReady(@PathVariable long tableId) {
+    return tableRepo.findById(tableId).map(table -> {
+      Alert alert = new Alert(AlertType.ORDER_READY, table);
+      alert.setTime(LocalDateTime.now());
+      return ResponseEntity.ok(alertRepo.save(alert));
+    }).orElse(ResponseEntity.notFound().build());
+  }
+
+  /**
+   * Creates a WAITER_ASSISTANCE alert for a given table, assigned to a specific waiter. Called when
+   * a waiter needs assistance from another waiter.
+   *
+   * @param tableId the table requiring assistance
+   * @param waiterId the waiter requesting assistance
+   * @return 200 OK with the saved Alert, or 404 if table or waiter not found
+   */
+  @PostMapping("/{tableId}/waiterAssistance/{waiterId}")
+  public ResponseEntity<?> waiterAssistance(@PathVariable long tableId,
+      @PathVariable long waiterId) {
+    Optional<RestaurantTable> optionalTable = tableRepo.findById(tableId);
+    Optional<Waiter> optionalWaiter = waiterRepo.findById(waiterId);
+
+    if (optionalTable.isEmpty() || optionalWaiter.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+
+    Alert alert = new Alert(AlertType.WAITER_ASSISTANCE, optionalTable.get(), optionalWaiter.get());
+    alert.setTime(LocalDateTime.now());
+    return ResponseEntity.ok(alertRepo.save(alert));
+  }
+
+  /**
+   * Assigns an additional waiter to an existing alert.
+   *
+   * @param alertId the alert to update
+   * @param waiterId the waiter to assign
+   * @return 200 OK with updated alert, or 404 if not found
+   */
+  @PutMapping("/{alertId}/assignWaiter/{waiterId}")
+  public ResponseEntity<?> assignWaiter(@PathVariable Long alertId, @PathVariable Long waiterId) {
+    Optional<Alert> optionalAlert = alertRepo.findById(alertId);
+    Optional<Waiter> optionalWaiter = waiterRepo.findById(waiterId);
+
+    if (optionalAlert.isEmpty() || optionalWaiter.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+
+    Alert alert = optionalAlert.get();
+    alert.setWaiter(optionalWaiter.get());
+    alertRepo.save(alert);
+
+    return ResponseEntity.ok(alert);
   }
 }
