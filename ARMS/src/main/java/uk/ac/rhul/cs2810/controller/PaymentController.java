@@ -20,6 +20,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.model.BasketItem;
+import uk.ac.rhul.cs2810.model.Ingredient;
+import uk.ac.rhul.cs2810.model.MenuItem;
+import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 
 /**
  * Controller for handling Stripe payment and making checkout sessions.
@@ -32,14 +35,17 @@ public class PaymentController {
   private String stripeApiKey;
 
   private final OrderController orderController;
+  private final MenuItemRepository itemRepo;
 
   /**
    * Constructor for PaymentController.
    *
    * @param orderController the OrderController used to fetch order info/items
+   * @param itemRepo the MenuItemRepository
    */
-  public PaymentController(OrderController orderController) {
+  public PaymentController(OrderController orderController, MenuItemRepository itemRepo) {
     this.orderController = orderController;
+    this.itemRepo = itemRepo;
   }
 
   /**
@@ -55,44 +61,60 @@ public class PaymentController {
       List<SessionCreateParams.LineItem> stripeLineItems = new ArrayList<>();
 
       for (BasketItem item : basketItems) {
-        long priceInPence = (long) (item.getPrice() * 100);
+        MenuItem menuItem = itemRepo.findById(item.getId())
+            .orElseThrow(() -> new RuntimeException("MenuItem not found"));
 
-        String fullItemName = item.getName();
-        String name;
-        String modifications;
+        float price = (float) menuItem.getPrice();
+        String description = null;
 
-        Pattern p = Pattern.compile("^(.+?)\\s*\\((.+)\\)$");
-        Matcher m = p.matcher(fullItemName);
+        // parse the edited text if present
+        Pattern pattern = Pattern.compile("^(.+?)\\s*\\(Edited:\\s*(.+)\\)$");
+        Matcher matcher = pattern.matcher(item.getName());
 
-        if (m.matches()) {
-          name = m.group(1);
-          modifications = m.group(2);
-        } else {
-          name = fullItemName;
-          modifications = null;
+        if (matcher.matches()) {
+          String modifications = matcher.group(2);
+          description = modifications;
+          // calculate extra cost by matching parsed quantities against default ingredients
+          for (String splitModifications : modifications.split(",")) {
+            splitModifications = splitModifications.trim();
+            String[] parts = splitModifications.split(" ", 2);
+            if (parts.length < 2)
+              continue;
+
+            int savedQty = Integer.parseInt(parts[0]);
+            String ingName = parts[1].trim();
+
+            Ingredient ingredientsStream = menuItem.getIngredients().stream()
+                .filter(items -> items.getName().equalsIgnoreCase(ingName)).findFirst()
+                .orElse(null);
+
+            if (ingredientsStream != null && savedQty > ingredientsStream.getQuantity()) {
+              price += (savedQty - ingredientsStream.getQuantity())
+                  * ingredientsStream.getPricePerUnit();
+            }
+          }
         }
 
-        System.out.println(name);
+        long priceInPence = (long) (price * 100);
+
         stripeLineItems
             .add(SessionCreateParams.LineItem.builder().setQuantity((long) item.getQuantity())
                 .setPriceData(SessionCreateParams.LineItem.PriceData.builder().setCurrency("gbp")
                     .setUnitAmount(priceInPence)
                     .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                        .setName(name).setDescription(modifications).build())
+                        .setName(matcher.matches() ? matcher.group(1) : item.getName())
+                        .setDescription(description).build())
                     .build())
                 .build());
       }
 
       long thirtyMinutes = Instant.now().plus(30, ChronoUnit.MINUTES).getEpochSecond();
 
-      SessionCreateParams params =
-          SessionCreateParams.builder().setMode(SessionCreateParams.Mode.PAYMENT)
-              .setExpiresAt(thirtyMinutes)
-              .setSuccessUrl("http://localhost:2810/success.html?session_id={CHECKOUT_SESSION_ID}")
-              .setCancelUrl("http://localhost:2810/cancel.html?session_id={CHECKOUT_SESSION_ID}")
-              .putMetadata("order_id", String.valueOf(orderId))
-              .addAllLineItem(stripeLineItems)
-              .build();
+      SessionCreateParams params = SessionCreateParams.builder()
+          .setMode(SessionCreateParams.Mode.PAYMENT).setExpiresAt(thirtyMinutes)
+          .setSuccessUrl("http://localhost:2810/success.html?session_id={CHECKOUT_SESSION_ID}")
+          .setCancelUrl("http://localhost:2810/cancel.html?session_id={CHECKOUT_SESSION_ID}")
+          .putMetadata("order_id", String.valueOf(orderId)).addAllLineItem(stripeLineItems).build();
 
       RequestOptions requestOptions = RequestOptions.builder().setApiKey(stripeApiKey).build();
 
@@ -112,9 +134,7 @@ public class PaymentController {
   @GetMapping("/verify/{sessionId}")
   public ResponseEntity<?> verify(@PathVariable String sessionId) {
     try {
-      RequestOptions requestOptions = RequestOptions.builder()
-          .setApiKey(stripeApiKey)
-          .build();
+      RequestOptions requestOptions = RequestOptions.builder().setApiKey(stripeApiKey).build();
 
       Session session = Session.retrieve(sessionId, requestOptions);
 
@@ -130,11 +150,8 @@ public class PaymentController {
 
         String transactionId = session.getPaymentIntent();
 
-        return ResponseEntity.ok(Map.of(
-          "message", "Payment verified successfully!",
-          "transactionId", transactionId,
-          "orderId", orderId
-        ));
+        return ResponseEntity.ok(Map.of("message", "Payment verified successfully!",
+            "transactionId", transactionId, "orderId", orderId));
       } else {
         return ResponseEntity.badRequest().body(Map.of("message", "Payment not complete."));
       }
@@ -153,9 +170,7 @@ public class PaymentController {
   @GetMapping("/expire/{sessionId}")
   public ResponseEntity<?> expire(@PathVariable String sessionId) {
     try {
-      RequestOptions requestOptions = RequestOptions.builder()
-          .setApiKey(stripeApiKey)
-          .build();
+      RequestOptions requestOptions = RequestOptions.builder().setApiKey(stripeApiKey).build();
 
       Session session = Session.retrieve(sessionId, requestOptions);
 

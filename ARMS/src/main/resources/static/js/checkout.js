@@ -59,10 +59,10 @@ async function paramCheck(){
 
 async function updateTotalPrice(items) {
   totalPrice = 0;
-  let extraCost = 0;
   const priceTag = document.getElementById("priceTag");
 
   for(let item of items) {
+    let extraCost = 0;
     const response = await fetch(`/menuItems/${item.id}`);
     const data = await response.json();
 
