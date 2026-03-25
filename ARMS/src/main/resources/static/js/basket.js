@@ -224,20 +224,30 @@ async function saveChanges(itemId, itemName,allOriginalItems){
     const ingredientQuantities = [];
     document.querySelectorAll('.edit-flexbox').forEach(element => {
       const id = parseInt(element.dataset.id);
+      const quantity = parseInt(element.querySelector(`.ingredient-quantity`).textContent);
+      const name = element.querySelector(`.ingredient-name`).textContent.split(':')[0].trim();
       
-      const quantity = parseInt(element.querySelector('.ingredient-quantity').textContent);
       if (quantity >= 0){
-        ingredientQuantities.push(`${quantity} ${element.querySelector('.ingredient-name').textContent.split(':')[0].trim()}`);
+        ingredientQuantities.push({id, name, quantity});
       }
     });
 
+    const originalFormatted = allOriginalItems
+    .filter(item => item.isEditable)
+    .map(item => ({id: item.id, name: item.name, quantity: item.quantity}));
+
+    const noChanges = ingredientQuantities.every((ingredient, i) =>
+    ingredient.id === originalFormatted[i]?.id && ingredient.quantity === originalFormatted[i]?.quantity
+    );
+
     let editedName = "None";
-    if (originalItem.name.includes("(Edited:")){
-      const baseName = originalItem.name.split(" (Edited:")[0];
-      editedName = `${baseName} (Edited: ${ingredientQuantities.join(', ')})`;
-    }
-    else{
-      editedName = `${originalItem.name} (Edited: ${ingredientQuantities.join(', ')})`;
+    if (noChanges){
+      console.log("No changes detetced.");
+      editedName = originalItem.name.split(" (Edited:")[0];
+    } else{
+      const baseName = originalItem.name.split (" Edited:")[0];
+      const newData = ingredientQuantities.map(item => `${item.quantity} ${item.name}`).join(', ');
+      editedName = `${baseName} (Edited: ${newData})`;
     }
     const editedItem ={
       id: originalItem.id,
@@ -248,14 +258,6 @@ async function saveChanges(itemId, itemName,allOriginalItems){
       ingredients: ingredientQuantities
     };
 
-    const originalFormatted = allOriginalItems
-    .filter(item => item.isEditable)
-    .map(item => `${item.quantity} ${item.name}`);
-
-    if (JSON.stringify(ingredientQuantities) === JSON.stringify(originalFormatted)){
-      console.log("No changes detected.");
-      editedItem.name = editedItem.name.split(" (Edited: ")[0];
-    }
     removeFromBasket(originalItem,1);
     addToCart(editedItem);
 

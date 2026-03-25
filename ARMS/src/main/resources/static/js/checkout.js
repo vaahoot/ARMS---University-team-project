@@ -64,6 +64,11 @@ async function updateTotalPrice(items) {
   for(let item of items) {
     const response = await fetch(`/menuItems/${item.id}`);
     const data = await response.json();
+    /**if (data.name.contains("(Edited: ")){
+      const ingredientResponse = await fetch (`/menuItems/${data.id}/ingredients`)
+      const ingredientData = await response.json();
+
+    }**/
 
     totalPrice += data.price * item.quantity;
   }
@@ -403,22 +408,31 @@ async function saveChanges(itemId, itemName,allOriginalItems){
     const ingredientQuantities = [];
     document.querySelectorAll('.edit-flexbox').forEach(element => {
       const id = parseInt(element.dataset.id);
+      const quantity = parseInt(element.querySelector(`.ingredient-quantity`).textContent);
+      const name = element.querySelector(`.ingredient-name`).textContent.split(':')[0].trim();
       
-      const quantity = parseInt(element.querySelector('.ingredient-quantity').textContent);
       if (quantity >= 0){
-        ingredientQuantities.push(`${quantity} ${element.querySelector('.ingredient-name').textContent.split(':')[0].trim()}`);
+        ingredientQuantities.push({id, name, quantity});
       }
     });
 
-    let editedName = "None";
-    if (originalItem.name.includes("(Edited:")){
-      const baseName = originalItem.name.split(" (Edited:")[0];
-      editedName = `${baseName} (Edited: ${ingredientQuantities.join(', ')})`;
-    }
-    else{
-      editedName = `${originalItem.name} (Edited: ${ingredientQuantities.join(', ')})`;
-    }
+    const originalFormatted = allOriginalItems
+    .filter(item => item.isEditable)
+    .map(item => ({id: item.id, name: item.name, quantity: item.quantity}));
 
+    const noChanges = ingredientQuantities.every((ingredient, i) =>
+    ingredient.id === originalFormatted[i]?.id && ingredient.quantity === originalFormatted[i]?.quantity
+    );
+
+    let editedName = "None";
+    if (noChanges){
+      console.log("No changes detetced.");
+      editedName = originalItem.name.split(" (Edited:")[0];
+    } else{
+      const baseName = originalItem.name.split (" Edited:")[0];
+      const newData = ingredientQuantities.map(item => `${item.quantity} ${item.name}`).join(', ');
+      editedName = `${baseName} (Edited: ${newData})`;
+    }
     const editedItem ={
       id: originalItem.id,
       name: editedName,
@@ -428,21 +442,12 @@ async function saveChanges(itemId, itemName,allOriginalItems){
       ingredients: ingredientQuantities
     };
 
-    const originalFormatted = allOriginalItems
-    .filter(item => item.isEditable)
-    .map(item => `${item.quantity} ${item.name}`);
-
-    if (JSON.stringify(ingredientQuantities) === JSON.stringify(originalFormatted)){
-      console.log("No changes detected.");
-      editedItem.name = editedItem.name.split(" (Edited: ")[0];
-    }
     removeFromCheckout(originalItem,1);
     addToCheckout(editedItem);
 
     document.getElementById("edit-outer").classList.add("hidden");
 
     console.log("Edited item saved to checkout!");
-    await loadCheckout();
     await setPrepTimes();
     await calculateETA();
 
@@ -462,7 +467,8 @@ function addToCheckout(item){
       name: item.name,
       price: item.price,
       quantity: 1,
-      prepTime: item.prepTime
+      prepTime: item.prepTime,
+      ingredients: item.ingredients
     });
   }
 

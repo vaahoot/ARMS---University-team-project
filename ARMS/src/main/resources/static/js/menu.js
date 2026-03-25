@@ -42,9 +42,7 @@ const res = await fetch(`/menuItems/${itemId}/ingredients`);
 
   const data = await res.json();
 
-  return data._embedded.ingredients
-    .filter(item => item.isEditable)
-    .map(item => `${item.quantity} ${item.name}`)
+  return data._embedded.ingredients.filter(item => item.isEditable);
 }
 
 // ── Load menu ────────────────────────────────────────────────────────────────
@@ -157,9 +155,9 @@ async function renderMenu(menuItems) {
         const ingredients = await getFormattedIngredients(btn.dataset.id);
 
         addToCart({
-          id:       btn.dataset.id,
-          name:     btn.dataset.name,
-          price:    parseFloat(btn.dataset.price),
+          id: btn.dataset.id,
+          name: btn.dataset.name,
+          price: parseFloat(btn.dataset.price),
           quantity: 1,
           prepTime: btn.dataset.preptime,
           ingredients: ingredients
