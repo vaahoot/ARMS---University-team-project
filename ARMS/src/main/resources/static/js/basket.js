@@ -98,6 +98,7 @@ function loadBasket() {
   }
 }
 
+<<<<<<< HEAD
 /**
  * Redirects the user to the checkout page if they are logged in
  * and have items in their basket. Shows a login modal if not logged in,
@@ -105,6 +106,10 @@ function loadBasket() {
  */
 async function goToCheckout() {
   /*
+=======
+async function goToCheckout() {
+  
+>>>>>>> cf98af9 (#79 typosgit add . grrgit add .)
   const savedUserString = localStorage.getItem("current_user");
   if (!savedUserString || savedUserString === null) {
     const loginModal = document.getElementById("loginModal");
@@ -112,12 +117,14 @@ async function goToCheckout() {
     return;
   }
 
+  /*
   if (!basketData.length <= 0) {
     window.location.href = "checkout.html";
   } else {
     alert("There is nothing inside of your basket!");
   }
   */
+<<<<<<< HEAD
   
   // 
   const savedUserString = localStorage.getItem("current_user");
@@ -126,8 +133,10 @@ async function goToCheckout() {
       loginModal.style.display= "block";
       return;
     }
+=======
+>>>>>>> cf98af9 (#79 typosgit add . grrgit add .)
 
-    if (basketData.length <= 0) { 
+    if (basketData.length <= 0) { // slightly easier to read logic than above :)
       alert("There is nothing inside of your basket!");
       return;
     }
@@ -138,7 +147,6 @@ async function goToCheckout() {
     } else {
       window.location.href = "checkout.html";
     }
-  
 }
 
 /**
@@ -176,7 +184,7 @@ async function renderBasketItems() {
       <span>£${prices[index].toFixed(2)} each</span>
       <p></p>
       <div class="basket-flexbox">
-        <a class="quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-prepTime="${item.prepTime}">   +   </a>
+        <a class="quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-preptime="${item.prepTime}" data-category="${item.category || ''}">   +   </a>
          |
         <a class="quantityBtn minus-btn" data-index="${index}">   -   </a> 
          |
@@ -247,7 +255,7 @@ async function editItem(itemId, itemName){
   const currentBasketItem = basketData.find(currentItem => currentItem.id == itemId && currentItem.name == itemName);
   const savedIngredients = currentBasketItem?.ingredients || [];
 
-  count = 0;
+  let count = 0;
 
   try{
     const res = await fetch (`/menuItems/${itemId}/ingredients`);
@@ -387,7 +395,8 @@ async function saveChanges(itemId, itemName,allOriginalItems){
       price: originalItem.price,
       quantity: 1,
       prepTime: originalItem.prepTime,
-      ingredients: ingredientQuantities
+      ingredients: ingredientQuantities,
+      category: originalItem.category
     };
 
     await removeFromBasket(originalItem,1);
@@ -420,6 +429,10 @@ async function addToCart(item){
 
   if (existing) {
     existing.quantity++;
+    // when an item already exists, preserve category
+    if (!existing.category && item.category) {
+        existing.category = item.category;
+      }
   } else {
     basketData.push({
       id: item.id,
@@ -427,7 +440,8 @@ async function addToCart(item){
       name: item.name,
       price: item.price,
       quantity: 1,
-      prepTime: item.prepTime
+      prepTime: item.prepTime,
+      category: item.category
     });
   }
 
