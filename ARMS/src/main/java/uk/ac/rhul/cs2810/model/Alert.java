@@ -106,6 +106,27 @@ public class Alert {
     return null;
   }
 
+  /**
+   * Getter method to return the waiter id of the additional waiter set through the waiter field.
+   *
+   * @return waiter id, if found, else null.
+   */
+  public Long getAdditionalWaiterId() {
+    return this.waiter != null ? this.waiter.getId() : null;
+  }
+
+  /**
+   * Getter method to get the waiter name from the table link.
+   *
+   * @return name of the waiter as a string.
+   */
+  public String getTableWaiterName() {
+    if (table != null && table.getWaiter() != null) {
+      return table.getWaiter().getName();
+    }
+    return null;
+  }
+
   // Getters and Setters
 
   /**
