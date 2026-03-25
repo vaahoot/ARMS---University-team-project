@@ -1,7 +1,8 @@
 /* commit marker */
 
 const REFRESH_MS = 3000;
-const USE_TEST_DATA = true; 
+const VERIFY_MS = 30000;
+const USE_TEST_DATA = false; 
 
 let orderData = {};
 let progress;
@@ -11,69 +12,81 @@ document.addEventListener('DOMContentLoaded', async () => {
     progress = document.getElementById('progress');
     steps = document.querySelectorAll('.step');
 
-    await loadOrder();
+    await verifyOrder();
 
     // waiting time update
-    setInterval(loadOrder, REFRESH_MS);
     setInterval(updateWaitingTimeUI, 1000);
 
-    // ensure simulate runs only once
+    // re-verify with backend every 30 seconds
+    setInterval(verifyOrder, VERIFY_MS);
+
+    // simulate for test 
     if (USE_TEST_DATA) {
         simulateProgress();
     }
 });
 
-//fetch backend/test data
-async function loadOrder() {
+//verify order
+async function verifyOrder() {
 
+    let storedOrder;
+
+    // test 
     if (USE_TEST_DATA) {
-
         console.log("Using TEST DATA");
 
-        // fix: keep fixed time for test data
-        if (!window.fixedOrderTime) {
-            window.fixedOrderTime = new Date(Date.now() - 14.5 * 60000).toISOString();
-        }
-
-        orderData = {
+        storedOrder = {
             id: 112,
-            customer: { name: "Justin Time" },
+            customer: { name: "Test User" },
             items: [
                 { item: { name: "Burger" } },
-                { item: { name: "Wings" } },
-                { item: { name: "Orange Juice" } }
+                { item: { name: "Wings" } }
             ],
-            orderTime: window.fixedOrderTime,
+            orderTime: new Date().toISOString(),
             status: "PENDING"
         };
 
-    } else {
-
-        try {
-            const res = await fetch('/order/current');
-
-            if (!res.ok) throw new Error(`Server error: ${res.status}`);
-
-            const data = await res.json();
-
-            // order time consiwwstent 
-            if (!window.fixedOrderTime) {
-                window.fixedOrderTime = data.orderTime || data.timePlaced;
-            }
-
-            orderData = data;
-            orderData.orderTime = window.fixedOrderTime;
-
-        } catch (err) {
-            console.error("Backend error:", err);
-            return;
-        }
+        orderData = storedOrder;
+        updateUI();
+        return; 
     }
 
-    updateUI();
-} // missing bracket
+    const local = localStorage.getItem("order");
 
-//ui update
+    if (!local) {
+        showInvalidOrder();
+        return;
+    }
+
+    storedOrder = JSON.parse(local);
+
+    try {
+        const res = await fetch(`http://localhost:2810/orders/${storedOrder.id}`);
+
+        if (!res.ok) throw new Error("Order not found");
+
+        const backendOrder = await res.json();
+
+        if (!backendOrder) {
+            throw new Error("No order returned");
+        }
+
+        console.log("Stored order:", storedOrder);
+        console.log("Backend response:", backendOrder);
+
+        orderData = backendOrder;
+
+        updateUI();
+
+    } catch (err) {
+        console.error("Verification failed:", err);
+
+        localStorage.removeItem("order");
+        showInvalidOrder();
+    }
+}
+
+//updates ui
 function updateUI() {
 
     if (!orderData) return;
@@ -99,7 +112,6 @@ function updateUI() {
             .map(i => i.item?.name)
             .join(' ,  ')}`;
 
-    // FIX: only set once
     const timePlacedEl = document.getElementById('timePlaced');
     if (!timePlacedEl.dataset.set) {
         timePlacedEl.innerText = `Time Placed: ${formattedTime}`;
@@ -110,17 +122,20 @@ function updateUI() {
     updateWaitingTimeUI();
 }
 
-//waiting time and delayed logic
+//waiting time
 function calculateWaitingTime(orderTime) {
-    const now = new Date();
     const start = new Date(orderTime);
-    if (isNaN(start)) return 0;
 
-    const diff = (now - start) / 1000; // seconds
+    if (isNaN(start)) return { minutes: 0, text: "0m 0s" };
+
+    const now = new Date();
+
+    const diff = Math.floor((now - start) / 1000);
+
     const minutes = Math.floor(diff / 60);
-    const seconds = Math.floor(diff % 60);
+    const seconds = diff % 60;
 
-    return `${minutes}m ${seconds}s`;
+    return { minutes, text: `${minutes}m ${seconds}s` };
 }
 
 function updateWaitingTimeUI() {
@@ -128,15 +143,12 @@ function updateWaitingTimeUI() {
     if (!orderData) return;
 
     const time = orderData.orderTime || orderData.timePlaced;
-    const waitingTime = calculateWaitingTime(time);
+    const { minutes, text } = calculateWaitingTime(time);
 
     const element = document.getElementById("waitingTime");
     if (!element) return;
 
-    element.innerText = "Waiting Time: " + waitingTime;
-
-    const [minutesStr] = waitingTime.split('m');
-    const minutes = parseInt(minutesStr, 10);
+    element.innerText = "Waiting Time: " + text;
 
     if (minutes >= 15) {
         element.style.color = "red";
@@ -149,7 +161,8 @@ function updateWaitingTimeUI() {
 //progress
 function updateProgress(step) {
 
-    if (step === -1) return; // stop when cancelled
+    if (!progress || !steps) return;
+    if (step === -1) return;
 
     steps.forEach((s, index) => {
 
@@ -167,12 +180,12 @@ function updateProgress(step) {
     progress.style.width = percent + '%';
 }
 
-//status 
+//order status
 function mapStatus(status) {
 
     if (status === "CANCELLED") {
         showCancelled();
-        return -1; // stop progress
+        return -1;
     }
 
     switch (status) {
@@ -185,10 +198,10 @@ function mapStatus(status) {
     }
 }
 
-// CANCELLED UI
+//cancelled
 function showCancelled() {
 
-    progress.style.width = '0%';
+    if (progress) progress.style.width = '0%';
 
     steps.forEach(s => {
         s.classList.remove('active', 'completed');
@@ -197,7 +210,25 @@ function showCancelled() {
     document.getElementById('orderNumber').innerText = "Order Cancelled";
 }
 
-//test simulation to make sure ui working good
+//invalid order
+function showInvalidOrder() {
+    const container = document.getElementById("app");
+
+    if (!container) return;
+
+    container.innerHTML = `
+        <div class="center-box">
+            <div class="error-card">
+                <h2>Order not found or invalid</h2>
+                <button onclick="window.location.href='/menu.html'">
+                    Back to Menu
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+//test simulation
 function simulateProgress() {
 
     const startTime = new Date(orderData.orderTime);
