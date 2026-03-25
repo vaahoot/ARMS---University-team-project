@@ -36,6 +36,15 @@ async function checkPermissions() {
   }
 }
 
+async function getFormattedIngredients(itemId) {
+const res = await fetch(`/menuItems/${itemId}/ingredients`);
+  if (!res.ok) throw new Error("Failed to fetch ingredients");
+
+  const data = await res.json();
+
+  return data._embedded.ingredients.filter(item => item.isEditable);
+}
+
 // ── Load menu ────────────────────────────────────────────────────────────────
 
 async function loadMenu() {
@@ -55,7 +64,6 @@ async function loadMenu() {
         const nutritionText = await nutritionResponse.text();
         allergens = extractAllergensFromText(nutritionText);
       }
-
       return {
         ...item,
         allergens: allergens
@@ -135,21 +143,41 @@ async function renderMenu(menuItems) {
       }
       const info = await response.text();
 
+      const ingredientResponse = await fetch(`menuItems/${id}/ingredients`)
+      let ingredientText = "";
+      if (ingredientResponse.ok){
+        const ingredientData = await ingredientResponse.json();
+        const ingredients = ingredientData._embedded.ingredients;
+        if (ingredients.length === 0){
+          ingredientText = "\n\nIngredients:\nNone";
+        } else{
+          ingredientText = "\n\nIngredients:\n" + ingredients.map(ingredient => `${ingredient.name}: ${ingredient.quantity}`).join("\n");
+          }
+        }
+      
       document.getElementById("details-title").textContent = name;
-      document.getElementById("details-content").textContent = info;
+      document.getElementById("details-content").textContent = info + ingredientText;
       document.getElementById("details-outer").classList.remove("hidden");
     })
   })
 
   document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      addToCart({
-        id:       btn.dataset.id,
-        name:     btn.dataset.name,
-        price:    parseFloat(btn.dataset.price),
-        quantity: 1,
-        prepTime: btn.dataset.preptime
-      });
+    btn.addEventListener("click", async () => {
+      try{
+        const ingredients = await getFormattedIngredients(btn.dataset.id);
+
+        addToCart({
+          id: btn.dataset.id,
+          name: btn.dataset.name,
+          price: parseFloat(btn.dataset.price),
+          quantity: 1,
+          prepTime: btn.dataset.preptime,
+          ingredients: ingredients
+        });
+        
+      }catch (error){
+        console.error("Failed to add item with ingredients: ",e);
+      }
     })
   })
 

@@ -20,7 +20,9 @@ public class Ingredient {
   private String unit;
   private int quantity;
   private float stockQuantity;
+  private double pricePerUnit;
   private boolean isAllergen;
+  private boolean isEditable;
 
   /**
    * Empty constructor.
@@ -33,17 +35,21 @@ public class Ingredient {
    * @param name string which is the name the ingredient
    * @param unit of the ingredient
    * @param quantity int value to determine its count
+   * @param pricePerUnit double price for each ingredient
    * @param stockQuantity float value of its overall quantity
    * @param isAllergen boolean to determine if its an allergen
+   * @param isEditable boolean to determine if it can be edited in basket
    */
-  public Ingredient(Long id, String name, String unit, int quantity, float stockQuantity,
-      boolean isAllergen) {
+  public Ingredient(Long id, String name, String unit, int quantity, double pricePerUnit,
+      float stockQuantity, boolean isAllergen, boolean isEditable) {
     this.id = id;
     this.name = name;
     this.unit = unit;
+    this.pricePerUnit = pricePerUnit;
     this.stockQuantity = stockQuantity;
     this.quantity = quantity;
     this.isAllergen = isAllergen;
+    this.isEditable = isEditable;
   }
 
   /**
@@ -142,6 +148,22 @@ public class Ingredient {
 
   public void setQuantity(int quantity) {
     this.quantity = quantity;
+  }
+
+  public double getPricePerUnit() {
+    return pricePerUnit;
+  }
+
+  public void setPricePerUnit(double pricePerUnit) {
+    this.pricePerUnit = pricePerUnit;
+  }
+
+  public boolean getIsEditable() {
+    return isEditable;
+  }
+
+  public void setIsEditable(boolean isEditable) {
+    this.isEditable = isEditable;
   }
 
 

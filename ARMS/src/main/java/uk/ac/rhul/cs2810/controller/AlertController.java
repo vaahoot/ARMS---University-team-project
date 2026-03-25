@@ -10,8 +10,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.model.Alert;
 import uk.ac.rhul.cs2810.model.AlertType;
+import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.RestaurantTable;
 import uk.ac.rhul.cs2810.repository.AlertRepository;
+import uk.ac.rhul.cs2810.repository.OrderRepository;
 import uk.ac.rhul.cs2810.repository.RestaurantTableRepository;
 
 /**
@@ -23,6 +25,7 @@ public class AlertController {
 
   private final AlertRepository alertRepo;
   private final RestaurantTableRepository tableRepo;
+  private final OrderRepository orderRepo;
 
   /**
    * Constructor for the controller.
@@ -30,9 +33,11 @@ public class AlertController {
    * @param alertRepo alert repository
    * @param tableRepo table repository
    */
-  public AlertController(AlertRepository alertRepo, RestaurantTableRepository tableRepo) {
+  public AlertController(AlertRepository alertRepo, RestaurantTableRepository tableRepo,
+      OrderRepository orderRepo) {
     this.alertRepo = alertRepo;
     this.tableRepo = tableRepo;
+    this.orderRepo = orderRepo;
   }
 
   /**
@@ -41,12 +46,18 @@ public class AlertController {
    * @param tableId the table which the order is from
    * @return the saved Alert entity
    */
-  @PutMapping("/{tableId}/makeOrderAlert")
-  public Alert createOrderAlert(@PathVariable long tableId) {
+  @PutMapping("/{tableId}/makeOrderAlert/{orderId}")
+  public Alert createOrderAlert(@PathVariable long tableId, @PathVariable long orderId) {
     RestaurantTable restaurantTable =
         tableRepo.findById(tableId).orElseThrow(() -> new RuntimeException("Table not found"));
+
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+
     Alert alert = new Alert(AlertType.ORDER, restaurantTable);
+    alert.setOrder(order);
     alert.setTime(LocalDateTime.now());
+    alert.setWaiter(restaurantTable.getWaiter());
     return alertRepo.save(alert);
   }
 
@@ -114,12 +125,10 @@ public class AlertController {
    */
   @PostMapping("/{tableId}/callWaiter")
   public ResponseEntity<?> callWaiter(@PathVariable long tableId) {
-    return tableRepo.findById(tableId)
-        .map(table -> {
-          Alert alert = new Alert(AlertType.CALL_WAITER, table);
-          alert.setTime(LocalDateTime.now());
-          return ResponseEntity.ok(alertRepo.save(alert));
-        })
-        .orElse(ResponseEntity.notFound().build());
+    return tableRepo.findById(tableId).map(table -> {
+      Alert alert = new Alert(AlertType.CALL_WAITER, table);
+      alert.setTime(LocalDateTime.now());
+      return ResponseEntity.ok(alertRepo.save(alert));
+    }).orElse(ResponseEntity.notFound().build());
   }
 }

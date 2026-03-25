@@ -17,6 +17,8 @@ public class OrderItemId implements Serializable {
   @Column(name = "item_id")
   private long itemId;
 
+  private String itemName;
+
   /**
    * Empty constructor.
    */
@@ -28,9 +30,10 @@ public class OrderItemId implements Serializable {
    * @param orderId long OrderID to use.
    * @param itemId long ItemID to use.
    */
-  public OrderItemId(long orderId, long itemId) {
+  public OrderItemId(long orderId, long itemId, String itemName) {
     this.orderId = orderId;
     this.itemId = itemId;
+    this.setItemName(itemName);
   }
 
 
@@ -51,6 +54,14 @@ public class OrderItemId implements Serializable {
     this.itemId = itemId;
   }
 
+  public String getItemName() {
+    return itemName;
+  }
+
+  public void setItemName(String itemName) {
+    this.itemName = itemName;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -60,11 +71,13 @@ public class OrderItemId implements Serializable {
       return false;
     }
     OrderItemId that = (OrderItemId) o;
-    return this.orderId == that.orderId && this.itemId == that.itemId;
+    return (this.orderId == that.orderId && this.itemId == that.itemId)
+        && (Objects.equals(this.getItemName(), that.getItemName()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(orderId, itemId);
+    return Objects.hash(orderId, itemId, getItemName());
   }
+
 }

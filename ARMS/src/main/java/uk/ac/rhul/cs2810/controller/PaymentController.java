@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,6 +36,9 @@ import uk.ac.rhul.cs2810.model.User;
 import uk.ac.rhul.cs2810.model.UserStatus;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
 import uk.ac.rhul.cs2810.repository.UserRepository;
+import uk.ac.rhul.cs2810.model.Ingredient;
+import uk.ac.rhul.cs2810.model.MenuItem;
+import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 
 /**
  * Controller for handling Stripe payment and making checkout sessions.
@@ -46,19 +51,26 @@ public class PaymentController {
   private String stripeApiKey;
 
   private final OrderController orderController;
+
   private final OrderRepository orderRepo;
   private final UserRepository userRepo;
+  private final MenuItemRepository itemRepo;
 
   /**
    * Constructor for PaymentController.
    *
    * @param orderController the OrderController used to fetch order info/items
+   * @param itemRepo the MenuItemRepository
+   * @param userRepo the User Repository
+   * @param orderRepo OrderRepository
    */
+
   public PaymentController(OrderController orderController, OrderRepository orderRepo,
-      UserRepository userRepo) {
+      UserRepository userRepo, MenuItemRepository itemRepo) {
     this.orderController = orderController;
     this.orderRepo = orderRepo;
     this.userRepo = userRepo;
+    this.itemRepo = itemRepo;
   }
 
   /**
@@ -74,14 +86,51 @@ public class PaymentController {
       List<SessionCreateParams.LineItem> stripeLineItems = new ArrayList<>();
 
       for (BasketItem item : basketItems) {
-        long priceInPence = (long) (item.getPrice() * 100);
+        MenuItem menuItem = itemRepo.findById(item.getId())
+            .orElseThrow(() -> new RuntimeException("MenuItem not found"));
+
+        float price = (float) menuItem.getPrice();
+        String description = null;
+
+        // parse the edited text if present
+        Pattern pattern = Pattern.compile("^(.+?)\\s*\\(Edited:\\s*(.+)\\)$");
+        Matcher matcher = pattern.matcher(item.getName());
+
+        if (matcher.matches()) {
+          String modifications = matcher.group(2); // second side of edited name
+          description = modifications;
+          // calculate extra cost by matching parsed quantities against default ingredients
+          for (String splitModifications : modifications.split(",")) {
+            splitModifications = splitModifications.trim(); // keep splitting until only values
+            String[] parts = splitModifications.split(" ", 2);
+            if (parts.length < 2) { // skips if unable to split properly
+              continue;
+            }
+
+            int savedQty = Integer.parseInt(parts[0]);
+            String ingName = parts[1].trim();
+
+            Ingredient ingredientsStream = menuItem.getIngredients().stream()
+                .filter(items -> items.getName().equalsIgnoreCase(ingName)).findFirst()
+                .orElse(null);
+
+            // add prices of each additional ingredient from the filter
+            if (ingredientsStream != null && savedQty > ingredientsStream.getQuantity()) {
+              price += (savedQty - ingredientsStream.getQuantity())
+                  * ingredientsStream.getPricePerUnit();
+            }
+          }
+        }
+
+        long priceInPence = (long) (price * 100);
 
         stripeLineItems
             .add(SessionCreateParams.LineItem.builder().setQuantity((long) item.getQuantity())
                 .setPriceData(SessionCreateParams.LineItem.PriceData.builder().setCurrency("gbp")
                     .setUnitAmount(priceInPence)
                     .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                        .setName(item.getName()).build())
+                        .setName(matcher.matches() ? matcher.group(1) : item.getName())
+                        .setDescription(description).build())
                     .build())
                 .build());
       }
@@ -174,8 +223,8 @@ public class PaymentController {
   @PostMapping("/refund")
   public ResponseEntity<?> fullRefund(@Valid @RequestBody RefundRequest request) {
     try {
-      User user = userRepo.findById(request.getUserId()).orElseThrow(
-          () -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found"));
+      User user = userRepo.findById(request.getUserId())
+          .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found"));
 
       UserStatus permissions = user.getPermissions();
       if (permissions != UserStatus.ADMIN && permissions != UserStatus.MANAGER
@@ -189,8 +238,7 @@ public class PaymentController {
 
       if (!order.getIsPaid()) {
         return ResponseEntity.badRequest().body(
-            Map.of("message", "Cannot issue refund, payment for this order has not been complete")
-        );
+            Map.of("message", "Cannot issue refund, payment for this order has not been complete"));
       }
 
       if (order.getStatus() == OrderStatus.REFUNDED || order.getStatus() == OrderStatus.CANCELLED) {
@@ -221,22 +269,18 @@ public class PaymentController {
 
       Long amount = Optional.ofNullable(request.getAmount()).orElse(refundable);
       if (amount <= 0) {
-        return ResponseEntity.badRequest().body(
-            Map.of("message", "Refund amount must be greater than zero"));
+        return ResponseEntity.badRequest()
+            .body(Map.of("message", "Refund amount must be greater than zero"));
       }
       if (amount > refundable) {
-        return ResponseEntity.badRequest().body(
-            Map.of("message", "Refund amount exceeds the remaining refundable amount"));
+        return ResponseEntity.badRequest()
+            .body(Map.of("message", "Refund amount exceeds the remaining refundable amount"));
       }
-      Reason reason = Optional.ofNullable(request.getReason())
-          .map(Reason::valueOf)
+      Reason reason = Optional.ofNullable(request.getReason()).map(Reason::valueOf)
           .orElse(Reason.REQUESTED_BY_CUSTOMER);
 
-      RefundCreateParams params = RefundCreateParams.builder()
-          .setAmount(amount)
-          .setReason(reason)
-          .setPaymentIntent(session.getPaymentIntent())
-          .build();
+      RefundCreateParams params = RefundCreateParams.builder().setAmount(amount).setReason(reason)
+          .setPaymentIntent(session.getPaymentIntent()).build();
 
       Refund refund = Refund.create(params, requestOptions);
       String status = refund.getStatus();
@@ -250,11 +294,8 @@ public class PaymentController {
           order.setStatus(OrderStatus.PARTIALLY_REFUNDED);
         }
 
-        return ResponseEntity.ok(Map.of(
-            "message", "Refund success",
-            "refundId", refund.getId(),
-            "status", status
-        ));
+        return ResponseEntity
+            .ok(Map.of("message", "Refund success", "refundId", refund.getId(), "status", status));
       } else {
         return ResponseEntity.badRequest().body("Refund Failed");
       }

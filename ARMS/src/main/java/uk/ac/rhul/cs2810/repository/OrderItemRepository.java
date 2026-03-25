@@ -10,4 +10,5 @@ import uk.ac.rhul.cs2810.model.OrderItemId;
  */
 @Repository
 public interface OrderItemRepository extends CrudRepository<OrderItem, OrderItemId> {
+
 }
