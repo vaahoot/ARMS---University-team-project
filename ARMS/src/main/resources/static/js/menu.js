@@ -42,9 +42,7 @@ const res = await fetch(`/menuItems/${itemId}/ingredients`);
 
   const data = await res.json();
 
-  return data._embedded.ingredients
-    .filter(item => item.isEditable)
-    .map(item => `${item.quantity} ${item.name}`)
+  return data._embedded.ingredients.filter(item => item.isEditable);
 }
 
 // ── Load menu ────────────────────────────────────────────────────────────────
@@ -145,8 +143,20 @@ async function renderMenu(menuItems) {
       }
       const info = await response.text();
 
+      const ingredientResponse = await fetch(`menuItems/${id}/ingredients`)
+      let ingredientText = "";
+      if (ingredientResponse.ok){
+        const ingredientData = await ingredientResponse.json();
+        const ingredients = ingredientData._embedded.ingredients;
+        if (ingredients.length === 0){
+          ingredientText = "\n\nIngredients:\nNone";
+        } else{
+          ingredientText = "\n\nIngredients:\n" + ingredients.map(ingredient => `${ingredient.name}: ${ingredient.quantity}`).join("\n");
+          }
+        }
+      
       document.getElementById("details-title").textContent = name;
-      document.getElementById("details-content").textContent = info;
+      document.getElementById("details-content").textContent = info + ingredientText;
       document.getElementById("details-outer").classList.remove("hidden");
     })
   })
@@ -157,9 +167,9 @@ async function renderMenu(menuItems) {
         const ingredients = await getFormattedIngredients(btn.dataset.id);
 
         addToCart({
-          id:       btn.dataset.id,
-          name:     btn.dataset.name,
-          price:    parseFloat(btn.dataset.price),
+          id: btn.dataset.id,
+          name: btn.dataset.name,
+          price: parseFloat(btn.dataset.price),
           quantity: 1,
           prepTime: btn.dataset.preptime,
           ingredients: ingredients
