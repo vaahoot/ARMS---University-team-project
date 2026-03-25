@@ -86,6 +86,7 @@ async function updateTotalPrice(items) {
   priceTag.textContent = totalPrice.toFixed(2);
 }
 
+
 async function getItemTotalPrice(item) {
   if (!item.ingredients || item.ingredients.length === 0) return item.price;
 
