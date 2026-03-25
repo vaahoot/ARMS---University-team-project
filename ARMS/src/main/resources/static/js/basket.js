@@ -201,7 +201,7 @@ async function renderBasketItems() {
 
     //minus button logic
     document.querySelectorAll('.minus-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
+      btn.addEventListener('click', () => {
       const item = basketData[btn.dataset.index];
       removeFromBasket(item, 1);
     });
@@ -210,11 +210,7 @@ async function renderBasketItems() {
   document.querySelectorAll('.removeButton').forEach(btn => {
     btn.addEventListener('click', () => {
       const item = basketData[btn.dataset.index];
-      
-      document.querySelectorAll('.removeButton').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const item = basketData[btn.dataset.index];
-          removeFromBasket(item, item.quantity);
+      removeFromBasket(item, item.quantity);
     });
   });
 
