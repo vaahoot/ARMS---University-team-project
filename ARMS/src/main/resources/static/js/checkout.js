@@ -86,6 +86,25 @@ async function updateTotalPrice(items) {
   priceTag.textContent = totalPrice.toFixed(2);
 }
 
+async function getItemTotalPrice(item) {
+  if (!item.ingredients || item.ingredients.length === 0) return item.price;
+
+  const ingredientResponse = await fetch(`/menuItems/${item.id}/ingredients`);
+  const ingredientData = await ingredientResponse.json();
+  const defaultIngredients = ingredientData._embedded.ingredients;
+
+  let extraCost = 0;
+  for (let ingredient of item.ingredients) {
+    const foundIngredient = defaultIngredients.find(d => d.id === ingredient.id);
+    if (foundIngredient && ingredient.quantity > foundIngredient.quantity) {
+      const extra = ingredient.quantity - foundIngredient.quantity;
+      extraCost += extra * foundIngredient.pricePerUnit;
+    }
+  }
+
+  return item.price + extraCost;
+}
+
 function loadCheckout() {
   const basketIcon = document.getElementById("basketIcon"); //REMOVE BASKETICON
   basketIcon.style.display = "none";
@@ -115,7 +134,7 @@ function loadCheckout() {
   console.log(checkoutBasketData);  
 }
 
-function renderCheckoutItems(){
+async function renderCheckoutItems(){
   const checkoutContainer = document.getElementById("checkoutBasketItems");
   checkoutContainer.innerHTML = "";
 
@@ -124,10 +143,12 @@ function renderCheckoutItems(){
     return;
   }
 
+  const prices = await Promise.all(checkoutBasketData.map(item => getItemTotalPrice(item)));
+
   const htmlItems = checkoutBasketData.map((item, index) =>`
     <div class = "basket-item" id="item-${item.id}-${index}">
       <span>${item.name} x ${item.quantity} | </span>
-      <span>£${item.price.toFixed(2)} each</span>
+      <span>£${prices[index].toFixed(2)} each</span>
       <p></p> 
       <div class = "basket-flexbox">
         <a class = "optionButton" data-id ="${item.id}" data-name="${item.name}">Edit</a>
@@ -302,9 +323,9 @@ async function getOverallMenuItemPrepTime(itemData){
         if (!res.ok) throw new Error("Failed to fetch MenuItem.");
         data = await res.json();
 
-        let prepTime = data.prepTime;
-        let quantity = item.quantity || 1;
-        if (prepTime && typeof prepTime === "number"){
+        const prepTime = Number(data.prepTime);
+        const quantity = item.quantity || 1;
+        if (prepTime && !isNaN(prepTime)){
             totalPrepTime += prepTime * quantity;
             totalCount += quantity;
         }
@@ -312,11 +333,12 @@ async function getOverallMenuItemPrepTime(itemData){
     if (totalCount === 0){
       return 0;}
 
-    if (itemData.length === 1){
-    const meanPrepTime = Math.trunc(totalPrepTime / Math.trunc(totalCount/2));
-    return meanPrepTime;}
-    
-    return totalPrepTime;  
+    if (totalCount < 2){
+      totalCount = 2;
+    }
+
+    const meanPrepTime = Math.trunc(totalPrepTime / Math.trunc(totalCount));
+    return meanPrepTime;
 }
 
 async function addToOrderServer(orderId,itemName,itemId,quantity){
