@@ -517,6 +517,7 @@ async function initializeHeaderModals() {
         try {
           const res = await fetch("/waiter/working");
           if (res.ok) waiters = await res.json();
+          waiters = waiters.filter(w => w.id != user?.id);
         } catch (e) {
           callWaiterError.textContent = "Could not load waiters. Please try again.";
           callWaiterError.style.display = "block";

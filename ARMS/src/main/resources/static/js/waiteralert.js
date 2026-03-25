@@ -161,6 +161,8 @@ async function openAssignWaiter(alertId) {
     return;
   }
 
+  waiters = waiters.filter(w => w.id != currentUser?.id);
+
   const modal = document.getElementById("assignWaiterModal");
   const select = document.getElementById("assignWaiterSelect");
   const confirmBtn = document.getElementById("assignWaiterConfirm");
