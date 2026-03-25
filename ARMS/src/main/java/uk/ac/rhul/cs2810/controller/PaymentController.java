@@ -29,16 +29,16 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import uk.ac.rhul.cs2810.model.BasketItem;
+import uk.ac.rhul.cs2810.model.Ingredient;
+import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderStatus;
 import uk.ac.rhul.cs2810.model.RefundRequest;
 import uk.ac.rhul.cs2810.model.User;
 import uk.ac.rhul.cs2810.model.UserStatus;
+import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
 import uk.ac.rhul.cs2810.repository.UserRepository;
-import uk.ac.rhul.cs2810.model.Ingredient;
-import uk.ac.rhul.cs2810.model.MenuItem;
-import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 
 /**
  * Controller for handling Stripe payment and making checkout sessions.
