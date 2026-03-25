@@ -8,7 +8,11 @@ let orderData = {};
 let progress;
 let steps;
 
+
 let currentStep = 0; // stops flicker buggin
+
+
+
 
 document.addEventListener('DOMContentLoaded', async () => {
     progress = document.getElementById('progress');
