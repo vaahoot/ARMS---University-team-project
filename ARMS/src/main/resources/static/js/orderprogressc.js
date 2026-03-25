@@ -8,6 +8,8 @@ let orderData = {};
 let progress;
 let steps;
 
+let currentStep = 0; // stops flicker buggin
+
 document.addEventListener('DOMContentLoaded', async () => {
     progress = document.getElementById('progress');
     steps = document.querySelectorAll('.step');
@@ -61,23 +63,36 @@ async function verifyOrder() {
     storedOrder = JSON.parse(local);
 
     try {
-        const res = await fetch(`http://localhost:2810/orders/${storedOrder.id}`);
-
+        const res = await fetch(`/orders/${storedOrder.id}`);
         if (!res.ok) throw new Error("Order not found");
 
         const backendOrder = await res.json();
+        if (!backendOrder) throw new Error("No order returned");
 
-        if (!backendOrder) {
-            throw new Error("No order returned");
+        if (backendOrder.isPaid !== storedOrder.isPaid ||
+            backendOrder.orderTime !== storedOrder.orderTime) {
+          throw new Error("Stored order is invalid");
         }
 
-        console.log("Stored order:", storedOrder);
-        console.log("Backend response:", backendOrder);
+        console.log("Stored Order:", storedOrder);
+        console.log("Backend Order:", backendOrder);
 
-        orderData = backendOrder;
+        const statuses = ["PENDING", "SENT", "PREPARING", "READY", "DELIVERED"];
+
+        let currentIndex = statuses.indexOf(storedOrder.status);
+
+        if (backendOrder.status && backendOrder.status !== storedOrder.status) {
+            storedOrder.status = backendOrder.status;
+        }
+        else if (currentIndex < statuses.length - 1) {
+            storedOrder.status = statuses[currentIndex + 1];
+        }
+
+        localStorage.setItem("order", JSON.stringify(storedOrder));
+
+        orderData = storedOrder;
 
         updateUI();
-
     } catch (err) {
         console.error("Verification failed:", err);
 
@@ -107,10 +122,11 @@ function updateUI() {
     document.getElementById('customerName').innerText =
         `Customer: ${orderData.customer?.name || "Guest"}`;
 
-    document.getElementById('itemsCount').innerText =
-        `Items: ${(orderData.items || [])
-            .map(i => i.item?.name)
-            .join(' ,  ')}`;
+    let itemsInnerText = "";
+    orderData.items.forEach(item => {
+      itemsInnerText += "<li>" + item.name + " x " + item.quantity + "</li>";
+    });
+    document.getElementById('itemsCount').innerHTML = itemsInnerText.slice(0, -2);
 
     const timePlacedEl = document.getElementById('timePlaced');
     if (!timePlacedEl.dataset.set) {
@@ -118,7 +134,7 @@ function updateUI() {
         timePlacedEl.dataset.set = "true";
     }
 
-    updateProgress(mapStatus(orderData.status));
+    updateProgressLocked(mapStatus(orderData.status));
     updateWaitingTimeUI();
 }
 
@@ -156,6 +172,19 @@ function updateWaitingTimeUI() {
     } else {
         element.style.color = "";
     }
+
+    let step;
+
+    if (orderData.status && orderData.status !== "PENDING") {
+        step = mapStatus(orderData.status);
+    } else {
+        if (minutes < 2) step = 1;
+        else if (minutes < 3) step = 2;
+        else if (minutes < 5) step = 3;
+        else step = 4;
+    }
+
+    updateProgressLocked(step);
 }
 
 //progress
@@ -178,6 +207,14 @@ function updateProgress(step) {
 
     const percent = (step / (steps.length - 1)) * 100;
     progress.style.width = percent + '%';
+}
+
+function updateProgressLocked(newStep) {
+
+    if (newStep > currentStep) {
+        currentStep = newStep;
+        updateProgress(currentStep);
+    }
 }
 
 //order status
@@ -252,7 +289,7 @@ function simulateProgress() {
 
         if (orderData.status !== newStatus) {
             orderData.status = newStatus;
-            updateProgress(mapStatus(newStatus));
+            updateProgressLocked(mapStatus(newStatus));
         }
 
     }, 1000);
