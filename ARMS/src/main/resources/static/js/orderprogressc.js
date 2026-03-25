@@ -72,6 +72,7 @@ async function verifyOrder() {
         if (backendOrder.isPaid !== storedOrder.isPaid ||
             backendOrder.orderTime !== storedOrder.orderTime) {
           throw new Error("Stored order is invalid");
+
         }
 
         console.log("Stored Order:", storedOrder);
@@ -100,6 +101,8 @@ async function verifyOrder() {
         showInvalidOrder();
     }
 }
+
+
 
 //updates ui
 function updateUI() {

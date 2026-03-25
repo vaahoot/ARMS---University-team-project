@@ -182,6 +182,7 @@ body {
     background-color: #0056b3;
 }
 
+
 .step:nth-child(1) {
     flex: 1.2;
 }
@@ -201,4 +202,5 @@ body {
 .step:nth-child(5) {
     flex: 1;
 }
+
 /* comment*//* comment*/
