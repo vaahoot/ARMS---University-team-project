@@ -72,14 +72,15 @@ public class PaymentController {
         Matcher matcher = pattern.matcher(item.getName());
 
         if (matcher.matches()) {
-          String modifications = matcher.group(2);
+          String modifications = matcher.group(2); // second side of edited name
           description = modifications;
           // calculate extra cost by matching parsed quantities against default ingredients
           for (String splitModifications : modifications.split(",")) {
-            splitModifications = splitModifications.trim();
+            splitModifications = splitModifications.trim(); // keep splitting until only values
             String[] parts = splitModifications.split(" ", 2);
-            if (parts.length < 2)
+            if (parts.length < 2) { // skips if unable to split properly
               continue;
+            }
 
             int savedQty = Integer.parseInt(parts[0]);
             String ingName = parts[1].trim();
@@ -88,6 +89,7 @@ public class PaymentController {
                 .filter(items -> items.getName().equalsIgnoreCase(ingName)).findFirst()
                 .orElse(null);
 
+            // add prices of each additional ingredient from the filter
             if (ingredientsStream != null && savedQty > ingredientsStream.getQuantity()) {
               price += (savedQty - ingredientsStream.getQuantity())
                   * ingredientsStream.getPricePerUnit();
