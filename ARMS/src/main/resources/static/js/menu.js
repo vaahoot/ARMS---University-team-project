@@ -143,8 +143,20 @@ async function renderMenu(menuItems) {
       }
       const info = await response.text();
 
+      const ingredientResponse = await fetch(`menuItems/${id}/ingredients`)
+      let ingredientText = "";
+      if (ingredientResponse.ok){
+        const ingredientData = await ingredientResponse.json();
+        const ingredients = ingredientData._embedded.ingredients;
+        if (ingredients.length === 0){
+          ingredientText = "\n\nIngredients:\nNone";
+        } else{
+          ingredientText = "\n\nIngredients:\n" + ingredients.map(ingredient => `${ingredient.name}: ${ingredient.quantity}`).join("\n");
+          }
+        }
+      
       document.getElementById("details-title").textContent = name;
-      document.getElementById("details-content").textContent = info;
+      document.getElementById("details-content").textContent = info + ingredientText;
       document.getElementById("details-outer").classList.remove("hidden");
     })
   })

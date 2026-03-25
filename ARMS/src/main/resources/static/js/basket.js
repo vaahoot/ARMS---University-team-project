@@ -183,7 +183,7 @@ async function editItem(itemId, itemName){
         <a class="editQuantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}"> + </a>   
         |
         <a class="editQuantityBtn minus-btn" data-id="${item.id}" data-name="${item.name}"> - </a> 
-        <a class="pricePerUnit"> (Price per: £${item.pricePerUnit})</a>
+        <a class="pricePerUnit"> (Price per: £${item.pricePerUnit.toFixed(2)})</a>
       </div>`;
 
       contentHTML.innerHTML += editHTML;
