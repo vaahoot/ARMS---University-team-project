@@ -247,12 +247,4 @@ public class Alert {
   public void setOrder(Order order) {
     this.order = order;
   }
-
-  public Waiter getWaiter() {
-    return waiter;
-  }
-
-  public void setWaiter(Waiter waiter) {
-    this.waiter = waiter;
-  }
 }
