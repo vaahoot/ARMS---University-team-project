@@ -162,6 +162,7 @@ async function editItem(itemId, itemName){
   contentHTML.innerHTML = ``;
   itemNameHTML.innerHTML = ``;
   const originalName = itemName;
+  document.querySelector('.save-changes').innerHTML = `Save Changes +£0.00`;
 
   count = 0;
 
@@ -175,7 +176,7 @@ async function editItem(itemId, itemName){
     for (const item of items){
       count ++;
       const editHTML = 
-      `<div class="edit-flexbox" data-id="${item.id}"> 
+      `<div class="edit-flexbox" data-id="${item.id}" data-default-quantity="${item.quantity}" data-price-per-unit="${item.pricePerUnit}">
         <span class="ingredient-name">
           ${item.name} : <span class="ingredient-quantity">${item.quantity}</span>
         </span>
@@ -190,17 +191,37 @@ async function editItem(itemId, itemName){
 
     //set listeners for the + and - buttons
     document.querySelectorAll('.editQuantityBtn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const parent = btn.closest('.edit-flexbox');
-        const qtySpan = parent.querySelector('.ingredient-quantity');
-        let qty = parseInt(qtySpan.textContent);
+    const saveButton = document.querySelector('.save-changes');
 
-        if (btn.classList.contains('plus-btn')) qty++;
-        if (btn.classList.contains('minus-btn') && qty > 0) qty--;
+    btn.addEventListener('click', () => {
+      const parent = btn.closest('.edit-flexbox');
+      const qtySpan = parent.querySelector('.ingredient-quantity');
+      let qty = parseInt(qtySpan.textContent);
 
-        qtySpan.textContent = qty;
+      if (btn.classList.contains('plus-btn')) qty++;
+      if (btn.classList.contains('minus-btn') && qty > 0) qty--;
+
+      qtySpan.textContent = qty;
+
+      // recalculate total extra cost across all ingredients
+      let extraCost = 0;
+      document.querySelectorAll('.edit-flexbox').forEach(element => {
+        const currentQty = parseInt(element.querySelector('.ingredient-quantity').textContent);
+        const defaultQty = parseInt(element.dataset.defaultQuantity);
+        const pricePerUnit = parseFloat(element.dataset.pricePerUnit);
+
+        if (currentQty > defaultQty) {
+          extraCost += (currentQty - defaultQty) * pricePerUnit;
+        }
       });
+
+      if (extraCost > 0) {
+        saveButton.innerHTML = `Save Changes <span class='edit-price'>+£${extraCost.toFixed(2)}</span>`;
+      } else {
+        saveButton.innerHTML = `Save Changes <span class='edit-price'>+£0.00</span>`;
+      }
     });
+  });
 
     document.querySelectorAll('.save-changes').forEach(a => {
       a.onclick = () => {
@@ -322,12 +343,30 @@ function updateBasketCount() {
   countVal.textContent = total;
 }
 
-function updateTotalPrice() {
+async function updateTotalPrice() {
   let total = 0;
 
-  basketData.forEach(item => {
+  for (let item of basketData) {
+    let extraCost = 0;
+
     total += item.price * item.quantity;
-  });
+
+    if (item.ingredients && item.ingredients.length > 0) {
+      const ingredientResponse = await fetch(`/menuItems/${item.id}/ingredients`);
+      const ingredientData = await ingredientResponse.json();
+      const defaultIngredients = ingredientData._embedded.ingredients;
+
+      for (let ingredient of item.ingredients) {
+        const foundIngredient = defaultIngredients.find(d => d.id === ingredient.id);
+        if (foundIngredient && ingredient.quantity > foundIngredient.quantity) {
+          const extra = ingredient.quantity - foundIngredient.quantity;
+          extraCost += extra * foundIngredient.pricePerUnit;
+        }
+      }
+
+      total += extraCost * item.quantity;
+    }
+  }
 
   const totalVal = document.querySelector('.total-price');
   if (totalVal) {

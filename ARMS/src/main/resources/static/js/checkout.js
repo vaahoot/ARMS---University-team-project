@@ -59,18 +59,28 @@ async function paramCheck(){
 
 async function updateTotalPrice(items) {
   totalPrice = 0;
+  let extraCost = 0;
   const priceTag = document.getElementById("priceTag");
 
   for(let item of items) {
     const response = await fetch(`/menuItems/${item.id}`);
     const data = await response.json();
-    /**if (data.name.contains("(Edited: ")){
+
+    if (item.ingredients &&  item.ingredients.length > 0){
       const ingredientResponse = await fetch (`/menuItems/${data.id}/ingredients`)
-      const ingredientData = await response.json();
+      const ingredientData = await ingredientResponse.json();
+      const ingredientEmbed = ingredientData._embedded.ingredients;
 
-    }**/
+      for (let ingredient of item.ingredients){
+        const foundIngredient = ingredientEmbed.find(currentIngredient => currentIngredient.id === ingredient.id);
+        if (foundIngredient && ingredient.quantity > foundIngredient.quantity){
+          const extraIngredientQuantity = ingredient.quantity - foundIngredient.quantity;
+          extraCost += extraIngredientQuantity * foundIngredient.pricePerUnit;
+        }
+      }
+    }
 
-    totalPrice += data.price * item.quantity;
+    totalPrice += (data.price + extraCost) * item.quantity;
   }
 
   priceTag.textContent = totalPrice.toFixed(2);
@@ -302,8 +312,12 @@ async function getOverallMenuItemPrepTime(itemData){
     if (totalCount === 0){
       return 0;}
 
+    if (itemData.length === 0){
     const meanPrepTime = Math.trunc(totalPrepTime / Math.trunc(totalCount/2));
-    return meanPrepTime;
+    return meanPrepTime;}
+    
+    return totalPrepTime
+
     
 }
 
@@ -346,6 +360,7 @@ async function editItem(itemId, itemName){
   contentHTML.innerHTML = ``;
   itemNameHTML.innerHTML = ``;
   const originalName = itemName;
+  document.querySelector('.save-changes').innerHTML = `Save Changes +£0.00`;
 
   count = 0;
 
@@ -359,7 +374,7 @@ async function editItem(itemId, itemName){
     for (const item of items){
       count ++;
       const editHTML = 
-      `<div class="edit-flexbox" data-id="${item.id}"> 
+      `<div class="edit-flexbox" data-id="${item.id}" data-default-quantity="${item.quantity}" data-price-per-unit="${item.pricePerUnit}">
         <span class="ingredient-name">
           ${item.name} : <span class="ingredient-quantity">${item.quantity}</span>
         </span>
@@ -374,17 +389,37 @@ async function editItem(itemId, itemName){
 
     //set listeners for the + and - buttons
     document.querySelectorAll('.editQuantityBtn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const parent = btn.closest('.edit-flexbox');
-        const qtySpan = parent.querySelector('.ingredient-quantity');
-        let qty = parseInt(qtySpan.textContent);
+    const saveButton = document.querySelector('.save-changes');
 
-        if (btn.classList.contains('plus-btn')) qty++;
-        if (btn.classList.contains('minus-btn') && qty > 0) qty--;
+    btn.addEventListener('click', () => {
+      const parent = btn.closest('.edit-flexbox');
+      const qtySpan = parent.querySelector('.ingredient-quantity');
+      let qty = parseInt(qtySpan.textContent);
 
-        qtySpan.textContent = qty;
+      if (btn.classList.contains('plus-btn')) qty++;
+      if (btn.classList.contains('minus-btn') && qty > 0) qty--;
+
+      qtySpan.textContent = qty;
+
+      // recalculate total extra cost across all ingredients
+      let extraCost = 0;
+      document.querySelectorAll('.edit-flexbox').forEach(element => {
+        const currentQty = parseInt(element.querySelector('.ingredient-quantity').textContent);
+        const defaultQty = parseInt(element.dataset.defaultQuantity);
+        const pricePerUnit = parseFloat(element.dataset.pricePerUnit);
+
+        if (currentQty > defaultQty) {
+          extraCost += (currentQty - defaultQty) * pricePerUnit;
+        }
       });
+
+      if (extraCost > 0) {
+        saveButton.innerHTML = `Save Changes <span class='edit-price'>+£${extraCost.toFixed(2)}</span>`;
+      } else {
+        saveButton.innerHTML = `Save Changes <span class='edit-price'>+£0.00</span>`;
+      }
     });
+  });
 
     document.querySelectorAll('.save-changes').forEach(a => {
       a.onclick = () => {
@@ -444,6 +479,7 @@ async function saveChanges(itemId, itemName,allOriginalItems){
 
     removeFromCheckout(originalItem,1);
     addToCheckout(editedItem);
+    loadCheckout();
 
     document.getElementById("edit-outer").classList.add("hidden");
 
