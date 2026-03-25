@@ -197,7 +197,7 @@ public class OrderController {
     List<OrderItem> items = order.getItems();
     for (OrderItem orderItem : items) {
       BasketItem basketitem = new BasketItem(orderItem.getId().getItemId(),
-          orderItem.getItem().getName(), orderItem.getItem().getPrice(), orderItem.getQuantity());
+          orderItem.getId().getItemName(), orderItem.getItem().getPrice(), orderItem.getQuantity());
       result.add(basketitem);
     }
     return result;

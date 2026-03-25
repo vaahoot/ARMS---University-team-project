@@ -141,7 +141,7 @@ async function renderBasketItems() {
       const item = basketData[btn.dataset.index];
       const quantity = parseInt(basketData[btn.dataset.quantity])
       
-      removeFromBasket(item, quantity);
+      removeFromBasket(item, itemquantity);
     });
   });
 
@@ -166,6 +166,10 @@ async function editItem(itemId, itemName){
   const originalName = itemName;
   document.querySelector('.save-changes').innerHTML = `Save Changes +£0.00`;
 
+  //find current basketitems to see if ingredients are already saved
+  const currentBasketItem = basketData.find(currentItem => currentItem.id == itemId && currentItem.name == itemName);
+  const savedIngredients = currentBasketItem?.ingredients || [];
+
   count = 0;
 
   try{
@@ -177,10 +181,15 @@ async function editItem(itemId, itemName){
 
     for (const item of items){
       count ++;
+
+      //fetch the current ingredient count to use as a placeholder for the popup
+      const savedIngredient = savedIngredients.find(saved => saved.id === item.id);
+      const startingQuantity = savedIngredient ? savedIngredient.quantity : item.quantity;
+
       const editHTML = 
       `<div class="edit-flexbox" data-id="${item.id}" data-default-quantity="${item.quantity}" data-price-per-unit="${item.pricePerUnit}">
         <span class="ingredient-name">
-          ${item.name} : <span class="ingredient-quantity">${item.quantity}</span>
+          ${item.name} : <span class="ingredient-quantity">${startingQuantity}</span>
         </span>
         <a class="editQuantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}"> + </a>   
         |
@@ -192,38 +201,51 @@ async function editItem(itemId, itemName){
     }
 
     //set listeners for the + and - buttons
-    document.querySelectorAll('.editQuantityBtn').forEach(btn => {
-    const saveButton = document.querySelector('.save-changes');
-
-    btn.addEventListener('click', () => {
-      const parent = btn.closest('.edit-flexbox');
-      const qtySpan = parent.querySelector('.ingredient-quantity');
-      let qty = parseInt(qtySpan.textContent);
-
-      if (btn.classList.contains('plus-btn')) qty++;
-      if (btn.classList.contains('minus-btn') && qty > 0) qty--;
-
-      qtySpan.textContent = qty;
-
-      // recalculate total extra cost across all ingredients
-      let extraCost = 0;
-      document.querySelectorAll('.edit-flexbox').forEach(element => {
-        const currentQty = parseInt(element.querySelector('.ingredient-quantity').textContent);
-        const defaultQty = parseInt(element.dataset.defaultQuantity);
-        const pricePerUnit = parseFloat(element.dataset.pricePerUnit);
-
-        if (currentQty > defaultQty) {
-          extraCost += (currentQty - defaultQty) * pricePerUnit;
-        }
-      });
-
-      if (extraCost > 0) {
-        saveButton.innerHTML = `Save Changes <span class='edit-price'>+£${extraCost.toFixed(2)}</span>`;
-      } else {
-        saveButton.innerHTML = `Save Changes <span class='edit-price'>+£0.00</span>`;
+    // calculate initial extra cost from saved ingredients
+    let initialExtraCost = 0;
+    document.querySelectorAll('.edit-flexbox').forEach(element => {
+      const currentQty = parseInt(element.querySelector('.ingredient-quantity').textContent);
+      const defaultQty = parseInt(element.dataset.defaultQuantity);
+      const pricePerUnit = parseFloat(element.dataset.pricePerUnit);
+      if (currentQty > defaultQty) {
+        initialExtraCost += (currentQty - defaultQty) * pricePerUnit;
       }
     });
-  });
+
+    document.querySelectorAll('.editQuantityBtn').forEach(btn => {
+      const saveButton = document.querySelector('.save-changes');
+
+      btn.addEventListener('click', () => {
+        const parent = btn.closest('.edit-flexbox');
+        const qtySpan = parent.querySelector('.ingredient-quantity');
+        let qty = parseInt(qtySpan.textContent);
+
+        if (btn.classList.contains('plus-btn')) qty++;
+        if (btn.classList.contains('minus-btn') && qty > 0) qty--;
+
+        qtySpan.textContent = qty;
+
+        // recalculate current extra cost from scratch
+        let newExtraCost = 0;
+        document.querySelectorAll('.edit-flexbox').forEach(element => {
+          const currentQty = parseInt(element.querySelector('.ingredient-quantity').textContent);
+          const defaultQty = parseInt(element.dataset.defaultQuantity);
+          const pricePerUnit = parseFloat(element.dataset.pricePerUnit);
+          if (currentQty > defaultQty) {
+            newExtraCost += (currentQty - defaultQty) * pricePerUnit;
+          }
+        });
+
+        // delta relative to what was already saved, capped at -initialExtraCost
+        const delta = Math.max(-initialExtraCost, newExtraCost - initialExtraCost);
+
+        if (delta >= 0) {
+          saveButton.innerHTML = `Save Changes <span class='edit-price'>+£${delta.toFixed(2)}</span>`;
+        } else {
+          saveButton.innerHTML = `Save Changes <span class='edit-price'>-£${Math.abs(delta).toFixed(2)}</span>`;
+        }
+      });
+    });
 
     document.querySelectorAll('.save-changes').forEach(a => {
       a.onclick = () => {
@@ -268,7 +290,7 @@ async function saveChanges(itemId, itemName,allOriginalItems){
       console.log("No changes detetced.");
       editedName = originalItem.name.split(" (Edited:")[0];
     } else{
-      const baseName = originalItem.name.split (" Edited:")[0];
+      const baseName = originalItem.name.split (" (Edited:")[0];
       const newData = ingredientQuantities.map(item => `${item.quantity} ${item.name}`).join(', ');
       editedName = `${baseName} (Edited: ${newData})`;
     }
@@ -281,8 +303,8 @@ async function saveChanges(itemId, itemName,allOriginalItems){
       ingredients: ingredientQuantities
     };
 
-    removeFromBasket(originalItem,1);
-    addToCart(editedItem);
+    await removeFromBasket(originalItem,1);
+    await addToCart(editedItem);
 
     document.getElementById("edit-outer").classList.add("hidden");
 
@@ -293,7 +315,7 @@ async function saveChanges(itemId, itemName,allOriginalItems){
   }
 }
 
-function addToCart(item){
+async function addToCart(item){
   const existing = basketData.find(foundItem => foundItem.id == item.id && foundItem.name == item.name);
 
   if (existing) {
@@ -310,14 +332,13 @@ function addToCart(item){
   }
 
   saveBasket();
-  loadBasket();
-  renderBasketItems();
+  await renderBasketItems();
   updateBasketCount();
   updateTotalPrice();
   console.log("Added item to basket ", item);
 }
 
-function removeFromBasket(item, quantity){
+async function removeFromBasket(item, quantity){
     const itemToFind = basketData.find(foundItem => foundItem.id == item.id && foundItem.name == item.name);
     if (!itemToFind){
         return;
@@ -329,8 +350,7 @@ function removeFromBasket(item, quantity){
     }
 
     saveBasket();
-    loadBasket();
-    renderBasketItems();
+    await renderBasketItems();
     updateBasketCount();
     updateTotalPrice();
 }
@@ -385,7 +405,7 @@ async function getItemTotalPrice(item) {
 
   let extraCost = 0;
   for (let ingredient of item.ingredients) {
-    const foundIngredient = defaultIngredients.find(d => d.id === ingredient.id);
+    const foundIngredient = defaultIngredients.find(defaultIng => defaultIng.id === ingredient.id);
     if (foundIngredient && ingredient.quantity > foundIngredient.quantity) {
       const extra = ingredient.quantity - foundIngredient.quantity;
       extraCost += extra * foundIngredient.pricePerUnit;
