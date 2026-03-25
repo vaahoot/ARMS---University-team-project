@@ -12,10 +12,13 @@
     <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 
     <link rel="stylesheet" href="/css/orderprogressc.css">
+    <link rel="stylesheet" href="/css/header-dark.css">
 </head>
 
 <body>
-
+    
+    
+<div id="app">
 <div class="order-status-container">
     <h2>Order Status</h2>
 
@@ -48,16 +51,20 @@
         </div>
     </div>
 </div>
-
-<div class="order-info-box">
-    <h3 id="orderNumber">Your Order #112</h3>
-    <p id="customerName">Customer: Justin Time</p>
-    <p id="itemsCount">Items: Burger, Wings, Orange Juice</p>
-    <p id="timePlaced">Time Placed:</p>
-    <p id="waitingTime">Waiting Time:</p>
 </div>
 
+<div class="order-info-box">
+    <h3 id="orderNumber"></h3>
+    <p id="customerName"></p>
+    <p id="itemsCount"></p>
+    <p id="timePlaced"></p>
+    <p id="waitingTime"></p>
+</div>
+
+
+<script src="/js/loadHeader.js"></script>
 <script src="/js/orderprogressc.js"></script>
+
 
 </body>
 </html>
