@@ -33,6 +33,10 @@ public class Alert {
   @JoinColumn(name = "table_id", nullable = false)
   private RestaurantTable table;
 
+  @ManyToOne
+  @JoinColumn(name = "order_id", nullable = true)
+  private Order order;
+
   @Enumerated(EnumType.STRING)
   @Column(name = "status", length = 50)
   private AlertStatus status = AlertStatus.PENDING;
@@ -234,5 +238,21 @@ public class Alert {
 
   public LocalDateTime getResolveTime() {
     return resolveTime;
+  }
+
+  public Order getOrder() {
+    return order;
+  }
+
+  public void setOrder(Order order) {
+    this.order = order;
+  }
+
+  public Waiter getWaiter() {
+    return waiter;
+  }
+
+  public void setWaiter(Waiter waiter) {
+    this.waiter = waiter;
   }
 }

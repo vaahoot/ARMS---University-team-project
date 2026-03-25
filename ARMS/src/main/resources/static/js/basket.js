@@ -84,7 +84,7 @@ function saveBasket() {
   localStorage.setItem("basket", JSON.stringify(basketData));
 }
 
-function renderBasketItems() {
+async function renderBasketItems() {
   const basketContainer = document.getElementById("basketItems");
   basketContainer.innerHTML = "";
 
@@ -98,10 +98,12 @@ function renderBasketItems() {
     return;
   }
 
+  const prices = await Promise.all(basketData.map(item => getItemTotalPrice(item)));
+
   const htmlItems = basketData.map((item, index) =>`
     <div class = "basket-item">
       <span>${item.name} x ${item.quantity} | </span>
-      <span>£${item.price.toFixed(2)} each</span>
+      <span>£${prices[index].toFixed(2)} each</span>
       <p></p>
       <div class="basket-flexbox">
         <a class="quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-prepTime="${item.prepTime}">   +   </a>
@@ -109,7 +111,7 @@ function renderBasketItems() {
         <a class="quantityBtn minus-btn" data-index="${index}">   -   </a> 
          |
         <a class = "removeButton" data-name = "removeAll" data-index="${index}"> Remove</a>
-        <a class = "editButton" data-index="${item.id}">Edit</a>
+        <a class = "editButton" data-index="${item.id}" data-name="${item.name}">Edit</a>
       </div>
     </div>`);
   basketContainer.innerHTML = htmlItems.join("");
@@ -146,20 +148,23 @@ function renderBasketItems() {
   document.querySelectorAll('.editButton').forEach(btn => {
     btn.addEventListener('click', () => {
       const itemId = parseInt(btn.dataset.index)
+      const itemName = btn.dataset.name;
       
-      editItem(itemId);
+      editItem(itemId, itemName);
     });
   });
 
 }
 
-async function editItem(itemId){
+async function editItem(itemId, itemName){
   const edittedItem = itemId;
   document.getElementById("edit-outer").classList.remove("hidden");
   const contentHTML = document.getElementById("edit-content");
   const itemNameHTML = document.getElementById("edit-name");
   contentHTML.innerHTML = ``;
   itemNameHTML.innerHTML = ``;
+  const originalName = itemName;
+  document.querySelector('.save-changes').innerHTML = `Save Changes +£0.00`;
 
   count = 0;
 
@@ -167,18 +172,20 @@ async function editItem(itemId){
     const res = await fetch (`/menuItems/${itemId}/ingredients`);
     if (!res.ok) throw new Error("Failed to fetch ingredients.");
     const data = await res.json();
-    const items = data._embedded.ingredients;
+    const allOriginalItems = data._embedded.ingredients;
+    const items = allOriginalItems.filter(item => item.isEditable === true);
 
     for (const item of items){
       count ++;
       const editHTML = 
-      `<div class="edit-flexbox" data-id="${item.id}"> 
+      `<div class="edit-flexbox" data-id="${item.id}" data-default-quantity="${item.quantity}" data-price-per-unit="${item.pricePerUnit}">
         <span class="ingredient-name">
           ${item.name} : <span class="ingredient-quantity">${item.quantity}</span>
         </span>
         <a class="editQuantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}"> + </a>   
         |
         <a class="editQuantityBtn minus-btn" data-id="${item.id}" data-name="${item.name}"> - </a> 
+        <a class="pricePerUnit"> (Price per: £${item.pricePerUnit.toFixed(2)})</a>
       </div>`;
 
       contentHTML.innerHTML += editHTML;
@@ -186,21 +193,41 @@ async function editItem(itemId){
 
     //set listeners for the + and - buttons
     document.querySelectorAll('.editQuantityBtn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const parent = btn.closest('.edit-flexbox');
-        const qtySpan = parent.querySelector('.ingredient-quantity');
-        let qty = parseInt(qtySpan.textContent);
+    const saveButton = document.querySelector('.save-changes');
 
-        if (btn.classList.contains('plus-btn')) qty++;
-        if (btn.classList.contains('minus-btn') && qty > 0) qty--;
+    btn.addEventListener('click', () => {
+      const parent = btn.closest('.edit-flexbox');
+      const qtySpan = parent.querySelector('.ingredient-quantity');
+      let qty = parseInt(qtySpan.textContent);
 
-        qtySpan.textContent = qty;
+      if (btn.classList.contains('plus-btn')) qty++;
+      if (btn.classList.contains('minus-btn') && qty > 0) qty--;
+
+      qtySpan.textContent = qty;
+
+      // recalculate total extra cost across all ingredients
+      let extraCost = 0;
+      document.querySelectorAll('.edit-flexbox').forEach(element => {
+        const currentQty = parseInt(element.querySelector('.ingredient-quantity').textContent);
+        const defaultQty = parseInt(element.dataset.defaultQuantity);
+        const pricePerUnit = parseFloat(element.dataset.pricePerUnit);
+
+        if (currentQty > defaultQty) {
+          extraCost += (currentQty - defaultQty) * pricePerUnit;
+        }
       });
+
+      if (extraCost > 0) {
+        saveButton.innerHTML = `Save Changes <span class='edit-price'>+£${extraCost.toFixed(2)}</span>`;
+      } else {
+        saveButton.innerHTML = `Save Changes <span class='edit-price'>+£0.00</span>`;
+      }
     });
+  });
 
     document.querySelectorAll('.save-changes').forEach(a => {
       a.onclick = () => {
-      saveChanges(edittedItem);
+      saveChanges(edittedItem, originalName,allOriginalItems);
       };
     });
     console.log("ingredients shown!");
@@ -209,9 +236,9 @@ async function editItem(itemId){
   }
 }
 
-async function saveChanges(itemId){
+async function saveChanges(itemId, itemName,allOriginalItems){
   try{
-    const originalItem = basketData.find(item=> item.id == itemId);
+    const originalItem = basketData.find(item=> item.id == itemId && item.name == itemName);
     if (!originalItem){
       console.error("Item is not in basket");
       return;
@@ -220,14 +247,31 @@ async function saveChanges(itemId){
     const ingredientQuantities = [];
     document.querySelectorAll('.edit-flexbox').forEach(element => {
       const id = parseInt(element.dataset.id);
+      const quantity = parseInt(element.querySelector(`.ingredient-quantity`).textContent);
+      const name = element.querySelector(`.ingredient-name`).textContent.split(':')[0].trim();
       
-      const quantity = parseInt(element.querySelector('.ingredient-quantity').textContent);
-      if (quantity > 0){
-        ingredientQuantities.push(`${quantity} ${element.querySelector('.ingredient-name').textContent.split(':')[0]}`);
+      if (quantity >= 0){
+        ingredientQuantities.push({id, name, quantity});
       }
     });
 
-    const editedName = `${originalItem.name} (Edited: ${ingredientQuantities.join(', ')})`;
+    const originalFormatted = allOriginalItems
+    .filter(item => item.isEditable)
+    .map(item => ({id: item.id, name: item.name, quantity: item.quantity}));
+
+    const noChanges = ingredientQuantities.every((ingredient, i) =>
+    ingredient.id === originalFormatted[i]?.id && ingredient.quantity === originalFormatted[i]?.quantity
+    );
+
+    let editedName = "None";
+    if (noChanges){
+      console.log("No changes detetced.");
+      editedName = originalItem.name.split(" (Edited:")[0];
+    } else{
+      const baseName = originalItem.name.split (" Edited:")[0];
+      const newData = ingredientQuantities.map(item => `${item.quantity} ${item.name}`).join(', ');
+      editedName = `${baseName} (Edited: ${newData})`;
+    }
     const editedItem ={
       id: originalItem.id,
       name: editedName,
@@ -239,6 +283,7 @@ async function saveChanges(itemId){
 
     removeFromBasket(originalItem,1);
     addToCart(editedItem);
+
     document.getElementById("edit-outer").classList.add("hidden");
 
     console.log("Edited item saved to basket!");
@@ -256,6 +301,7 @@ function addToCart(item){
   } else {
     basketData.push({
       id: item.id,
+      ingredients: item.ingredients,
       name: item.name,
       price: item.price,
       quantity: 1,
@@ -279,7 +325,7 @@ function removeFromBasket(item, quantity){
     itemToFind.quantity -= quantity;
 
     if(itemToFind.quantity <= 0){
-        basketData = basketData.filter(items => items.id !== item.id && items.name == item.name);
+        basketData = basketData.filter(items => !(items.id == itemToFind.id && items.name == itemToFind.name));
     }
 
     saveBasket();
@@ -299,17 +345,54 @@ function updateBasketCount() {
   countVal.textContent = total;
 }
 
-function updateTotalPrice() {
+async function updateTotalPrice() {
   let total = 0;
 
-  basketData.forEach(item => {
+  for (let item of basketData) {
+    let extraCost = 0;
+
     total += item.price * item.quantity;
-  });
+
+    if (item.ingredients && item.ingredients.length > 0) {
+      const ingredientResponse = await fetch(`/menuItems/${item.id}/ingredients`);
+      const ingredientData = await ingredientResponse.json();
+      const defaultIngredients = ingredientData._embedded.ingredients;
+
+      for (let ingredient of item.ingredients) {
+        const foundIngredient = defaultIngredients.find(d => d.id === ingredient.id);
+        if (foundIngredient && ingredient.quantity > foundIngredient.quantity) {
+          const extra = ingredient.quantity - foundIngredient.quantity;
+          extraCost += extra * foundIngredient.pricePerUnit;
+        }
+      }
+
+      total += extraCost * item.quantity;
+    }
+  }
 
   const totalVal = document.querySelector('.total-price');
   if (totalVal) {
     totalVal.textContent = total.toFixed(2);
   }
+}
+
+async function getItemTotalPrice(item) {
+  if (!item.ingredients || item.ingredients.length === 0) return item.price;
+
+  const ingredientResponse = await fetch(`/menuItems/${item.id}/ingredients`);
+  const ingredientData = await ingredientResponse.json();
+  const defaultIngredients = ingredientData._embedded.ingredients;
+
+  let extraCost = 0;
+  for (let ingredient of item.ingredients) {
+    const foundIngredient = defaultIngredients.find(d => d.id === ingredient.id);
+    if (foundIngredient && ingredient.quantity > foundIngredient.quantity) {
+      const extra = ingredient.quantity - foundIngredient.quantity;
+      extraCost += extra * foundIngredient.pricePerUnit;
+    }
+  }
+
+  return item.price + extraCost;
 }
 
 function removeAllFromBasket() {
@@ -328,15 +411,15 @@ function positionDropdownRightScreen() {
 }
 
 async function basketInit() {
-  try {
-    loadBasket();
-    renderBasketItems();
-    updateBasketCount();
-    updateTotalPrice();
-    setupBasketDropdown();
-  } catch (err) {
-    console.error("Initialisation failed: ", err);
-  }
+    try {
+      loadBasket();
+      renderBasketItems();
+      updateBasketCount();
+      updateTotalPrice();
+      setupBasketDropdown();
+    } catch (err) {
+      console.error("Initialisation failed: ", err);
+    }
 }
 
 function createOrder(basketItems) {

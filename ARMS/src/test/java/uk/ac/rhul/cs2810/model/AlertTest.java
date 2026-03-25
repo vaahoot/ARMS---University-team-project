@@ -38,21 +38,31 @@ public class AlertTest {
     Alert alert = new Alert();
     Waiter waiter = new Waiter();
     RestaurantTable table = new RestaurantTable(2, waiter);
+    Order order = new Order();
 
     alert.setType(AlertType.CALL_WAITER);
     alert.setTable(table);
     alert.setStatus(AlertStatus.PENDING);
     alert.setTime(LocalDateTime.now());
+    alert.setOrder(order);
+    alert.setWaiter(waiter);
 
     assertEquals(AlertType.CALL_WAITER, alert.getType());
     assertSame(table, alert.getTable());
     assertEquals(AlertStatus.PENDING, alert.getStatus());
     assertNotEquals(null, alert.getTime());
 
+
     alert.setResolved();
     assertEquals(AlertStatus.RESOLVED, alert.getStatus());
+    alert.setResolveTime(LocalDateTime.now());
     alert.setPending();
     assertEquals(AlertStatus.PENDING, alert.getStatus());
+    alert.setResolveTime(null);
+    assertEquals(alert.getResolveTime(), null);
+    assertEquals(waiter, alert.getWaiter());
+    assertEquals(order, alert.getOrder());
+
   }
 
   @Test
@@ -69,6 +79,6 @@ public class AlertTest {
     assertEquals(waiter.getId(), alert1.getWaiterId());
     assertEquals(null, alert2.getWaiterId());
     assertEquals(null, alert3.getWaiterId());
-    
+
   }
 }

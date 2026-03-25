@@ -30,9 +30,11 @@ CREATE TABLE ingredient (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     unit VARCHAR(20),
+    price_per_unit DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     quantity INT DEFAULT 1,
     stock_quantity DECIMAL(10, 2) DEFAULT 0.00,
-    is_allergen BOOLEAN DEFAULT FALSE
+    is_allergen BOOLEAN DEFAULT FALSE,
+    is_editable BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE users (
@@ -81,16 +83,6 @@ CREATE TABLE restaurant_table (
     assigned_waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL
 );
 
-CREATE TABLE alert (
-    id SERIAL PRIMARY KEY,
-    table_id INT NOT NULL REFERENCES restaurant_table(id) ON DELETE CASCADE,
-    waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL,
-    type VARCHAR(50) NOT NULL,
-    time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status VARCHAR(50) DEFAULT 'PENDING',
-    resolve_time TIMESTAMP
-);
-
 CREATE TABLE restaurant_order (
     id SERIAL PRIMARY KEY,
     customer_id INT DEFAULT NULL REFERENCES customer(user_id) ON DELETE CASCADE,
@@ -100,6 +92,17 @@ CREATE TABLE restaurant_order (
     is_paid BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     delivered_at TIMESTAMP
+);
+
+CREATE TABLE alert (
+    id SERIAL PRIMARY KEY,
+    table_id INT NOT NULL REFERENCES restaurant_table(id) ON DELETE CASCADE,
+    waiter_id INT REFERENCES waiter(user_id) ON DELETE SET NULL,
+    order_id INT REFERENCES restaurant_order(id) ON DELETE SET NULL,
+    type VARCHAR(50) NOT NULL,
+    time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(50) DEFAULT 'PENDING',
+    resolve_time TIMESTAMP
 );
 
 CREATE TABLE menu_item_ingredient (
@@ -124,7 +127,8 @@ CREATE TABLE menu_item_dietary_tag (
 CREATE TABLE order_item (
     order_id INT REFERENCES restaurant_order(id) ON DELETE CASCADE,
     item_id INT REFERENCES menu_item(id) ON DELETE CASCADE,
+    item_name VARCHAR(255) DEFAULT NULL,
     quantity INT NOT NULL DEFAULT 1,
     notes VARCHAR(255) DEFAULT 'none',
-    PRIMARY KEY (order_id, item_id)
+    PRIMARY KEY (order_id, item_id, item_name)
 );

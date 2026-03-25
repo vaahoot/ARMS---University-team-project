@@ -206,12 +206,14 @@ public class OrderController {
   /**
    * Endpoint to add an orderItem.
    *
+   * @param orderId order item to add item into
    * @param itemId item to add an menuItem to
+   * @param itemName the name of the item being added, to check against
    * @throws NoMenuItemAvailable if menuItem doesnt exist
    */
-  @PutMapping("/{orderId}/addItem/{itemId}/{quantity}")
-  public Order addItem(@PathVariable long orderId, @PathVariable long itemId,
-      @PathVariable int quantity) throws NoMenuItemAvailable {
+  @PutMapping("/{orderId}/{itemName}/addItem/{itemId}/{quantity}")
+  public Order addItem(@PathVariable long orderId, @PathVariable String itemName,
+      @PathVariable long itemId, @PathVariable int quantity) throws NoMenuItemAvailable {
 
     Order order = orderRepo.findById(orderId).orElseGet(() -> {
       Order newOrder = new Order();
@@ -225,8 +227,21 @@ public class OrderController {
 
     MenuItem item =
         itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("MenuItem not found"));
+    if (itemName.equals(item.getName())) {
+      order.addItem(item, quantity);
+    } else {
+      MenuItem customItem = new MenuItem();
+      customItem.setId(item.getId());
+      customItem.setName(itemName);
+      customItem.setCategory(item.getCategory());
+      customItem.setCalories(item.getCalories());
+      customItem.setPrice(item.getPrice());
+      customItem.setCost(item.getCost());
+      customItem.setPrepTime(item.getPrepTime());
+      customItem.setAvailable(item.isAvailable());
+      order.addItem(customItem, quantity);
 
-    order.addItem(item, quantity);
+    }
 
     return orderRepo.save(order);
   }
@@ -243,7 +258,7 @@ public class OrderController {
   public Order removeItem(@PathVariable long orderId, @PathVariable long itemId,
       @PathVariable int quantity) throws NoMenuItemAvailable {
     Order order =
-        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
     MenuItem item =
         itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("MenuItem not found"));
 
@@ -260,7 +275,7 @@ public class OrderController {
   @PutMapping("/{orderId}/removeAll")
   public Order removeAllItems(@PathVariable long orderId) {
     Order order =
-        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
     order.getItems().clear();
 
     return orderRepo.save(order);
