@@ -306,8 +306,7 @@ public class OrderController {
     List<Order> pending = new ArrayList<>();
 
     for (Order order : orderRepo.findAll()) {
-      if (order.getStatus() == null || order.getStatus() == OrderStatus.PREPARING
-          || order.getStatus() == OrderStatus.SENT) {
+      if (order.getStatus() == OrderStatus.PENDING || order.getStatus() == OrderStatus.SENT) {
         pending.add(order);
       }
     }

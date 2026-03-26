@@ -3,6 +3,7 @@ const TIMER_REFRESH_MS = 30000;
 let ordersCache = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
+  injectClearButton();
   await loadOrders();
   setInterval(loadOrders, 30000);
   checkPermissions();
@@ -29,7 +30,6 @@ function checkPermissions() {
 
 async function loadOrders() {
   const container = document.querySelector('.orders-container');
-  container.innerHTML = '<p class="loading-msg">Loading orders…</p>';
 
   try {
     const res = await fetch('/order/pending');
@@ -46,22 +46,38 @@ async function loadOrders() {
 
 function renderOrders(orders) {
   const container = document.querySelector('.orders-container');
-  container.innerHTML = '';
-
-  if (!orders.length) {
+  const noMsg = container.querySelector('.no-orders-msg');
+  if (noMsg) noMsg.remove();
+  
+  orders.forEach(order => {
+    if (!document.querySelector(`[data-order-id="${order.id}"]`)) {
+        const firstActioned = container.querySelector('.order-card.actioned');
+        if (firstActioned) {
+          container.insertBefore(buildOrderCard(order), firstActioned);
+        } else {
+          container.appendChild(buildOrderCard(order));
+        }
+    }
+  });
+  if (!container.querySelector('.order-card')) {
     container.innerHTML = '<p class="no-orders-msg">No pending orders at this time.</p>';
-    return;
   }
-
-  orders.forEach(order => container.appendChild(buildOrderCard(order)));
 }
 
 function buildOrderCard(order) {
   const placedTime = order.createdAt ?? order.orderTime;
 
   const itemList = (order.items ?? [])
-    .map(i => `<li>${i.item?.name ?? 'Unknown item'} &times;${i.quantity}</li>`)
-    .join('');
+      .map(i => {
+        const raw = i.id?.itemName ?? i.item?.name;
+        const { base, edits } = parseItemName(raw);
+        const editLine = edits
+          ? `<ul class="item-edits">${edits.split(',').map(e =>
+              `<li>${e.trim()}</li>`).join('')}</ul>`
+          : '';
+        return `<li>${base} ×${i.quantity}${editLine}</li>`;
+      })
+      .join('');
 
   const card = document.createElement('div');
   card.className = 'order-card';
@@ -132,17 +148,41 @@ function setButtonAreaStatus(orderId, cssClass, message) {
   if (!area) return;
   area.innerHTML = `<div class="order-status ${cssClass}">${message}</div>`;
 
-  setTimeout(() => {
-    const card = document.querySelector(`[data-order-id="${orderId}"]`);
-    if (card) card.remove();
-
-    const container = document.querySelector('.orders-container');
-    if (!container.querySelector('.order-card')) {
-      container.innerHTML = '<p class="no-orders-msg">No pending orders at this time.</p>';
-    }
-  }, 1500);
+  const card = document.querySelector(`[data-order-id="${orderId}"]`);
+  if (card) card.classList.add('actioned');
+  if (card) document.querySelector('.orders-container').appendChild(card);
+  area.innerHTML = `<div class="order-status ${cssClass}">${message}</div>`;
 }
 
+function injectClearButton() {
+  const btn = document.createElement('button');
+  btn.id = 'clear-actioned-btn';
+  btn.textContent = 'Clear Non-Pending Orders';
+  btn.addEventListener('click', clearActionedOrders);
+  document.querySelector('.page-header').appendChild(btn);
+}
+
+function clearActionedOrders() {
+  document.querySelectorAll('.order-card.actioned')
+    .forEach(card => card.remove());
+  const container = document.querySelector('.orders-container');
+  if (!container.querySelector('.order-card')) {
+    container.innerHTML = '<p class="no-orders-msg">No pending orders at this time.</p>';
+  }
+ }
+ 
+function parseItemName(rawName) {
+  if (!rawName) return { base: 'Unknown item', edits: null };
+  const match = rawName.match(/^(.*?)\s*\(Edited:\s*(.*)\)$/);
+  if (!match) return { base: rawName, edits: null };
+  return { base: match[1], edits: match[2] };
+}function parseItemName(rawName) {
+    if (!rawName) return { base: 'Unknown item', edits: null };
+    const match = rawName.match(/^(.*?)\s*\(Edited:\s*(.*)\)$/);
+    if (!match) return { base: rawName, edits: null };
+    return { base: match[1], edits: match[2] };
+}
+   
 function removeFromCache(orderId) {
   ordersCache = ordersCache.filter(o => o.id !== orderId);
 }
