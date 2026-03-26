@@ -254,7 +254,7 @@ function toggleDetails(btn) {
   }
 }
 
-function renderResolvedAlerts() {
+async function renderResolvedAlerts() {
   const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
   const inner = container.querySelector(".resolved-list-inner");
   if (!inner) return;
@@ -266,11 +266,12 @@ function renderResolvedAlerts() {
     return;
   }
 
-  resolvedAlerts.forEach(alert => {
+  for (const alert of resolvedAlerts){
     const alertId = alert._links.self.href.split("/").pop();
     const index = alertCache.indexOf(alert);
     const isPending = pendingConfirm.has("reopen-" + alertId);
     const formattedTime = timeDetails(alert);
+    const formattedItems = await getItems(alert);
     const formattedResolve = resolveTimeString(alert);
     const currentType = typeDetails(alert);
     const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
@@ -288,6 +289,8 @@ function renderResolvedAlerts() {
       <button class="details-btn" onclick="toggleDetails(this)">Details</button>
       <div class="details-panel">
         <p>Time of creation: ${formattedTime}</p>
+        <p>Items:</p>
+        <p class = "alert-item-details">${formattedItems} </p>
         <p>Time of resolve: ${formattedResolve}</p>
         <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
         ${isManagerOrAdmin && !isAssistance && !isEmergency
@@ -313,7 +316,23 @@ function renderResolvedAlerts() {
     }
 
     inner.appendChild(box);
+  };
+}
+
+async function getItems(alert){
+  const res = await fetch(`/order/${alert.orderId}/items`, {
+      method: "GET",
   });
+
+  if (res.ok){
+    items = await res.json();
+    const formatted = items.map(item => `${item.name} x ${item.quantity}`).join("\n");
+    return formatted;
+  }
+  else{
+    console.error("Failed to fetch items.");
+  }
+
 }
 
 async function loadAlerts() {
@@ -429,7 +448,7 @@ function resolveTimeString(alert) {
   })
 }
 
-function render() {
+async function render() {
   const activeAlerts = alertCache.filter(a => a.status !== "RESOLVED");
   const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
 
@@ -469,10 +488,11 @@ function render() {
     if (placeholder) placeholder.remove();
   }
 
-  activeAlerts.forEach(alert => {
+  for (const alert of activeAlerts){
     const alertId = alert._links.self.href.split("/").pop();
     const isPending = pendingConfirm.has(alertId);
     const formattedTime = timeDetails(alert);
+    const formattedItems = await getItems(alert);
     const currentType = typeDetails(alert);
     const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
     const isEmergency = alert.type === "EMERGENCY";
@@ -505,6 +525,8 @@ function render() {
         : ""}
         <div class="details-panel">
           <p>Time of creation: ${formattedTime}</p>
+          <p>Items:</p>
+          <p class = "alert-item-details">${formattedItems} </p>
             ${isManagerOrAdmin && !isAssistance && !isEmergency
               ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
               : ""}
@@ -570,7 +592,7 @@ function render() {
       btn.innerText = "Resolved?";
       btn.style.backgroundColor = "";
     }
-  });
+  };
 
   // Re-sort DOM to match alertCache order
   activeAlerts.forEach(alert => {
@@ -690,6 +712,13 @@ async function cancelOrder(alertId, orderId) {
       const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
       if (alert) markResolved(alert);
       window.alert("Order refunded.");
+
+      const deleteRes = await fetch(`/alerts/${alertId}`,{
+        method: "DELETE"
+      });
+      if (deleteRes.ok){
+        console.log("deleted alert");
+      } 
     } else {
       const error = await res.json();
       window.alert(error.message || "Failed to cancel order");
