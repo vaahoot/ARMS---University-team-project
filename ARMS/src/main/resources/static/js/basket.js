@@ -194,7 +194,7 @@ async function renderBasketItems() {
     </div>`);
   basketContainer.innerHTML = htmlItems.join("");
 
-  document.querySelectorAll('.plus-btn').forEach(btn => {
+  basketContainer.querySelectorAll('.plus-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       addToCart({
         id: btn.dataset.id,
@@ -215,22 +215,20 @@ async function renderBasketItems() {
     });
   });
 
-  document.querySelectorAll('.removeButton').forEach(btn => {
+  basketContainer.querySelectorAll('.removeButton').forEach(btn => {
     btn.addEventListener('click', () => {
       const item = basketData[btn.dataset.index];
       removeFromBasket(item, item.quantity);
     });
   });
 
-  document.querySelectorAll('.editButton').forEach(btn => {
+  basketContainer.querySelectorAll('.editButton').forEach(btn => {
     btn.addEventListener('click', () => {
       const itemId = parseInt(btn.dataset.index)
       const itemName = btn.dataset.name;
-      
       editItem(itemId, itemName);
     });
   });
-
 }
 
 /**
