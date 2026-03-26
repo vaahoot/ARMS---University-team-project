@@ -71,3 +71,152 @@ function updateRecommendationCheckoutButton() {
     ? `(+${addedRecommendationCount}) Checkout`
     : "Checkout";
 }
+
+async function getEditableIngredients(itemId) {
+  const response = await fetch(`/menuItems/${itemId}/ingredients`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch ingredients");
+  }
+
+  const data = await response.json();
+  return data._embedded.ingredients.filter(item => item.isEditable);
+}
+
+// working out what to recommend
+async function getCheckoutRecommendations() {
+  const response = await fetch("/menuItems");
+
+  if (!response.ok) {
+    throw new Error("Could not load menu items for recommendations.");
+  }
+
+  const data = await response.json();
+  const menuItems = data?._embedded?.menuItems || [];
+  const availableItems = menuItems.filter(item => item.available);
+
+  const basketData = window.getBasketData();
+  const basketCategories = new Set();
+
+  basketData.forEach(item => {
+    if (item.category) {
+      basketCategories.add(item.category.toLowerCase());
+    }
+  });
+
+  const missingCategories = ["drink", "starter", "main"].filter(category =>
+    !basketCategories.has(category)
+  );
+
+  const recommendations = missingCategories.map(category => {
+    const matchingItems = availableItems.filter(item =>
+      item.category && item.category.toLowerCase() === category
+    );
+
+    if (matchingItems.length === 0) {
+      return null;
+    }
+
+    const randomIndex = Math.floor(Math.random() * matchingItems.length);
+    const randomItem = matchingItems[randomIndex];
+
+    return {
+      ...randomItem,
+      added: false
+    };
+  });
+
+  return recommendations.filter(Boolean);
+}
+
+function renderRecommendationItems() {
+  const recommendationContent = document.getElementById("recommendation-content");
+
+  if (!recommendationContent) {
+    return;
+  }
+
+  recommendationContent.innerHTML = recommendationItems.map((item, index) => `
+    <div class="recommendation-item">
+      <h3>${item.name}</h3>
+      <div class="recommendation-meta">
+        <span class="recommendation-tag">${item.category}</span>
+        <span>£${item.price.toFixed(2)}</span>
+      </div>
+      <div class="recommendation-buttons">
+        <button
+          type="button"
+          class="recommendation-btn ${item.added ? "added-btn" : "add-btn"}"
+          data-index="${index}"
+          data-action="add"
+          ${item.added ? "disabled" : ""}
+        >
+          ${item.added ? "Added to basket" : "Add to basket"}
+        </button>
+
+        <button
+          type="button"
+          class="recommendation-btn edit-btn"
+          data-index="${index}"
+          data-action="customize"
+        >
+          ${item.added ? "Edit added item" : "Customize"}
+        </button>
+      </div>
+    </div>
+  `).join("");
+
+  recommendationContent.querySelectorAll(".recommendation-btn").forEach(button => {
+    button.addEventListener("click", async () => {
+      const index = parseInt(button.dataset.index);
+      const action = button.dataset.action;
+
+      if (action === "add") {
+        await addRecommendationToBasket(index);
+      }
+
+      if (action === "customize") {
+        await customizeRecommendation(index);
+      }
+    });
+  });
+}
+
+async function addRecommendationToBasket(index) {
+  const recommendation = recommendationItems[index];
+
+  if (!recommendation || recommendation.added) {
+    return;
+  }
+
+  const ingredients = await getEditableIngredients(recommendation.id);
+
+  await window.addToCart({
+    id: recommendation.id,
+    name: recommendation.name,
+    price: recommendation.price,
+    quantity: 1,
+    prepTime: recommendation.prepTime,
+    ingredients: ingredients,
+    category: recommendation.category
+  });
+
+  recommendation.added = true;
+  addedRecommendationCount++;
+  renderRecommendationItems();
+  updateRecommendationCheckoutButton();
+}
+
+async function customizeRecommendation(index) {
+  const recommendation = recommendationItems[index];
+
+  if (!recommendation) {
+    return;
+  }
+
+  if (!recommendation.added) {
+    await addRecommendationToBasket(index);
+  }
+
+  await window.editItem(parseInt(recommendation.id), recommendation.name);
+}
