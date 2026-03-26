@@ -311,3 +311,62 @@ button.assign-btn {
   color: white;
   margin-top: 5px;
 }
+
+/** more options button**/
+.more-options-wrapper {
+  position: relative;
+  display: inline-block;
+  margin-top: 10px;
+  right: 10px;
+}
+
+.more-options-btn {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border: 2px solid rgba(255, 255, 255, 0.4) !important;
+  color: white !important;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.more-options-btn:hover {
+  background: rgba(255, 255, 255, 0.25) !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.more-options-dropdown {
+  margin-top: 10px;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  z-index: 100;
+  min-width: 160px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  left: 0;
+  top: calc(100% + 5px);
+}
+
+.more-options-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  background: none !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  cursor: pointer;
+  color: white !important;
+  font-family: 'PT Sans', sans-serif;
+  border-radius: 0 !important;
+}
+
+.more-options-dropdown button:last-child {
+  border-bottom: none !important;
+}
+
+.more-options-dropdown button:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+.hidden {
+  display: none;
+}

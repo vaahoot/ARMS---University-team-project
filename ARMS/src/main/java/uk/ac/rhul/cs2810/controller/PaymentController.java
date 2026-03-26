@@ -146,7 +146,13 @@ public class PaymentController {
       RequestOptions requestOptions = RequestOptions.builder().setApiKey(stripeApiKey).build();
 
       Session session = Session.create(params, requestOptions);
+      Order order =
+          orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+      order.setSessionId(session.getId());
+      orderRepo.save(order);
+
       return ResponseEntity.ok(Map.of("url", session.getUrl()));
+
 
     } catch (Exception e) {
       return ResponseEntity.internalServerError().body("Stripe Error: " + e.getMessage());
@@ -246,7 +252,7 @@ public class PaymentController {
             .body(Map.of("message", "Order has already been refunded"));
       }
 
-      String sessionId = request.getSessionId();
+      String sessionId = order.getSessionId();
       if (sessionId == null) {
         return ResponseEntity.badRequest().body("Session ID is required");
       }
@@ -302,7 +308,7 @@ public class PaymentController {
     } catch (ResponseStatusException e) {
       return ResponseEntity.status(e.getStatusCode()).body(Map.of("message", e.getReason()));
     } catch (Exception e) {
-      return ResponseEntity.internalServerError().body("Error refunding the payment");
+      return ResponseEntity.internalServerError().body("Error refunding the payment: " + e);
     }
   }
 }

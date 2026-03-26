@@ -18,6 +18,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.apache.catalina.Session;
 import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 
 /**
@@ -51,6 +52,9 @@ public class Order {
   private LocalDateTime createdAt;
   private LocalDateTime deliveredAt;
 
+  @Column(name = "session_id", nullable = true)
+  private String sessionId;
+
   @JsonIgnore
   @ManyToOne
   @JoinColumn(name = "waiter_id")
@@ -72,6 +76,7 @@ public class Order {
     this.table = table;
     this.items = new ArrayList<OrderItem>();
     status = OrderStatus.PENDING;
+    setSessionId(null);
 
   }
 
@@ -295,5 +300,13 @@ public class Order {
    */
   public void setIsPaid(boolean isPaid) {
     this.isPaid = isPaid;
+  }
+
+  public String getSessionId() {
+    return sessionId;
+  }
+
+  public void setSessionId(String sessionId) {
+    this.sessionId = sessionId;
   }
 }

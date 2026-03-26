@@ -481,6 +481,7 @@ function render() {
     let box = activeCol.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
 
     if (!box) {
+      console.log(alert);
       // Create new box
       box = document.createElement("div");
       box.className = "alertBox";
@@ -493,6 +494,15 @@ function render() {
         <button class="resolve-btn" onclick="confirmResolve(this, '${alertId}')">Resolved?</button>
         <button class="details-btn" onclick="toggleDetails(this)">Details</button>
         ${(alert.type !== "WAITER_ASSISTANCE" && alert.type !== "EMERGENCY") ? `<button class="assign-btn" onclick="openAssignWaiter('${alertId}')">Request Waiter</button>` : ""}
+        ${alert.type === "ORDER"?
+          `<div class = "more-options-wrapper">
+            <button class"more-options-btn" onclick =  "toggleMoreOptions(this, event)"> More Options </button>
+            <div class = "more-options-dropdown hidden">
+              <button onclick="editOrder('${alertId}', ${alert.orderId})">Edit Order</button>
+              <button onclick="cancelOrder('${alertId}', ${alert.orderId})">Cancel Order</button>
+            </div>
+          </div>` 
+        : ""}
         <div class="details-panel">
           <p>Time of creation: ${formattedTime}</p>
             ${isManagerOrAdmin && !isAssistance && !isEmergency
@@ -606,6 +616,86 @@ function render() {
   if (resolvedNeedsRender) {
     renderResolvedAlerts();
     resolvedNeedsRender = false;
+  }
+}
+
+function toggleMoreOptions(btn, event) {
+  event.stopPropagation();
+  const dropdown = btn.nextElementSibling;
+  const isHidden = dropdown.classList.contains("hidden");
+
+  // close all other open dropdowns first
+  document.querySelectorAll(".more-options-dropdown").forEach(d => d.classList.add("hidden"));
+  console.log("hidden more options");
+
+  if (isHidden) {
+    dropdown.classList.remove("hidden");
+
+    // close when clicking outside — use setTimeout to avoid immediate trigger
+    setTimeout(() => {
+      document.addEventListener("click", function closeDropdown(e) {
+        if (!btn.parentElement.contains(e.target)) {
+          dropdown.classList.add("hidden");
+          document.removeEventListener("click", closeDropdown);
+        }
+      });
+    }, 0);
+  }
+}
+
+async function editOrder(alertId, orderId){
+  return; //TODO
+}
+
+async function cancelOrder(alertId, orderId) {
+  if (!confirm("Are you sure you want to cancel this order?")) return;
+
+  const user = JSON.parse(localStorage.getItem("current_user"));
+  let sessionId = null;
+  let totalPrice = 0;
+
+  try {
+
+    const sessionIdRes = await fetch (`/orders/${orderId}`,{
+      method: "GET"
+    });
+
+    if (sessionIdRes.ok){
+      const data = await sessionIdRes.json();
+      sessionId = data.sessionId;
+    }
+
+    const totalPriceRes = await fetch (`/order/${orderId}/getTotalPrice`,{
+      method: "GET"
+    });
+
+    if (totalPriceRes.ok){
+      priceData = await totalPriceRes.json();
+      totalPrice = priceData * 100;
+    }
+
+    const res = await fetch(`/checkout/refund`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sessionId: sessionId,
+        userId: user.id,
+        orderId: orderId,
+        amount: totalPrice,
+        reason: "REQUESTED_BY_CUSTOMER"
+      })
+    });
+
+    if (res.ok) {
+      const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
+      if (alert) markResolved(alert);
+      window.alert("Order refunded.");
+    } else {
+      const error = await res.json();
+      window.alert(error.message || "Failed to cancel order");
+    }
+  } catch (e) {
+    console.error("Error cancelling order", e);
   }
 }
 
