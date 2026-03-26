@@ -201,7 +201,7 @@ async function renderBasketItems() {
         name: btn.dataset.name,
         price: parseFloat(btn.dataset.price),
         quantity: 1,
-        prepTime: btn.dataset.prepTime,
+        prepTime: btn.dataset.preptime,
         category: btn.dataset.category // for popup
         });
     });

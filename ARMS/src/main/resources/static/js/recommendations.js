@@ -27,14 +27,19 @@ window.setupRecommendationPopup = function () {
 };
 
 window.handleCheckoutRecommendations = async function () {
-  const recommendations = await getCheckoutRecommendations();
+  try {
+    const recommendations = await getCheckoutRecommendations();
 
-  if (recommendations.length === 0) {
+    if (recommendations.length === 0) {
+      window.goDirectToCheckout();
+      return;
+    }
+
+    openRecommendationPopup(recommendations);
+  } catch (error) {
+    console.error("Failed to build checkout recommendations:", error);
     window.goDirectToCheckout();
-    return;
   }
-
-  openRecommendationPopup(recommendations);
 };
 
 function openRecommendationPopup(items) {
@@ -50,7 +55,7 @@ function openRecommendationPopup(items) {
 }
 
 function closeRecommendationPopup() {
-  const recommendationOuter = document.getElementById("recommendation-outer");
+  const recommendationOuter = document.getElementById("recommendation-outer"); 
   if (recommendationOuter) {
     recommendationOuter.classList.add("hidden");
   }
