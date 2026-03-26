@@ -1,5 +1,7 @@
 let recommendationItems = [];
 let addedRecommendationCount = 0;
+let originalBasketSnapshot = [];
+let recommendationSessionActive = false;
 
 window.setupRecommendationPopup = function () {
   const recommendationOuter = document.getElementById("recommendation-outer");
@@ -14,11 +16,11 @@ window.setupRecommendationPopup = function () {
   }
 
   closeRecommendations.addEventListener("click", closeRecommendationPopup);
-  noThanksButton.addEventListener("click", continueToCheckout);
+  noThanksButton.addEventListener("click", skipRecommendationsAndCheckout);
   checkoutButton.addEventListener("click", continueToCheckout);
 
   recommendationOuter.addEventListener("click", () => {
-    closeRecommendationPopup();
+    cancelRecommendationPopup();
   });
 
   recommendationBox.addEventListener("click", (event) => {
@@ -45,6 +47,9 @@ window.handleCheckoutRecommendations = async function () {
 function openRecommendationPopup(items) {
   recommendationItems = items;
   addedRecommendationCount = 0;
+  originalBasketSnapshot = JSON.parse(JSON.stringify(window.getBasketData()));
+  recommendationSessionActive = true; 
+  
   renderRecommendationItems();
   updateRecommendationCheckoutButton();
 
@@ -62,6 +67,7 @@ function closeRecommendationPopup() {
 }
 
 function continueToCheckout() {
+  recommendationSessionActive = false;
   closeRecommendationPopup();
   window.goDirectToCheckout();
 }
@@ -159,14 +165,16 @@ function renderRecommendationItems() {
           ${item.added ? "Added to basket" : "Add to basket"}
         </button>
 
-        <button
-          type="button"
-          class="recommendation-btn edit-btn"
-          data-index="${index}"
-          data-action="customize"
-        >
-          ${item.added ? "Edit added item" : "Customize"}
-        </button>
+        ${!item.added ? `
+          <button
+            type="button"
+            class="recommendation-btn edit-btn"
+            data-index="${index}"
+            data-action="customize"
+          >
+            Customize
+          </button>
+        ` : ""}
       </div>
     </div>
   `).join("");
@@ -223,5 +231,29 @@ async function customizeRecommendation(index) {
     await addRecommendationToBasket(index);
   }
 
+  closeRecommendationPopup();
   await window.editItem(parseInt(recommendation.id), recommendation.name);
+}
+
+async function restoreRecommendationSnapshot() {
+  if (!recommendationSessionActive) {
+    return;
+  }
+
+  await window.restoreBasketFromSnapshot(originalBasketSnapshot);
+
+  recommendationSessionActive = false;
+  recommendationItems = [];
+  addedRecommendationCount = 0;
+}
+
+async function cancelRecommendations() {
+  await restoreRecommendationSnapshot();
+  closeRecommendationPopup();
+}
+
+async function skipRecommendationsAndCheckout() {
+  await restoreRecommendationSnapshot();
+  closeRecommendationPopup();
+  window.goDirectToCheckout();
 }

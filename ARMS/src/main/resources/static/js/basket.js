@@ -613,3 +613,11 @@ window.editItem = editItem;
 window.goDirectToCheckout = () => {
   window.location.href = "checkout.html";
 };
+// restores how he basket was before the popup
+window.restoreBasketFromSnapshot = async (snapshot) => {
+  basketData = JSON.parse(JSON.stringify(snapshot));
+  saveBasket();
+  await renderBasketItems();
+  updateBasketCount();
+  updateTotalPrice();
+};
