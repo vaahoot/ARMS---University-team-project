@@ -279,6 +279,7 @@ async function renderResolvedAlerts() {
     const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
     const isEmergency = alert.type === "EMERGENCY";
     const isAssistance = alert.type === "WAITER_ASSISTANCE";
+    const isOrder = alert.type === "ORDER";
 
     const box = document.createElement("div");
     box.className = "alertBox resolved";
@@ -291,8 +292,11 @@ async function renderResolvedAlerts() {
       <button class="details-btn" onclick="toggleDetails(this)">Details</button>
       <div class="details-panel">
         <p>Time of creation: ${formattedTime}</p>
-        <p>Items:</p>
-        <p class = "alert-item-details">${formattedItems} </p>
+        ${isOrder ? 
+          `<p class="alert-item-details">Items:</p>
+          <p class="alert-item-details">${formattedItems}</p>`
+          : ""
+        }
         <p>Time of resolve: ${formattedResolve}</p>
         <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
         ${isManagerOrAdmin && !isAssistance && !isEmergency
@@ -328,7 +332,7 @@ async function getItems(alert){
 
   if (res.ok){
     items = await res.json();
-    const formatted = items.map(item => `${item.name} x ${item.quantity}`).join("\n");
+    const formatted = items.map(item => `${item.name} x ${item.quantity}`).join("<br>");
     return formatted;
   }
   else{
@@ -499,6 +503,7 @@ async function render() {
     const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
     const isEmergency = alert.type === "EMERGENCY";
     const isAssistance = alert.type === "WAITER_ASSISTANCE";
+    const isOrder = alert.type === "ORDER";
 
     let box = activeCol.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
 
@@ -528,8 +533,11 @@ async function render() {
         : ""}
         <div class="details-panel">
           <p>Time of creation: ${formattedTime}</p>
-          <p>Items:</p>
-          <p class = "alert-item-details">${formattedItems} </p>
+          ${isOrder ? 
+            `<p class="alert-item-details">Items:</p>
+            <p class="alert-item-details">${formattedItems}</p>`
+            : ""
+          }
             ${isManagerOrAdmin && !isAssistance && !isEmergency
               ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
               : ""}
