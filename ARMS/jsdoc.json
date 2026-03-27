@@ -1,0 +1,13 @@
+{
+  "source": {
+        "include": ["src/main/resources/static/js"]
+    },
+    "opts": {
+        "destination": "out"
+    },
+    "plugins": ["plugins/markdown"],
+    "templates": {
+        "cleverLinks": true,
+        "monospaceLinks": false
+    }
+}

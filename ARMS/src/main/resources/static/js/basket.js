@@ -1,21 +1,37 @@
 document.addEventListener('DOMContentLoaded', () => {
 
 });
-
+/*
+* Data contained in basket from localStorage.
+ * @type {Array<Object>}
+*/
 let basketData = [];
+
+/**
+ * @type {Object.<string, HTMLElement>} Map of basket icon element.
+ */
 let basketIcon;
+/**
+ * @type {Object.<string, HTMLElement>} Map of dropdown element.
 let dropdown;
 
+/**
+ * Sets up the basket dropdown UI, including open/close behaviour,
+ * click-outside detection, and repositioning on resize/scroll.
+ * Also sets up the edit window close button.
+ */
 function setupBasketDropdown(){
   basketIcon = document.getElementById("basketIcon");
   dropdown = document.getElementById("dropdown");
 
+  //Listener to open the basket dropdown
   basketIcon.addEventListener("click", (e) => {
     e.stopPropagation();
     dropdown.classList.toggle("show");
     positionDropdownRightScreen();
   });
 
+  //Listener to remove the basket dropdown
   document.addEventListener("click", (e) => {
     if (!dropdown.contains(e.target) && !basketIcon.contains(e.target)) {
       dropdown.classList.remove("show");
@@ -26,10 +42,12 @@ function setupBasketDropdown(){
     e.stopPropagation();
   });
 
+  //scale window to fit screen constantly
   window.addEventListener("resize", () => {
     if (dropdown.classList.contains("show")) positionDropdownRightScreen();
   });
 
+  //Scrolling support for basket dropdown
   window.addEventListener("scroll", () => {
     if (dropdown.classList.contains("show")) positionDropdownRightScreen();
   });
@@ -43,6 +61,11 @@ function setupBasketDropdown(){
   });
 }
 
+/**
+ * Loads basket data from localStorage into the {@link basketData} array.
+ * Filters out any malformed or invalid items.
+ * Resets to an empty array if data is missing or unparseable.
+ */
 function loadBasket() {
   const stored = localStorage.getItem("basket");
 
@@ -65,6 +88,11 @@ function loadBasket() {
   }
 }
 
+/**
+ * Redirects the user to the checkout page if they are logged in
+ * and have items in their basket. Shows a login modal if not logged in,
+ * or an alert if the basket is empty.
+ */
 function goToCheckout() {
   const savedUserString = localStorage.getItem("current_user");
   if (!savedUserString || savedUserString === null) {
@@ -80,10 +108,19 @@ function goToCheckout() {
   }
 }
 
+/**
+ * Saves the current {@link basketData} array to localStorage as a JSON string.
+ */
 function saveBasket() {
   localStorage.setItem("basket", JSON.stringify(basketData));
 }
 
+/**
+ * Renders all basket items into the basket UI container.
+ * Fetches the price per item (including ingredient extras) and
+ * attaches event listeners for quantity adjustment, removal, and editing.
+ * @returns {Promise<void>}
+ */
 async function renderBasketItems() {
   const basketContainer = document.getElementById("basketItems");
   basketContainer.innerHTML = "";
@@ -141,7 +178,7 @@ async function renderBasketItems() {
       const item = basketData[btn.dataset.index];
       const quantity = parseInt(basketData[btn.dataset.quantity])
       
-      removeFromBasket(item, itemquantity);
+      removeFromBasket(item, item.quantity);
     });
   });
 
@@ -156,6 +193,14 @@ async function renderBasketItems() {
 
 }
 
+/**
+ * Opens the ingredient edit popup for a given basket item.
+ * Fetches editable ingredients from the server and renders quantity controls.
+ * Tracks extra cost relative to saved state and updates the save button label.
+ * @param {number} itemId - The ID of the menu item to edit.
+ * @param {string} itemName - The current name of the basket item (may include edit suffix).
+ * @returns {Promise<void>}
+ */
 async function editItem(itemId, itemName){
   const edittedItem = itemId;
   document.getElementById("edit-outer").classList.remove("hidden");
@@ -247,8 +292,8 @@ async function editItem(itemId, itemName){
       });
     });
 
-    document.querySelectorAll('.save-changes').forEach(a => {
-      a.onclick = () => {
+    document.querySelectorAll('.save-changes').forEach(button => {
+      button.onclick = () => {
       saveChanges(edittedItem, originalName,allOriginalItems);
       };
     });
@@ -258,6 +303,16 @@ async function editItem(itemId, itemName){
   }
 }
 
+/**
+ * Saves the edited ingredient quantities for a basket item.
+ * Compares current quantities against defaults to determine if changes were made.
+ * Updates the item name with an edit suffix if changes exist, then replaces
+ * the item in the basket with the updated version.
+ * @param {number} itemId - The ID of the menu item being edited.
+ * @param {string} itemName - The current basket item name.
+ * @param {Array<Object>} allOriginalItems - Full list of ingredients from the server.
+ * @returns {Promise<void>}
+ */
 async function saveChanges(itemId, itemName,allOriginalItems){
   try{
     const originalItem = basketData.find(item=> item.id == itemId && item.name == itemName);
@@ -315,6 +370,19 @@ async function saveChanges(itemId, itemName,allOriginalItems){
   }
 }
 
+/**
+ * Adds an item to the basket. If an identical item (same id and name) already
+ * exists, increments its quantity. Otherwise pushes a new entry.
+ * Saves, re-renders, and updates the count and total price.
+ * @param {Object} item - The item to add.
+ * @param {string|number} item.id - Menu item ID.
+ * @param {string} item.name - Item name (may include edit suffix).
+ * @param {number} item.price - Base price of the item.
+ * @param {number} item.quantity - Quantity to add.
+ * @param {number} item.prepTime - Preparation time in seconds.
+ * @param {Array<Object>} [item.ingredients] - Saved ingredient quantities.
+ * @returns {Promise<void>}
+ */
 async function addToCart(item){
   const existing = basketData.find(foundItem => foundItem.id == item.id && foundItem.name == item.name);
 
@@ -338,6 +406,14 @@ async function addToCart(item){
   console.log("Added item to basket ", item);
 }
 
+/**
+ * Removes a given quantity of an item from the basket.
+ * If the resulting quantity is zero or below, the item is removed entirely.
+ * Saves, re-renders, and updates the count and total price.
+ * @param {Object} item - The item to remove.
+ * @param {number} quantity - How many to remove.
+ * @returns {Promise<void>}
+ */
 async function removeFromBasket(item, quantity){
     const itemToFind = basketData.find(foundItem => foundItem.id == item.id && foundItem.name == item.name);
     if (!itemToFind){
@@ -355,6 +431,10 @@ async function removeFromBasket(item, quantity){
     updateTotalPrice();
 }
 
+/**
+ * Updates the basket item count displayed in the UI
+ * by summing the quantity of all items in {@link basketData}.
+ */
 function updateBasketCount() {
   let total = 0;
   basketData.forEach(item => {
@@ -365,6 +445,12 @@ function updateBasketCount() {
   countVal.textContent = total;
 }
 
+/**
+ * Calculates and displays the total basket price including ingredient extras.
+ * For each item, fetches default ingredient data from the server to determine
+ * the surcharge for any quantities above the default.
+ * @returns {Promise<void>}
+ */
 async function updateTotalPrice() {
   let total = 0;
 
@@ -396,6 +482,12 @@ async function updateTotalPrice() {
   }
 }
 
+/**
+ * Calculates the total price for a single basket item,
+ * including any additional charges for ingredient quantities above the default.
+ * @param {Object} item - The basket item to price.
+ * @returns {Promise<number>} The total price per unit including extras.
+ */
 async function getItemTotalPrice(item) {
   if (!item.ingredients || item.ingredients.length === 0) return item.price;
 
@@ -415,6 +507,9 @@ async function getItemTotalPrice(item) {
   return item.price + extraCost;
 }
 
+/**
+ * Clears all items from the basket, resets state, and re-renders the UI.
+ */
 function removeAllFromBasket() {
   basketData = [];
   saveBasket();
@@ -424,12 +519,22 @@ function removeAllFromBasket() {
   updateTotalPrice();
 }
 
+/**
+ * Positions the basket dropdown flush to the right edge of the screen,
+ * directly below the basket icon.
+ */
 function positionDropdownRightScreen() {
   const dropdownWidth = dropdown.offsetWidth;
   dropdown.style.top = basketIcon.getBoundingClientRect().bottom + window.scrollY + 5 + "px";
   dropdown.style.left = window.innerWidth - dropdownWidth - 15 + "px";
 }
 
+/**
+ * Initialises the basket on page load.
+ * Loads data from localStorage, renders items, updates count and price,
+ * and sets up the dropdown UI.
+ * @returns {Promise<void>}
+ */
 async function basketInit() {
     try {
       loadBasket();
@@ -442,6 +547,11 @@ async function basketInit() {
     }
 }
 
+/**
+ * Creates a local order object from the current basket items and saves it
+ * to localStorage under the key "currentOrder".
+ * @param {Array<Object>} basketItems - The items to include in the order.
+ */
 function createOrder(basketItems) {
   const order = {
     id: Date.now(),
