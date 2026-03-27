@@ -716,17 +716,22 @@ function closeEditOrder() {
 }
 
 async function saveOrderChanges() {
+  const buttonAvailability = document.querySelector(".save-order-btn");
+  buttonAvailability.style.pointerEvents = "none";
   const markedItems = document.querySelectorAll(".edit-order-item.marked");
   const user = JSON.parse(localStorage.getItem("current_user"));
   let itemPrice = 0.0;
   let sessionId = null;
 
   if (markedItems.length === 0) {
+    buttonAvailability.style.pointerEvents = "auto";
     closeEditOrder();
     return;
   }
 
-  if (!confirm(`Remove ${markedItems.length} item(s) from this order?`)) return;
+  if (!confirm(`Remove ${markedItems.length} item(s) from this order?`)){
+    buttonAvailability.style.pointerEvents = "auto";
+    return;}
 
   try {
     for (const row of markedItems) {
@@ -766,23 +771,29 @@ async function saveOrderChanges() {
       });
       if (!res.ok) {
         console.error(`Failed to remove item ${itemId}`);
+        buttonAvailability.style.pointerEvents = "auto";
       }
     }
 
     window.alert("Order updated successfully.");
+    buttonAvailability.style.pointerEvents = "auto";
     render();
     closeEditOrder();
     loadAlerts();
 
   } catch (e) {
+    buttonAvailability.style.pointerEvents = "auto";
     console.error("Error saving order changes:", e);
     window.alert("Something went wrong saving changes.");
   }
 }
 
 async function cancelOrder(alertId, orderId) {
-  if (!confirm("Are you sure you want to cancel this order?")) return;
-
+  if (!confirm("Are you sure you want to cancel this order?")){
+     return;}
+    
+  const buttonAvailability = document.querySelector(".cancel-order-btn");
+  buttonAvailability.style.pointerEvents = "none";
   const user = JSON.parse(localStorage.getItem("current_user"));
   let sessionId = null;
   let totalPrice = 0;
@@ -830,13 +841,16 @@ async function cancelOrder(alertId, orderId) {
       if (deleteRes.ok){
         console.log("deleted alert");
         render();
+        buttonAvailability.style.pointerEvents = "auto";
       } 
     } else {
       const error = await res.json();
       window.alert(error.message || "Failed to cancel order");
+      buttonAvailability.style.pointerEvents = "auto";
     }
   } catch (e) {
     console.error("Error cancelling order", e);
+    buttonAvailability.style.pointerEvents = "auto";
   }
 }
 
