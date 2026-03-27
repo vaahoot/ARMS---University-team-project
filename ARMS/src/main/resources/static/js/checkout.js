@@ -220,7 +220,11 @@ async function setPrepTimes(){
 }
 
 async function placeOrder(){
-
+    //make proceed button unclickable
+    const proceedButton = document.getElementById("goToPayment");
+    proceedButton.onclick = function(){
+      proceedButton.style.pointerEvents = "none";
+    };
     const tableId = Number(document.getElementById("tableId")?.value);
     savedUserString = localStorage.getItem("current_user");
     const user = JSON.parse(savedUserString);
@@ -230,14 +234,9 @@ async function placeOrder(){
     }
     if (tableId <= 0 || !tableId){
         alert("Table number out or range or unspecified!");
+        proceedButton.style.pointerEvents = "auto";
         return;
     }
-
-        //make proceed button unclickable
-        const proceedButton = document.getElementById("goToPayment");
-        proceedButton.onclick = function(){
-        proceedButton.style.pointerEvents = "none";
-    };
 
     try{
         const res = await fetch("/order/createOrder", {
@@ -255,6 +254,7 @@ async function placeOrder(){
             const error = await res.text();
             alert("Unable to create your order: " + error);
             console.log (error);
+            proceedButton.style.pointerEvents = "auto";
             return;
         }
 
@@ -270,12 +270,11 @@ async function placeOrder(){
         const redirectUrl = await generateCheckoutURL(orderId);
         console.log(redirectUrl);
         window.location.href = redirectUrl;
-        proceedButton.style.pointerEvents = "pointer";
     
     } catch (err){
         console.error("Order error: ", err);
         alert("Something went wrong.");
-        proceedButton.style.pointerEvents = "pointer";
+        proceedButton.style.pointerEvents = "auto";
     }
 }
 
