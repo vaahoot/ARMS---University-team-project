@@ -196,7 +196,7 @@ async function submitAssignWaiter() {
     return;
   }
 
-  // Original flow: called from the alerts page
+  //original flow called from the alerts page
   const alertId = modal.dataset.alertId;
   try {
     const res = await fetch(`/alert/${alertId}/assignWaiter/${waiterId}`, { method: "PUT" });
@@ -261,68 +261,98 @@ async function renderResolvedAlerts() {
   const inner = container.querySelector(".resolved-list-inner");
   if (!inner) return;
 
-  inner.innerHTML = "";
-
   if (resolvedAlerts.length === 0) {
     inner.innerHTML = `<p class="no-alerts">No resolved alerts in the last 15 minutes</p>`;
     return;
   }
 
-  for (const alert of resolvedAlerts){
-    const alertId = alert._links.self.href.split("/").pop();
-    const index = alertCache.indexOf(alert);
+  //remove placeholder if present
+  const placeholder = inner.querySelector(".no-alerts");
+  if (placeholder) placeholder.remove();
+
+  //remove boxes for alerts that are no longer in the resolved list
+  const resolvedIds = new Set(resolvedAlerts.map(a => a._links.self.href.split("/").pop()));
+  inner.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
+    if (!resolvedIds.has(box.dataset.alertId)) box.remove();
+  });
+
+  for (const resAlert of resolvedAlerts){
+    const alertId = resAlert._links.self.href.split("/").pop();
     const isPending = pendingConfirm.has("reopen-" + alertId);
-    const formattedTime = timeDetails(alert);
-    const formattedItems = await getItems(alert);
-    const formattedResolve = resolveTimeString(alert);
-    const currentType = typeDetails(alert);
-    const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
-    const isEmergency = alert.type === "EMERGENCY";
-    const isAssistance = alert.type === "WAITER_ASSISTANCE";
-    const isOrder = alert.type === "ORDER";
+    const index = alertCache.findIndex(a =>
+    a._links.self.href.split("/").pop() === alertId
+    );
 
-    const box = document.createElement("div");
-    box.className = "alertBox resolved";
-    box.dataset.alertId = alertId;
-    box.innerHTML = `
-      <h1>Table ${alert.tableId}</h1>
-      <h3>${currentType}</h3>
-      <p class="resolvedTime">Resolved: ${getMinutesAgo(alert.resolveTime)}</p>
-      <button class="reopen-btn" onclick="confirmReopen(this, ${index})">Reopen</button>
-      <button class="details-btn" onclick="toggleDetails(this)">Details</button>
-      <div class="details-panel">
-        <p>Time of creation: ${formattedTime}</p>
-        ${isOrder ? 
-          `<p class="alert-item-details">Items:</p>
-          <p class="alert-item-details">${formattedItems}</p>`
-          : ""
-        }
-        <p>Time of resolve: ${formattedResolve}</p>
-        <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
-        ${isManagerOrAdmin && !isAssistance && !isEmergency
-          ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
-          : ""}
-        ${alert.waiter && isManagerOrAdmin && !isEmergency
-          ? `<p class="assigned-waiter-line">${isAssistance ? "Assigned to" : "Requested to"}: ${alert.waiter.name}</p>`
-          : ""}
-      </div>
-    `;
+    let box = inner.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
 
+    if (!box) {
+      const formattedTime = timeDetails(resAlert);
+      const formattedItems = await getItems(resAlert);
+      const formattedResolve = resolveTimeString(resAlert);
+      const currentType = typeDetails(resAlert);
+      const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
+      const isEmergency = resAlert.type === "EMERGENCY";
+      const isAssistance = resAlert.type === "WAITER_ASSISTANCE";
+      const isOrder = resAlert.type === "ORDER";
+
+      box = document.createElement("div");
+      box.className = "alertBox resolved";
+      box.dataset.alertId = alertId;
+      box.innerHTML = `
+        <h1>Table ${resAlert.tableId}</h1>
+        <h3>${currentType}</h3>
+        <p class="resolvedTime">Resolved: ${getMinutesAgo(resAlert.resolveTime)}</p>
+        <button class="reopen-btn" onclick="confirmReopen(this, ${index})">Reopen</button>
+        <button class="details-btn" onclick="toggleDetails(this)">Details</button>
+        <div class="details-panel">
+          <p>Time of creation: ${formattedTime}</p>
+          ${isOrder ?
+            `<p class="alert-item-details">Items:</p>
+            <p class="alert-item-details">${formattedItems}</p>`
+            : ""
+          }
+          <p>Time of resolve: ${formattedResolve}</p>
+          <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(resAlert.resolveTime)}</p>
+          ${isManagerOrAdmin && !isAssistance && !isEmergency
+            ? `<p class="table-waiter-line">Assigned to: ${resAlert.tableWaiterName ?? "Unassigned"}</p>`
+            : ""}
+          ${resAlert.waiter && isManagerOrAdmin && !isEmergency
+            ? `<p class="assigned-waiter-line">${isAssistance ? "Assigned to" : "Requested to"}: ${resAlert.waiter.name}</p>`
+            : ""}
+        </div>
+      `;
+
+      if (openDetails.has(alertId)) {
+        const panel = box.querySelector(".details-panel");
+        panel.classList.add("open");
+        box.querySelector(".details-btn").innerText = "Hide Details";
+      }
+
+      inner.appendChild(box);
+    }
+
+    //update reopen button state (may change between renders)
     const btn = box.querySelector(".reopen-btn");
     if (isPending) {
       box.classList.add("resolving");
       btn.innerText = "Confirm Reopen";
       btn.style.backgroundColor = "red";
+    } else {
+      box.classList.remove("resolving");
+      btn.innerText = "Reopen";
+      btn.style.backgroundColor = "";
     }
 
-    if (openDetails.has(alertId)) {
-      const panel = box.querySelector(".details-panel");
-      panel.classList.add("open");
-      box.querySelector(".details-btn").innerText = "Hide Details";
-    }
-
-    inner.appendChild(box);
+    //update the onclick index in case alertCache order changed
+    btn.setAttribute("onclick", `confirmReopen(this, ${index})`);
   };
+
+  //re-sort DOM to match alertCache order
+  resolvedAlerts.forEach(resAlert => {
+    const alertId = resAlert._links.self.href.split("/").pop();
+    const box = inner.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
+    if (box) inner.appendChild(box);
+  });
 }
 
 async function getItems(alert){
@@ -454,6 +484,7 @@ function resolveTimeString(alert) {
   })
 }
 
+//renders the alerts
 async function render() {
   const activeAlerts = alertCache.filter(a => a.status !== "RESOLVED");
   const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
@@ -475,8 +506,8 @@ async function render() {
     container.appendChild(wrapper);
   }
 
-  // Remove boxes that no longer exist OR have been resolved
-  document.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
+  //remove active boxes that no longer exist OR have been resolved
+  activeCol.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
     const id = box.dataset.alertId;
     const alert = alertCache.find(a => a._links.self.href.split("/").pop() === id);
     if (!alert || alert.status === "RESOLVED") box.remove();
@@ -493,12 +524,11 @@ async function render() {
   } else {
     if (placeholder) placeholder.remove();
   }
-
+  //fields for active alerts
   for (const alert of activeAlerts){
     const alertId = alert._links.self.href.split("/").pop();
     const isPending = pendingConfirm.has(alertId);
     const formattedTime = timeDetails(alert);
-    const formattedItems = await getItems(alert);
     const currentType = typeDetails(alert);
     const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
     const isEmergency = alert.type === "EMERGENCY";
@@ -510,7 +540,7 @@ async function render() {
     if (!box) {
       console.log(alert);
       const formattedItems = await getItems(alert);
-      // Create new box
+      // create new box
       box = document.createElement("div");
       box.className = "alertBox";
       cssType(box, alert);
@@ -547,12 +577,8 @@ async function render() {
         </div>
       `;
       activeCol.appendChild(box);
-    } else {
-      // if box exists just refresh the items
-      const formattedItems = await getItems(alert);
-      const itemDetails = box.querySelector(".alert-item-details");
-      if (itemDetails) itemDetails.textContent = formattedItems;}
-
+    }
+    // if alert is an emergency, add details to link to a waiter
     const detailsPanel = box.querySelector(".details-panel");
     if (detailsPanel) {
       const existingWaiterLine = detailsPanel.querySelector(".assigned-waiter-line");
@@ -571,7 +597,7 @@ async function render() {
         } else if (existingWaiterLine) {
           existingWaiterLine.remove();
         }
-
+        //add extra fields if user is an administrator
         if (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") {
           if (alert.type !== "WAITER_ASSISTANCE") {
             if (!existingTableWaiterLine) {
