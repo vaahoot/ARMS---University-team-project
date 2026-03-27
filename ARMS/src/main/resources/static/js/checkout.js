@@ -1,6 +1,21 @@
+/**
+ * Array of basket items loaded from localStorage for the checkout page.
+ * @type {Array<Object>}
+ */
 let checkoutBasketData = [];
+
+/**
+ * The running total price of all items in the checkout basket.
+ * @type {number}
+ */
 let totalPrice = 0;
 
+/**
+ * Initialises the checkout page by loading basket data, rendering items,
+ * setting prep times, calculating ETA, checking params, and setting up
+ * the details panel.
+ * @returns {Promise<void>}
+ */
 async function checkoutInit(){
   try{
     await loadCheckout();
@@ -14,6 +29,10 @@ async function checkoutInit(){
   }
 }
 
+/**
+ * Saves the current checkout basket data, table ID, and customer ID
+ * to localStorage under the key "checkoutData".
+ */
 function saveCheckoutData() {
     const tableId = Number(document.getElementById("tableId")?.value) || null;
     const customerId = Number(document.getElementById("customerId")?.value) || null;
@@ -27,6 +46,11 @@ function saveCheckoutData() {
     localStorage.setItem("checkoutData", JSON.stringify(checkoutData));
 }
 
+/**
+ * Loads previously saved checkout data from localStorage,
+ * restoring the basket array and populating the table/customer ID fields.
+ * Resets to an empty basket if data is missing or malformed.
+ */
 function loadCheckoutData() {
     const storedData = localStorage.getItem("checkoutData");
     if (!storedData) return;
@@ -43,6 +67,11 @@ function loadCheckoutData() {
     }
 }
 
+/**
+ * Validates that the checkout page has a non-empty basket and a logged-in user.
+ * Redirects to the menu page with an alert if either condition is not met.
+ * @returns {Promise<void>}
+ */
 async function paramCheck(){
     if (checkoutBasketData <= 0){
         window.location.href = "menu.html";
@@ -57,6 +86,12 @@ async function paramCheck(){
     }
 }
 
+/**
+ * Calculates and displays the total price of all checkout items,
+ * including surcharges for ingredient quantities above the default.
+ * @param {Array<Object>} items - The basket items to total.
+ * @returns {Promise<void>}
+ */
 async function updateTotalPrice(items) {
   totalPrice = 0;
   const priceTag = document.getElementById("priceTag");
@@ -86,6 +121,12 @@ async function updateTotalPrice(items) {
   priceTag.textContent = totalPrice.toFixed(2);
 }
 
+/**
+ * Calculates the true unit price of a single checkout item,
+ * including any surcharges for ingredient quantities above the default.
+ * @param {Object} item - The basket item to price.
+ * @returns {Promise<number>} The total price per unit including extras.
+ */
 async function getItemTotalPrice(item) {
   if (!item.ingredients || item.ingredients.length === 0) return item.price;
 
@@ -105,6 +146,11 @@ async function getItemTotalPrice(item) {
   return item.price + extraCost;
 }
 
+/**
+ * Loads basket items from localStorage into {@link checkoutBasketData}.
+ * Hides the basket icon, filters out invalid items, and triggers a total price update.
+ * Resets to an empty array if data is missing or malformed.
+ */
 function loadCheckout() {
   const basketIcon = document.getElementById("basketIcon"); //REMOVE BASKETICON
   basketIcon.style.display = "none";
@@ -134,6 +180,12 @@ function loadCheckout() {
   console.log(checkoutBasketData);  
 }
 
+/**
+ * Renders all checkout basket items into the UI container.
+ * Fetches true per-item prices and attaches event listeners for
+ * the edit and details buttons.
+ * @returns {Promise<void>}
+ */
 async function renderCheckoutItems(){
   const checkoutContainer = document.getElementById("checkoutBasketItems");
   checkoutContainer.innerHTML = "";
@@ -199,15 +251,25 @@ async function renderCheckoutItems(){
 
 }
 
+/**
+ * Calculates the estimated preparation time for the entire checkout basket
+ * and displays it in the ETA element.
+ * @returns {Promise<void>}
+ */
 async function calculateETA(){
     const time = await getOverallMenuItemPrepTime(checkoutBasketData);
     const ETAtime = document.getElementById("ETA")
-        if (!ETAtime){
-            console.log("No ETA found!");
-        }
-        ETAtime.innerHTML = time;
+    if (!ETAtime){
+        console.log("No ETA found!");
     }
+    ETAtime.innerHTML = time;
+}
 
+/**
+ * Fetches and displays the individual preparation time for each checkout item
+ * in its corresponding UI element.
+ * @returns {Promise<void>}
+ */
 async function setPrepTimes(){
   checkoutBasketData.forEach(async (item, index) => {
     const prepTime = await getMenuItemPrepTime(item.id);
@@ -219,6 +281,13 @@ async function setPrepTimes(){
   });
 }
 
+/**
+ * Creates an order on the server from the current checkout basket,
+ * then generates and redirects to a Stripe checkout session URL.
+ * Validates that a valid table number is provided before proceeding.
+ * Disables the proceed button during processing to prevent double submission.
+ * @returns {Promise<void>}
+ */
 async function placeOrder(){
 
     const tableId = Number(document.getElementById("tableId")?.value);
@@ -279,6 +348,11 @@ async function placeOrder(){
     }
 }
 
+/**
+ * Generates a Stripe checkout session URL for the given order ID.
+ * @param {number} orderId - The ID of the order to create a session for.
+ * @returns {Promise<string|undefined>} The Stripe checkout URL, or undefined on failure.
+ */
 async function generateCheckoutURL(orderId){
     try{
         const res = await fetch(`/checkout/createSession/${orderId}`,{
@@ -305,6 +379,12 @@ async function generateCheckoutURL(orderId){
         }
     }
 
+/**
+ * Fetches the preparation time for a single menu item from the server.
+ * @param {number} itemId - The ID of the menu item.
+ * @returns {Promise<number>} The prep time in seconds.
+ * @throws {Error} If the fetch request fails.
+ */
 async function getMenuItemPrepTime(itemId){
     const res = await fetch (`/menuItems/${itemId}`);
     if (!res.ok) throw new Error("Failed to fetch MenuItem.");
@@ -314,6 +394,14 @@ async function getMenuItemPrepTime(itemId){
     return prepTime;
 }
 
+/**
+ * Calculates a mean estimated preparation time across all items in the basket,
+ * weighted by quantity. Returns 0 if no valid prep times are found.
+ * Enforces a minimum total count of 2 to avoid unrealistic single-item estimates.
+ * @param {Array<Object>} itemData - The basket items to calculate from.
+ * @returns {Promise<number>} The estimated mean prep time in seconds, truncated to an integer.
+ * @throws {Error} If any menu item fetch fails.
+ */
 async function getOverallMenuItemPrepTime(itemData){
     let totalPrepTime = 0;
     let totalCount = 0;
@@ -341,6 +429,14 @@ async function getOverallMenuItemPrepTime(itemData){
     return meanPrepTime;
 }
 
+/**
+ * Sends a PUT request to add a single item to an existing server-side order.
+ * @param {number} orderId - The ID of the order to add the item to.
+ * @param {string} itemName - The display name of the item (may include edit suffix).
+ * @param {number} itemId - The menu item ID.
+ * @param {number} quantity - The quantity to add.
+ * @returns {Promise<void>}
+ */
 async function addToOrderServer(orderId,itemName,itemId,quantity){
   if (!orderId || !itemId){
     console.error("No order ID available.");
@@ -360,6 +456,10 @@ async function addToOrderServer(orderId,itemName,itemId,quantity){
 
 }
 
+/**
+ * Sets up the nutritional details panel, attaching close and click-outside
+ * event listeners to hide it when dismissed.
+ */
 function setupDetailsOuter() {
   document.getElementById("close-details").addEventListener("click", () => {
     document.getElementById("details-outer").classList.add("hidden");
@@ -372,6 +472,14 @@ function setupDetailsOuter() {
   });
 }
 
+/**
+ * Opens the ingredient edit popup for a checkout item.
+ * Fetches editable ingredients from the server, renders quantity controls,
+ * and tracks price delta relative to the currently saved ingredient state.
+ * @param {number} itemId - The ID of the menu item to edit.
+ * @param {string} itemName - The current name of the checkout item.
+ * @returns {Promise<void>}
+ */
 async function editItem(itemId, itemName){
   const edittedItem = itemId;
   document.getElementById("edit-outer").classList.remove("hidden");
@@ -474,6 +582,16 @@ async function editItem(itemId, itemName){
   }
 }
 
+/**
+ * Saves edited ingredient quantities for a checkout item.
+ * Compares current quantities against defaults to determine if changes were made.
+ * Updates the item name with an edit suffix if changes exist, then replaces
+ * the item in the checkout with the updated version.
+ * @param {number} itemId - The ID of the menu item being edited.
+ * @param {string} itemName - The current checkout item name.
+ * @param {Array<Object>} allOriginalItems - Full list of ingredients from the server.
+ * @returns {Promise<void>}
+ */
 async function saveChanges(itemId, itemName,allOriginalItems){
   try{
     const originalItem = checkoutBasketData.find(item=> item.id == itemId && item.name == itemName);
@@ -533,6 +651,19 @@ async function saveChanges(itemId, itemName,allOriginalItems){
   }
 }
 
+/**
+ * Adds an item to the checkout basket. If an identical item (same id and name)
+ * already exists, increments its quantity. Otherwise pushes a new entry.
+ * Saves to localStorage and re-renders the checkout items.
+ * @param {Object} item - The item to add.
+ * @param {string|number} item.id - Menu item ID.
+ * @param {string} item.name - Item name (may include edit suffix).
+ * @param {number} item.price - Base price of the item.
+ * @param {number} item.quantity - Quantity to add.
+ * @param {number} item.prepTime - Preparation time in seconds.
+ * @param {Array<Object>} [item.ingredients] - Saved ingredient quantities.
+ * @returns {Promise<void>}
+ */
 async function addToCheckout(item){
   const existing = checkoutBasketData.find(foundItem => foundItem.id == item.id && foundItem.name == item.name);
 
@@ -553,6 +684,13 @@ async function addToCheckout(item){
   await renderCheckoutItems();
 }
 
+/**
+ * Removes a given quantity of an item from the checkout basket.
+ * If the resulting quantity reaches zero or below, the item is removed entirely.
+ * Saves the updated basket to localStorage.
+ * @param {Object} item - The item to remove.
+ * @param {number} quantity - How many to remove.
+ */
 function removeFromCheckout(item, quantity){
   const itemToFind = checkoutBasketData.find(foundItem => foundItem.id == item.id && foundItem.name == item.name);
   if (!itemToFind) return;
