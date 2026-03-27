@@ -279,6 +279,7 @@ async function renderResolvedAlerts() {
     const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
     const isEmergency = alert.type === "EMERGENCY";
     const isAssistance = alert.type === "WAITER_ASSISTANCE";
+    const isOrder = alert.type === "ORDER";
 
     const box = document.createElement("div");
     box.className = "alertBox resolved";
@@ -291,8 +292,11 @@ async function renderResolvedAlerts() {
       <button class="details-btn" onclick="toggleDetails(this)">Details</button>
       <div class="details-panel">
         <p>Time of creation: ${formattedTime}</p>
-        <p>Items:</p>
-        <p class = "alert-item-details">${formattedItems} </p>
+        ${isOrder ? 
+          `<p class="alert-item-details">Items:</p>
+          <p class="alert-item-details">${formattedItems}</p>`
+          : ""
+        }
         <p>Time of resolve: ${formattedResolve}</p>
         <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
         ${isManagerOrAdmin && !isAssistance && !isEmergency
@@ -328,7 +332,7 @@ async function getItems(alert){
 
   if (res.ok){
     items = await res.json();
-    const formatted = items.map(item => `${item.name} x ${item.quantity}`).join("\n");
+    const formatted = items.map(item => `${item.name} x ${item.quantity}`).join("<br>");
     return formatted;
   }
   else{
@@ -499,6 +503,7 @@ async function render() {
     const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
     const isEmergency = alert.type === "EMERGENCY";
     const isAssistance = alert.type === "WAITER_ASSISTANCE";
+    const isOrder = alert.type === "ORDER";
 
     let box = activeCol.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
 
@@ -528,8 +533,11 @@ async function render() {
         : ""}
         <div class="details-panel">
           <p>Time of creation: ${formattedTime}</p>
-          <p>Items:</p>
-          <p class = "alert-item-details">${formattedItems} </p>
+          ${isOrder ? 
+            `<p class="alert-item-details">Items:</p>
+            <p class="alert-item-details">${formattedItems}</p>`
+            : ""
+          }
             ${isManagerOrAdmin && !isAssistance && !isEmergency
               ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
               : ""}
@@ -720,7 +728,6 @@ async function saveOrderChanges() {
   buttonAvailability.style.pointerEvents = "none";
   const markedItems = document.querySelectorAll(".edit-order-item.marked");
   const user = JSON.parse(localStorage.getItem("current_user"));
-  let itemPrice = 0.0;
   let sessionId = null;
 
   if (markedItems.length === 0) {
@@ -746,6 +753,11 @@ async function saveOrderChanges() {
         sessionId = data.sessionId;
       }
 
+    const itemsToRefund = Array.from(markedItems).map(row => ({
+    itemId: parseInt(row.dataset.itemId),
+    itemName: row.dataset.itemName
+  }));
+
       const refundReq = await fetch(`/checkout/refund`,{
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -753,13 +765,12 @@ async function saveOrderChanges() {
           sessionId: sessionId,
           userId: user.id,
           orderId: orderId,
-          amount: itemPrice,
-          reason: "REQUESTED_BY_CUSTOMER"
+          items: itemsToRefund
       })
     });
 
     if (refundReq.ok) {
-      const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
+      const alert = alertCache.find(alert => alert._links.self.href.split("/").pop() === currentEditAlertId);
       if (alert) markResolved(alert);
       window.alert("Order refunded.");
       }
@@ -809,15 +820,6 @@ async function cancelOrder(alertId, orderId) {
       sessionId = data.sessionId;
     }
 
-    const totalPriceRes = await fetch (`/order/${orderId}/getTotalPrice`,{
-      method: "GET"
-    });
-
-    if (totalPriceRes.ok){
-      priceData = await totalPriceRes.json();
-      totalPrice = priceData * 100;
-    }
-
     const res = await fetch(`/checkout/refund`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -825,8 +827,6 @@ async function cancelOrder(alertId, orderId) {
         sessionId: sessionId,
         userId: user.id,
         orderId: orderId,
-        amount: totalPrice,
-        reason: "REQUESTED_BY_CUSTOMER"
       })
     });
 
