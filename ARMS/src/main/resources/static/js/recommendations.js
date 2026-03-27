@@ -2,6 +2,8 @@ let recommendationItems = [];
 let addedRecommendationCount = 0;
 let originalBasketSnapshot = [];
 let recommendationSessionActive = false;
+let pendingCustomizeIndex = null;
+let temporaryRecommendationItem = null;
 
 window.setupRecommendationPopup = function () {
   const recommendationOuter = document.getElementById("recommendation-outer");
@@ -48,15 +50,11 @@ function openRecommendationPopup(items) {
   recommendationItems = items;
   addedRecommendationCount = 0;
   originalBasketSnapshot = JSON.parse(JSON.stringify(window.getBasketData()));
-  recommendationSessionActive = true; 
-  
-  renderRecommendationItems();
-  updateRecommendationCheckoutButton();
+  recommendationSessionActive = true;
+  pendingCustomizeIndex = null;
+  temporaryRecommendationItem = null;
 
-  const recommendationOuter = document.getElementById("recommendation-outer");
-  if (recommendationOuter) {
-    recommendationOuter.classList.remove("hidden");
-  }
+  showRecommendationPopup();
 }
 
 function closeRecommendationPopup() {
@@ -223,15 +221,52 @@ async function addRecommendationToBasket(index) {
 async function customizeRecommendation(index) {
   const recommendation = recommendationItems[index];
 
-  if (!recommendation) {
+  if (!recommendation || recommendation.added) {
     return;
   }
 
-  if (!recommendation.added) {
-    await addRecommendationToBasket(index);
-  }
+  const ingredients = await getEditableIngredients(recommendation.id);
+
+  temporaryRecommendationItem = {
+    id: recommendation.id,
+    name: recommendation.name
+  };
+
+  pendingCustomizeIndex = index;
+
+  await window.addToCart({
+    id: recommendation.id,
+    name: recommendation.name,
+    price: recommendation.price,
+    quantity: 1,
+    prepTime: recommendation.prepTime,
+    ingredients: ingredients,
+    category: recommendation.category
+  });
 
   closeRecommendationPopup();
+
+  window.onRecommendationEditClosed = async function () {
+    if (temporaryRecommendationItem) {
+      await window.removeFromBasket(temporaryRecommendationItem, 1);
+    }
+
+    temporaryRecommendationItem = null;
+    pendingCustomizeIndex = null;
+    showRecommendationPopup();
+  };
+
+  window.onRecommendationEditSaved = async function () {
+    if (pendingCustomizeIndex !== null && !recommendationItems[pendingCustomizeIndex].added) {
+      recommendationItems[pendingCustomizeIndex].added = true;
+      addedRecommendationCount++;
+    }
+
+    temporaryRecommendationItem = null;
+    pendingCustomizeIndex = null;
+    showRecommendationPopup();
+  };
+
   await window.editItem(parseInt(recommendation.id), recommendation.name);
 }
 
@@ -256,4 +291,14 @@ async function skipRecommendationsAndCheckout() {
   await restoreRecommendationSnapshot();
   closeRecommendationPopup();
   window.goDirectToCheckout();
+}
+
+function showRecommendationPopup() {
+  renderRecommendationItems();
+  updateRecommendationCheckoutButton();
+
+  const recommendationOuter = document.getElementById("recommendation-outer");
+  if (recommendationOuter) {
+    recommendationOuter.classList.remove("hidden");
+  }
 }

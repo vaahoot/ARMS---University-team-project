@@ -61,6 +61,12 @@ function setupBasketDropdown(){
   //edit window close button
   document.getElementById("close-edit").addEventListener("click", () => {
     document.getElementById("edit-outer").classList.add("hidden");
+    
+    if (window.onRecommendationEditClosed) {
+        await window.onRecommendationEditClosed();
+        window.onRecommendationEditClosed = null;
+        window.onRecommendationEditSaved = null;
+      }
   });
   document.getElementById("edit-box").addEventListener("click", (event) => {
     event.stopPropagation();
@@ -401,6 +407,15 @@ async function saveChanges(itemId, itemName,allOriginalItems){
     await addToCart(editedItem);
 
     document.getElementById("edit-outer").classList.add("hidden");
+    
+    if (window.onRecommendationEditSaved) {
+      await window.onRecommendationEditSaved({
+        id: editedItem.id,
+        name: editedItem.name
+      });
+      window.onRecommendationEditSaved = null;
+      window.onRecommendationEditClosed = null;
+    }
 
     console.log("Edited item saved to basket!");
 
@@ -610,6 +625,7 @@ function createOrder(basketItems) {
 window.getBasketData = () => basketData;
 window.addToCart = addToCart;
 window.editItem = editItem;
+window.removeFromBasket = removeFromBasket;
 window.goDirectToCheckout = () => {
   window.location.href = "checkout.html";
 };
@@ -621,3 +637,7 @@ window.restoreBasketFromSnapshot = async (snapshot) => {
   updateBasketCount();
   updateTotalPrice();
 };
+
+// hooks
+window.onRecommendationEditClosed = null;
+window.onRecommendationEditSaved = null;
