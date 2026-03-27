@@ -283,11 +283,12 @@ async function renderResolvedAlerts() {
     const box = document.createElement("div");
     box.className = "alertBox resolved";
     box.dataset.alertId = alertId;
+    const index = alertCache.indexOf(alertId)
     box.innerHTML = `
       <h1>Table ${resAlert.tableId}</h1>
       <h3>${currentType}</h3>
       <p class="resolvedTime">Resolved: ${getMinutesAgo(resAlert.resolveTime)}</p>
-      <button class="reopen-btn" onclick="confirmReopen(this, ${alertId})">Reopen</button>
+      <button class="reopen-btn" onclick="confirmReopen(this, ${index})">Reopen</button>
       <button class="details-btn" onclick="toggleDetails(this)">Details</button>
       <div class="details-panel">
         <p>Time of creation: ${formattedTime}</p>
