@@ -268,27 +268,26 @@ async function renderResolvedAlerts() {
     return;
   }
 
-  for (const alert of resolvedAlerts){
-    const alertId = alert._links.self.href.split("/").pop();
-    const index = alertCache.indexOf(alert);
+  for (const resAlert of resolvedAlerts){
+    const alertId = resAlert._links.self.href.split("/").pop();
     const isPending = pendingConfirm.has("reopen-" + alertId);
-    const formattedTime = timeDetails(alert);
-    const formattedItems = await getItems(alert);
-    const formattedResolve = resolveTimeString(alert);
-    const currentType = typeDetails(alert);
+    const formattedTime = timeDetails(resAlert);
+    const formattedItems = await getItems(resAlert);
+    const formattedResolve = resolveTimeString(resAlert);
+    const currentType = typeDetails(resAlert);
     const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
-    const isEmergency = alert.type === "EMERGENCY";
-    const isAssistance = alert.type === "WAITER_ASSISTANCE";
-    const isOrder = alert.type === "ORDER";
+    const isEmergency = resAlert.type === "EMERGENCY";
+    const isAssistance = resAlert.type === "WAITER_ASSISTANCE";
+    const isOrder = resAlert.type === "ORDER";
 
     const box = document.createElement("div");
     box.className = "alertBox resolved";
     box.dataset.alertId = alertId;
     box.innerHTML = `
-      <h1>Table ${alert.tableId}</h1>
+      <h1>Table ${resAlert.tableId}</h1>
       <h3>${currentType}</h3>
-      <p class="resolvedTime">Resolved: ${getMinutesAgo(alert.resolveTime)}</p>
-      <button class="reopen-btn" onclick="confirmReopen(this, ${index})">Reopen</button>
+      <p class="resolvedTime">Resolved: ${getMinutesAgo(resAlert.resolveTime)}</p>
+      <button class="reopen-btn" onclick="confirmReopen(this, ${alertId})">Reopen</button>
       <button class="details-btn" onclick="toggleDetails(this)">Details</button>
       <div class="details-panel">
         <p>Time of creation: ${formattedTime}</p>
@@ -298,12 +297,12 @@ async function renderResolvedAlerts() {
           : ""
         }
         <p>Time of resolve: ${formattedResolve}</p>
-        <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
+        <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(resAlert.resolveTime)}</p>
         ${isManagerOrAdmin && !isAssistance && !isEmergency
-          ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
+          ? `<p class="table-waiter-line">Assigned to: ${resAlert.tableWaiterName ?? "Unassigned"}</p>`
           : ""}
-        ${alert.waiter && isManagerOrAdmin && !isEmergency
-          ? `<p class="assigned-waiter-line">${isAssistance ? "Assigned to" : "Requested to"}: ${alert.waiter.name}</p>`
+        ${resAlert.waiter && isManagerOrAdmin && !isEmergency
+          ? `<p class="assigned-waiter-line">${isAssistance ? "Assigned to" : "Requested to"}: ${resAlert.waiter.name}</p>`
           : ""}
       </div>
     `;
@@ -498,7 +497,6 @@ async function render() {
     const alertId = alert._links.self.href.split("/").pop();
     const isPending = pendingConfirm.has(alertId);
     const formattedTime = timeDetails(alert);
-    const formattedItems = await getItems(alert);
     const currentType = typeDetails(alert);
     const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
     const isEmergency = alert.type === "EMERGENCY";
@@ -547,11 +545,7 @@ async function render() {
         </div>
       `;
       activeCol.appendChild(box);
-    } else {
-      // if box exists just refresh the items
-      const formattedItems = await getItems(alert);
-      const itemDetails = box.querySelector(".alert-item-details");
-      if (itemDetails) itemDetails.textContent = formattedItems;}
+    }
 
     const detailsPanel = box.querySelector(".details-panel");
     if (detailsPanel) {
