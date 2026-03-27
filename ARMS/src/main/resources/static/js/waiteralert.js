@@ -283,7 +283,9 @@ async function renderResolvedAlerts() {
     const box = document.createElement("div");
     box.className = "alertBox resolved";
     box.dataset.alertId = alertId;
-    const index = alertCache.indexOf(alertId)
+    const index = alertCache.findIndex(a => 
+    a._links.self.href.split("/").pop() === alertId
+    );
     box.innerHTML = `
       <h1>Table ${resAlert.tableId}</h1>
       <h3>${currentType}</h3>
