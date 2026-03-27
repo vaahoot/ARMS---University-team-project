@@ -104,18 +104,12 @@ function loadBasket() {
   }
 }
 
-<<<<<<< HEAD
 /**
  * Redirects the user to the checkout page if they are logged in
  * and have items in their basket. Shows a login modal if not logged in,
  * or an alert if the basket is empty.
  */
 async function goToCheckout() {
-  /*
-=======
-async function goToCheckout() {
-  
->>>>>>> cf98af9 (#79 typosgit add . grrgit add .)
   const savedUserString = localStorage.getItem("current_user");
   if (!savedUserString || savedUserString === null) {
     const loginModal = document.getElementById("loginModal");
@@ -123,26 +117,7 @@ async function goToCheckout() {
     return;
   }
 
-  /*
-  if (!basketData.length <= 0) {
-    window.location.href = "checkout.html";
-  } else {
-    alert("There is nothing inside of your basket!");
-  }
-  */
-<<<<<<< HEAD
-  
-  // 
-  const savedUserString = localStorage.getItem("current_user");
-    if (!savedUserString || savedUserString === null) {
-      const loginModal = document.getElementById("loginModal");
-      loginModal.style.display= "block";
-      return;
-    }
-=======
->>>>>>> cf98af9 (#79 typosgit add . grrgit add .)
-
-    if (basketData.length <= 0) { // slightly easier to read logic than above :)
+    if (basketData.length <= 0) { // slightly easier to read logic than before :)
       alert("There is nothing inside of your basket!");
       return;
     }
