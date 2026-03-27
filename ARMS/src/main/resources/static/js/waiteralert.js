@@ -720,7 +720,6 @@ async function saveOrderChanges() {
   buttonAvailability.style.pointerEvents = "none";
   const markedItems = document.querySelectorAll(".edit-order-item.marked");
   const user = JSON.parse(localStorage.getItem("current_user"));
-  let itemPrice = 0.0;
   let sessionId = null;
 
   if (markedItems.length === 0) {
@@ -746,6 +745,11 @@ async function saveOrderChanges() {
         sessionId = data.sessionId;
       }
 
+    const itemsToRefund = Array.from(markedItems).map(row => ({
+    itemId: parseInt(row.dataset.itemId),
+    itemName: row.dataset.itemName
+  }));
+
       const refundReq = await fetch(`/checkout/refund`,{
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -753,13 +757,12 @@ async function saveOrderChanges() {
           sessionId: sessionId,
           userId: user.id,
           orderId: orderId,
-          amount: itemPrice,
-          reason: "REQUESTED_BY_CUSTOMER"
+          items: itemsToRefund
       })
     });
 
     if (refundReq.ok) {
-      const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
+      const alert = alertCache.find(alert => alert._links.self.href.split("/").pop() === currentEditAlertId);
       if (alert) markResolved(alert);
       window.alert("Order refunded.");
       }
