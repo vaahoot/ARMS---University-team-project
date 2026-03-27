@@ -17,12 +17,12 @@ window.setupRecommendationPopup = function () {
     return;
   }
 
-  closeRecommendations.addEventListener("click", closeRecommendationPopup);
+  closeRecommendations.addEventListener("click", cancelRecommendations);
   noThanksButton.addEventListener("click", skipRecommendationsAndCheckout);
   checkoutButton.addEventListener("click", continueToCheckout);
 
   recommendationOuter.addEventListener("click", () => {
-    cancelRecommendationPopup();
+    cancelRecommendations();
   });
 
   recommendationBox.addEventListener("click", (event) => {

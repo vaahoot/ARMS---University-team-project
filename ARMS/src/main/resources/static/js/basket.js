@@ -59,7 +59,7 @@ function setupBasketDropdown(){
   });
 
   //edit window close button
-  document.getElementById("close-edit").addEventListener("click", () => {
+  document.getElementById("close-edit").addEventListener("click", async() => {
     document.getElementById("edit-outer").classList.add("hidden");
     
     if (window.onRecommendationEditClosed) {
