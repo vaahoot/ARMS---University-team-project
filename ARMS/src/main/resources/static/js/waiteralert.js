@@ -196,7 +196,7 @@ async function submitAssignWaiter() {
     return;
   }
 
-  // Original flow: called from the alerts page
+  //original flow called from the alerts page
   const alertId = modal.dataset.alertId;
   try {
     const res = await fetch(`/alert/${alertId}/assignWaiter/${waiterId}`, { method: "PUT" });
@@ -266,11 +266,11 @@ async function renderResolvedAlerts() {
     return;
   }
 
-  // Remove placeholder if present
+  //remove placeholder if present
   const placeholder = inner.querySelector(".no-alerts");
   if (placeholder) placeholder.remove();
 
-  // Remove boxes for alerts that are no longer in the resolved list
+  //remove boxes for alerts that are no longer in the resolved list
   const resolvedIds = new Set(resolvedAlerts.map(a => a._links.self.href.split("/").pop()));
   inner.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
     if (!resolvedIds.has(box.dataset.alertId)) box.remove();
@@ -331,7 +331,7 @@ async function renderResolvedAlerts() {
       inner.appendChild(box);
     }
 
-    // Update reopen button state (may change between renders)
+    //update reopen button state (may change between renders)
     const btn = box.querySelector(".reopen-btn");
     if (isPending) {
       box.classList.add("resolving");
@@ -343,11 +343,11 @@ async function renderResolvedAlerts() {
       btn.style.backgroundColor = "";
     }
 
-    // Update the onclick index in case alertCache order changed
+    //update the onclick index in case alertCache order changed
     btn.setAttribute("onclick", `confirmReopen(this, ${index})`);
   };
 
-  // Re-sort DOM to match alertCache order
+  //re-sort DOM to match alertCache order
   resolvedAlerts.forEach(resAlert => {
     const alertId = resAlert._links.self.href.split("/").pop();
     const box = inner.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
@@ -484,6 +484,7 @@ function resolveTimeString(alert) {
   })
 }
 
+//renders the alerts
 async function render() {
   const activeAlerts = alertCache.filter(a => a.status !== "RESOLVED");
   const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
@@ -505,7 +506,7 @@ async function render() {
     container.appendChild(wrapper);
   }
 
-  // Remove active boxes that no longer exist OR have been resolved
+  //remove active boxes that no longer exist OR have been resolved
   activeCol.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
     const id = box.dataset.alertId;
     const alert = alertCache.find(a => a._links.self.href.split("/").pop() === id);
@@ -523,7 +524,7 @@ async function render() {
   } else {
     if (placeholder) placeholder.remove();
   }
-
+  //fields for active alerts
   for (const alert of activeAlerts){
     const alertId = alert._links.self.href.split("/").pop();
     const isPending = pendingConfirm.has(alertId);
@@ -539,7 +540,7 @@ async function render() {
     if (!box) {
       console.log(alert);
       const formattedItems = await getItems(alert);
-      // Create new box
+      // create new box
       box = document.createElement("div");
       box.className = "alertBox";
       cssType(box, alert);
@@ -577,7 +578,7 @@ async function render() {
       `;
       activeCol.appendChild(box);
     }
-
+    // if alert is an emergency, add details to link to a waiter
     const detailsPanel = box.querySelector(".details-panel");
     if (detailsPanel) {
       const existingWaiterLine = detailsPanel.querySelector(".assigned-waiter-line");
@@ -596,7 +597,7 @@ async function render() {
         } else if (existingWaiterLine) {
           existingWaiterLine.remove();
         }
-
+        //add extra fields if user is an administrator
         if (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") {
           if (alert.type !== "WAITER_ASSISTANCE") {
             if (!existingTableWaiterLine) {
