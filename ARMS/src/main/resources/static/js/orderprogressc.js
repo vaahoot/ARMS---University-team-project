@@ -1,9 +1,13 @@
-/* commit marker */
+/* committtttt */
 
+/** refresh interval  */
 const REFRESH_MS = 3000;
-const VERIFY_MS = 30000;
-const USE_TEST_DATA = false; 
 
+/** interval for verifying order with backend  */
+const VERIFY_MS = 30000;
+
+/** toggle to use test data to check ui is ok */
+const USE_TEST_DATA = false;
 let orderData = {};
 let progress;
 let steps;
@@ -32,7 +36,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-//verify order
+/**
+ * verifies the current order by
+ * - reading localStorage
+ * - validate against backend
+ * - updatingthe UI and order status
+ *
+ * falls back to invalid order view if verification fails.
+ *
+ * @returns {Promise<void>}
+ */
 async function verifyOrder() {
 
     let storedOrder;
@@ -107,8 +120,14 @@ async function verifyOrder() {
 }
 
 
-
-//updates ui
+/**
+ * Updates the UI with
+ * order number
+ * customer name
+ * items list
+ * time placed
+ * progresss bar state
+ */
 function updateUI() {
 
     if (!orderData) return;
@@ -144,8 +163,12 @@ function updateUI() {
     updateProgressLocked(mapStatus(orderData.status));
     updateWaitingTimeUI();
 }
-
-//waiting time
+/**
+ * calculates waiting time since the order was placed
+ *
+ * @param {string} orderTime - iso date of order placement time
+ * @returns {{minutes: number, text: string}} containing minutes 
+ */
 function calculateWaitingTime(orderTime) {
     const start = new Date(orderTime);
 
@@ -161,6 +184,11 @@ function calculateWaitingTime(orderTime) {
     return { minutes, text: `${minutes}m ${seconds}s` };
 }
 
+
+/**
+ * Updates the waiting time display on the UI 
+ * current progress step based on time or status
+ */
 function updateWaitingTimeUI() {
 
     if (!orderData) return;
@@ -194,7 +222,11 @@ function updateWaitingTimeUI() {
     updateProgressLocked(step);
 }
 
-//progress
+/**
+ * updates the visual progress bar and step indicators.
+ *
+ * @param {number} step current step index in the progress flow
+ */
 function updateProgress(step) {
 
     if (!progress || !steps) return;
@@ -216,6 +248,13 @@ function updateProgress(step) {
     progress.style.width = percent + '%';
 }
 
+
+/**
+ * Updates progress only if the new step is ahead of the current step.
+ * Prevents flickering or backward progress updates.
+ *
+ * @param {number} newStep - New progress step
+ */
 function updateProgressLocked(newStep) {
 
     if (newStep > currentStep) {
@@ -254,7 +293,9 @@ function showCancelled() {
     document.getElementById('orderNumber').innerText = "Order Cancelled";
 }
 
-//invalid order
+/**
+ * displays an error UI when the order is invalid or not found.
+ */
 function showInvalidOrder() {
     const container = document.getElementById("app");
 
