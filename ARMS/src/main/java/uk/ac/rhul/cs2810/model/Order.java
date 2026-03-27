@@ -131,6 +131,28 @@ public class Order {
   }
 
   /**
+   * Method to remove orderItem from orders.
+   *
+   * @param orderItem to remove
+   * @param quantity of item
+   */
+  public void removeOrderItem(OrderItem item, int quantity) throws NoMenuItemAvailable {
+    if (item != null) {
+      for (OrderItem itemToRemove : items) {
+        if (itemToRemove.equals(item)) {
+          if (quantity >= itemToRemove.getQuantity()) {
+            items.remove(itemToRemove);
+            return;
+          }
+          itemToRemove.setQuantity(itemToRemove.getQuantity() - quantity);
+          return;
+        }
+      }
+    }
+    throw new NoMenuItemAvailable("Menu Item not found!");
+  }
+
+  /**
    * Method to calculate total of items in order.
    *
    * @return float of total price

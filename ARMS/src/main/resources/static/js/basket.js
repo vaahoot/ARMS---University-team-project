@@ -141,7 +141,7 @@ async function renderBasketItems() {
       const item = basketData[btn.dataset.index];
       const quantity = parseInt(basketData[btn.dataset.quantity])
       
-      removeFromBasket(item, itemquantity);
+      removeFromBasket(item, item.quantity);
     });
   });
 

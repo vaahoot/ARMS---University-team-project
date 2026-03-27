@@ -32,6 +32,7 @@ import uk.ac.rhul.cs2810.model.BasketItem;
 import uk.ac.rhul.cs2810.model.Ingredient;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
+import uk.ac.rhul.cs2810.model.OrderItem;
 import uk.ac.rhul.cs2810.model.OrderStatus;
 import uk.ac.rhul.cs2810.model.RefundRequest;
 import uk.ac.rhul.cs2810.model.User;
@@ -89,40 +90,15 @@ public class PaymentController {
         MenuItem menuItem = itemRepo.findById(item.getId())
             .orElseThrow(() -> new RuntimeException("MenuItem not found"));
 
-        float price = (float) menuItem.getPrice();
-        String description = null;
+        long priceInPence = calculateItemPriceInPence(menuItem, item.getName(), 1);
 
-        // parse the edited text if present
+        // get description for Stripe display
+        String description = null;
         Pattern pattern = Pattern.compile("^(.+?)\\s*\\(Edited:\\s*(.+)\\)$");
         Matcher matcher = pattern.matcher(item.getName());
-
         if (matcher.matches()) {
-          String modifications = matcher.group(2); // second side of edited name
-          description = modifications;
-          // calculate extra cost by matching parsed quantities against default ingredients
-          for (String splitModifications : modifications.split(",")) {
-            splitModifications = splitModifications.trim(); // keep splitting until only values
-            String[] parts = splitModifications.split(" ", 2);
-            if (parts.length < 2) { // skips if unable to split properly
-              continue;
-            }
-
-            int savedQty = Integer.parseInt(parts[0]);
-            String ingName = parts[1].trim();
-
-            Ingredient ingredientsStream = menuItem.getIngredients().stream()
-                .filter(items -> items.getName().equalsIgnoreCase(ingName)).findFirst()
-                .orElse(null);
-
-            // add prices of each additional ingredient from the filter
-            if (ingredientsStream != null && savedQty > ingredientsStream.getQuantity()) {
-              price += (savedQty - ingredientsStream.getQuantity())
-                  * ingredientsStream.getPricePerUnit();
-            }
-          }
+          description = matcher.group(2);
         }
-
-        long priceInPence = (long) (price * 100);
 
         stripeLineItems
             .add(SessionCreateParams.LineItem.builder().setQuantity((long) item.getQuantity())
@@ -224,7 +200,8 @@ public class PaymentController {
    * @param request JSON body containing : {@code userId} (Long) - ID of the user initiating the
    *        refund. {@code sessionId} (String) - Stripe session ID. {@code orderId} (Long) - ID of
    *        the order to refund. {@code amount} - The amount in pennies to refund. {@code reason} -
-   *        Refund Reason, one of: fraudulent, duplicate, requested_by_customer
+   *        Refund Reason, one of: fraudulent, duplicate, requested_by_customer. {@code items}
+   *        (List<RefundItem>) - optional list of items to remove instead.
    */
   @PostMapping("/refund")
   public ResponseEntity<?> fullRefund(@Valid @RequestBody RefundRequest request) {
@@ -254,7 +231,8 @@ public class PaymentController {
 
       String sessionId = order.getSessionId();
       if (sessionId == null) {
-        return ResponseEntity.badRequest().body("Session ID is required");
+        return ResponseEntity.badRequest()
+            .body(Map.of("message", "No session found for this order"));
       }
 
       RequestOptions requestOptions = RequestOptions.builder().setApiKey(stripeApiKey).build();
@@ -265,7 +243,6 @@ public class PaymentController {
         return ResponseEntity.badRequest().body(Map.of("message", "Session does not match order"));
       }
 
-      // Get refund details.
       PaymentIntent paymentIntent =
           PaymentIntent.retrieve(session.getPaymentIntent(), requestOptions);
       Charge charge = Charge.retrieve(paymentIntent.getLatestCharge(), requestOptions);
@@ -273,6 +250,28 @@ public class PaymentController {
       long alreadyRefunded = charge.getAmountRefunded();
       long refundable = session.getAmountTotal() - alreadyRefunded;
 
+      // if specific items provided, calculate amount from those instead
+      List<RefundRequest.RefundItem> refundItems = request.getItems();
+      if (refundItems != null && !refundItems.isEmpty()) {
+        long calculatedAmount = 0;
+        for (OrderItem orderItem : order.getItems()) {
+          boolean matched =
+              refundItems.stream().anyMatch(ri -> ri.getItemId() == orderItem.getId().getItemId()
+                  && ri.getItemName().equals(orderItem.getId().getItemName()));
+          if (!matched) {
+            continue;
+          }
+          MenuItem menuItem = itemRepo.findById(orderItem.getId().getItemId()).orElse(null);
+          if (menuItem == null) {
+            continue;
+          }
+          calculatedAmount += calculateItemPriceInPence(menuItem, orderItem.getId().getItemName(),
+              orderItem.getQuantity());
+        }
+        request.setAmount(calculatedAmount);
+      }
+
+      // check refuns value
       Long amount = Optional.ofNullable(request.getAmount()).orElse(refundable);
       if (amount <= 0) {
         return ResponseEntity.badRequest()
@@ -282,6 +281,7 @@ public class PaymentController {
         return ResponseEntity.badRequest()
             .body(Map.of("message", "Refund amount exceeds the remaining refundable amount"));
       }
+
       Reason reason = Optional.ofNullable(request.getReason()).map(Reason::valueOf)
           .orElse(Reason.REQUESTED_BY_CUSTOMER);
 
@@ -292,23 +292,55 @@ public class PaymentController {
       String status = refund.getStatus();
 
       if ("succeeded".equals(status)) {
-        // If the payment was fully refunded.
         if (refundable == amount) {
           order.setStatus(OrderStatus.REFUNDED);
-          orderRepo.save(order);
-        } else {
-          order.setStatus(OrderStatus.PARTIALLY_REFUNDED);
-        }
+        } /**
+           * else { order.setStatus(OrderStatus.PARTIALLY_REFUNDED); }
+           **/
+        orderRepo.save(order);
 
         return ResponseEntity
             .ok(Map.of("message", "Refund success", "refundId", refund.getId(), "status", status));
       } else {
         return ResponseEntity.badRequest().body("Refund Failed");
       }
+
     } catch (ResponseStatusException e) {
       return ResponseEntity.status(e.getStatusCode()).body(Map.of("message", e.getReason()));
     } catch (Exception e) {
-      return ResponseEntity.internalServerError().body("Error refunding the payment: " + e);
+      return ResponseEntity.internalServerError()
+          .body(Map.of("message", "Error refunding the payment: " + e.getMessage()));
     }
+  }
+
+
+  private long calculateItemPriceInPence(MenuItem menuItem, String itemName, int quantity) {
+    float itemPrice = (float) menuItem.getPrice();
+
+    Pattern pattern = Pattern.compile("^(.+?)\\s*\\(Edited:\\s*(.+)\\)$");
+    Matcher matcher = pattern.matcher(itemName);
+
+    if (matcher.matches()) {
+      String modifications = matcher.group(2);
+      for (String mod : modifications.split(",")) {
+        mod = mod.trim();
+        String[] parts = mod.split(" ", 2);
+        if (parts.length < 2) {
+          continue;
+        }
+
+        int savedQty = Integer.parseInt(parts[0]);
+        String ingName = parts[1].trim();
+
+        Ingredient ingredient = menuItem.getIngredients().stream()
+            .filter(i -> i.getName().equalsIgnoreCase(ingName)).findFirst().orElse(null);
+
+        if (ingredient != null && savedQty > ingredient.getQuantity()) {
+          itemPrice += (savedQty - ingredient.getQuantity()) * ingredient.getPricePerUnit();
+        }
+      }
+    }
+
+    return (long) (itemPrice * 100) * quantity;
   }
 }

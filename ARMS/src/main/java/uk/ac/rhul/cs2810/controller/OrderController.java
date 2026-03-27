@@ -19,6 +19,7 @@ import uk.ac.rhul.cs2810.model.Customer;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
+import uk.ac.rhul.cs2810.model.OrderItemId;
 import uk.ac.rhul.cs2810.model.OrderStatus;
 import uk.ac.rhul.cs2810.model.RestaurantTable;
 import uk.ac.rhul.cs2810.repository.CustomerRepository;
@@ -251,15 +252,19 @@ public class OrderController {
    * @param quantity how much to remove
    * @return order with removed item
    */
-  @PutMapping("/{orderId}/removeItem/{itemId}/{quantity}")
+  @PutMapping("/{orderId}/removeItem/{itemId}/{quantity}/{name}")
   public Order removeItem(@PathVariable long orderId, @PathVariable long itemId,
-      @PathVariable int quantity) throws NoMenuItemAvailable {
+      @PathVariable int quantity, @PathVariable String name) throws NoMenuItemAvailable {
     Order order =
         orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
     MenuItem item =
         itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("MenuItem not found"));
 
-    order.removeItem(item, quantity);
+    OrderItemId id = new OrderItemId(orderId, itemId, name);
+    OrderItem orderItem =
+        orderItemRepo.findById(id).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+
+    order.removeOrderItem(orderItem, quantity);
     return orderRepo.save(order);
   }
 

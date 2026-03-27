@@ -30,6 +30,17 @@
 
 <audio id="ding" src="./assets/ding.wav" preload="auto"></audio>
 
+<div id="edit-order-outer" class="hidden" onclick="closeEditOrder()">
+  <div id="edit-order-box" onclick="event.stopPropagation()">
+    <h2 id="edit-order-title">Edit Order</h2>
+    <div id="edit-order-items"></div>
+    <div class="edit-order-buttons">
+      <button class="save-order-btn" onclick="saveOrderChanges()">Save Changes</button>
+      <button class="cancel-order-btn" onclick="closeEditOrder()">Close</button>
+    </div>
+  </div>
+</div>
+
 </body>
 
 <script src="./js/waiteralert.js"></script>

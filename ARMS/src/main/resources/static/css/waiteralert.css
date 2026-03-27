@@ -374,3 +374,97 @@ button.assign-btn {
 .hidden {
   display: none;
 }
+
+/** edit order button **/
+#edit-order-outer {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#edit-order-outer.hidden {
+  display: none !important;
+}
+
+#edit-order-box {
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 12px;
+  padding: 30px;
+  min-width: 350px;
+  max-width: 500px;
+  color: white;
+  font-family: 'PT Sans', sans-serif;
+}
+
+#edit-order-box h2 {
+  margin: 0 0 20px 0;
+  text-decoration: underline;
+}
+
+.edit-order-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  transition: opacity 0.3s ease, background 0.3s ease;
+}
+
+.edit-order-item.marked {
+  opacity: 0.4;
+  background: rgba(255,0,0,0.15);
+  border-color: rgba(255,0,0,0.4);
+}
+
+.edit-order-item span {
+  font-size: 16px;
+}
+
+.remove-item-btn {
+  background: none !important;
+  border: 2px solid rgba(255,255,255,0.4) !important;
+  color: white !important;
+  font-size: 18px !important;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px !important;
+  padding: 0 !important;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.remove-item-btn.ticked {
+  background: rgba(255,0,0,0.5) !important;
+  border-color: red !important;
+}
+
+.edit-order-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  justify-content: center;
+}
+
+.save-order-btn {
+  background: green !important;
+  color: white !important;
+}
+
+.cancel-order-btn {
+  background: rgba(255,255,255,0.15) !important;
+  border: 2px solid rgba(255,255,255,0.4) !important;
+  color: white !important;
+}
+
+.hidden {
+  display: none;
+}

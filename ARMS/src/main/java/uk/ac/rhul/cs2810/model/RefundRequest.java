@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.model;
 
+import java.util.List;
 import jakarta.validation.constraints.NotNull;
 
 /**
@@ -18,6 +19,30 @@ public class RefundRequest {
   // These can be nullable since they might use default values.
   private Long amount;
   private String reason;
+  private List<RefundItem> items;
+
+  public static class RefundItem {
+    private long itemId;
+    private String itemName;
+
+    public RefundItem() {}
+
+    public long getItemId() {
+      return itemId;
+    }
+
+    public void setItemId(long itemId) {
+      this.itemId = itemId;
+    }
+
+    public String getItemName() {
+      return itemName;
+    }
+
+    public void setItemName(String itemName) {
+      this.itemName = itemName;
+    }
+  }
 
   public RefundRequest() {}
 
@@ -71,5 +96,13 @@ public class RefundRequest {
   public void setReason(String reason) {
     this.reason = reason;
   }
+  
+  public List<RefundItem> getItems() { 
+    return items; 
+    }
+  
+  public void setItems(List<RefundItem> items) {
+    this.items = items; 
+    }
 
 }

@@ -9,6 +9,8 @@ let pendingConfirm = new Set(); // track alert indices awaiting confirmation
 let resolvedNeedsRender = false;
 let isAnimating = false;
 let currentUser = null;
+let currentEditOrderId = null;
+let currentEditAlertId = null;
 
 // format waiting time
 function getWaitTime(time) {
@@ -502,6 +504,7 @@ async function render() {
 
     if (!box) {
       console.log(alert);
+      const formattedItems = await getItems(alert);
       // Create new box
       box = document.createElement("div");
       box.className = "alertBox";
@@ -536,7 +539,11 @@ async function render() {
         </div>
       `;
       activeCol.appendChild(box);
-    }
+    } else {
+      // if box exists just refresh the items
+      const formattedItems = await getItems(alert);
+      const itemDetails = box.querySelector(".alert-item-details");
+      if (itemDetails) itemDetails.textContent = formattedItems;}
 
     const detailsPanel = box.querySelector(".details-panel");
     if (detailsPanel) {
@@ -665,8 +672,112 @@ function toggleMoreOptions(btn, event) {
   }
 }
 
-async function editOrder(alertId, orderId){
-  return; //TODO
+async function editOrder(alertId, orderId) {
+  currentEditOrderId = orderId;
+  currentEditAlertId = alertId;
+
+  const itemsContainer = document.getElementById("edit-order-items");
+  itemsContainer.innerHTML = "<p>Loading...</p>";
+  document.getElementById("edit-order-outer").classList.remove("hidden");
+
+  try {
+    const res = await fetch(`/order/${orderId}/items`);
+    if (!res.ok) throw new Error("Failed to fetch items");
+    const items = await res.json();
+
+    if (items.length === 0) {
+      itemsContainer.innerHTML = "<p>No items in this order.</p>";
+      return;
+    }
+
+    itemsContainer.innerHTML = items.map(item => `
+      <div class="edit-order-item" data-item-id="${item.id}" data-item-name="${item.name}">
+        <span>${item.name} x${item.quantity}</span>
+        <button class="remove-item-btn" onclick="toggleRemoveItem(this)" title="Mark for removal">X</button>
+      </div>
+    `).join("");
+
+  } catch (e) {
+    itemsContainer.innerHTML = "<p>Failed to load items.</p>";
+    console.error(e);
+  }
+}
+
+function toggleRemoveItem(btn) {
+  const row = btn.closest(".edit-order-item");
+  row.classList.toggle("marked");
+  btn.classList.toggle("ticked");
+}
+
+function closeEditOrder() {
+  document.getElementById("edit-order-outer").classList.add("hidden");
+  currentEditOrderId = null;
+  currentEditAlertId = null;
+}
+
+async function saveOrderChanges() {
+  const markedItems = document.querySelectorAll(".edit-order-item.marked");
+  const user = JSON.parse(localStorage.getItem("current_user"));
+  let itemPrice = 0.0;
+  let sessionId = null;
+
+  if (markedItems.length === 0) {
+    closeEditOrder();
+    return;
+  }
+
+  if (!confirm(`Remove ${markedItems.length} item(s) from this order?`)) return;
+
+  try {
+    for (const row of markedItems) {
+      const orderId = currentEditOrderId;
+
+      const sessionIdRes = await fetch (`/orders/${orderId}`,{
+      method: "GET"
+      });
+
+      if (sessionIdRes.ok){
+        const data = await sessionIdRes.json();
+        sessionId = data.sessionId;
+      }
+
+      const refundReq = await fetch(`/checkout/refund`,{
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: sessionId,
+          userId: user.id,
+          orderId: orderId,
+          amount: itemPrice,
+          reason: "REQUESTED_BY_CUSTOMER"
+      })
+    });
+
+    if (refundReq.ok) {
+      const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
+      if (alert) markResolved(alert);
+      window.alert("Order refunded.");
+      }
+
+      const itemId = row.dataset.itemId;
+      const itemName = row.dataset.itemName;
+      const res = await fetch(`/order/${orderId}/removeItem/${itemId}/999/${itemName}`, {
+        method: "PUT"
+      });
+      if (!res.ok) {
+        console.error(`Failed to remove item ${itemId}`);
+      }
+    }
+
+    window.alert("Order updated successfully.");
+    render();
+    closeEditOrder();
+    loadAlerts();
+
+  } catch (e) {
+    console.error("Error saving order changes:", e);
+    window.alert("Something went wrong saving changes.");
+  }
 }
 
 async function cancelOrder(alertId, orderId) {
@@ -709,7 +820,7 @@ async function cancelOrder(alertId, orderId) {
     });
 
     if (res.ok) {
-      const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
+      const alert = alertCache.find(alert => alert._links.self.href.split("/").pop() === alertId);
       if (alert) markResolved(alert);
       window.alert("Order refunded.");
 
@@ -718,6 +829,7 @@ async function cancelOrder(alertId, orderId) {
       });
       if (deleteRes.ok){
         console.log("deleted alert");
+        render();
       } 
     } else {
       const error = await res.json();
