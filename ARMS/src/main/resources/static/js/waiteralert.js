@@ -809,15 +809,6 @@ async function cancelOrder(alertId, orderId) {
       sessionId = data.sessionId;
     }
 
-    const totalPriceRes = await fetch (`/order/${orderId}/getTotalPrice`,{
-      method: "GET"
-    });
-
-    if (totalPriceRes.ok){
-      priceData = await totalPriceRes.json();
-      totalPrice = priceData * 100;
-    }
-
     const res = await fetch(`/checkout/refund`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -825,8 +816,6 @@ async function cancelOrder(alertId, orderId) {
         sessionId: sessionId,
         userId: user.id,
         orderId: orderId,
-        amount: totalPrice,
-        reason: "REQUESTED_BY_CUSTOMER"
       })
     });
 
