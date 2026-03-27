@@ -200,8 +200,8 @@ public class PaymentController {
    * @param request JSON body containing : {@code userId} (Long) - ID of the user initiating the
    *        refund. {@code sessionId} (String) - Stripe session ID. {@code orderId} (Long) - ID of
    *        the order to refund. {@code amount} - The amount in pennies to refund. {@code reason} -
-   *        Refund Reason, one of: fraudulent, duplicate, requested_by_customer. {@code items}
-   *        (List<RefundItem>) - optional list of items to remove instead.
+   *        Refund Reason, one of: fraudulent, duplicate, requested_by_customer. {@code items
+   *        (List<RefundItem>)} - optional list of items to remove instead.
    */
   @PostMapping("/refund")
   public ResponseEntity<?> fullRefund(@Valid @RequestBody RefundRequest request) {
@@ -294,9 +294,8 @@ public class PaymentController {
       if ("succeeded".equals(status)) {
         if (refundable == amount) {
           order.setStatus(OrderStatus.REFUNDED);
-        } /**
-           * else { order.setStatus(OrderStatus.PARTIALLY_REFUNDED); }
-           **/
+        }
+        // could set it to partially refunded here
         orderRepo.save(order);
 
         return ResponseEntity

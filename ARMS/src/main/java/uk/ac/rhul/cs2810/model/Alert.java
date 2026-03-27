@@ -110,6 +110,11 @@ public class Alert {
     return null;
   }
 
+  /**
+   * Getter method for order id.
+   *
+   * @return Long of orderid
+   */
   public Long getOrderId() {
     if (order != null) {
       return order.getId();

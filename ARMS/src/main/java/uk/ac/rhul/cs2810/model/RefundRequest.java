@@ -1,7 +1,7 @@
 package uk.ac.rhul.cs2810.model;
 
-import java.util.List;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 
 /**
  * Helper class to store a refund request.
@@ -21,12 +21,23 @@ public class RefundRequest {
   private String reason;
   private List<RefundItem> items;
 
+  /**
+   * Helper class for singular refund items.
+   */
   public static class RefundItem {
     private long itemId;
     private String itemName;
 
+    /**
+     * Empty constructor.
+     */
     public RefundItem() {}
 
+    /**
+     * Getter method for item id.
+     *
+     * @return Long of the itemid
+     */
     public long getItemId() {
       return itemId;
     }
@@ -44,10 +55,19 @@ public class RefundRequest {
     }
   }
 
+  /**
+   * Empty constructor.
+   */
   public RefundRequest() {}
 
   /**
    * Constructor.
+   *
+   * @param sessionId String of the stripe sessionId
+   * @param userId Long of the users id
+   * @param orderId Long of the orders id
+   * @param amount Long of the price to refund
+   * @param reason String containing an enum of a refund reason
    */
   public RefundRequest(String sessionId, Long userId, Long orderId, Long amount, String reason) {
     this.sessionId = sessionId;
@@ -96,13 +116,13 @@ public class RefundRequest {
   public void setReason(String reason) {
     this.reason = reason;
   }
-  
-  public List<RefundItem> getItems() { 
-    return items; 
-    }
-  
+
+  public List<RefundItem> getItems() {
+    return items;
+  }
+
   public void setItems(List<RefundItem> items) {
-    this.items = items; 
-    }
+    this.items = items;
+  }
 
 }
