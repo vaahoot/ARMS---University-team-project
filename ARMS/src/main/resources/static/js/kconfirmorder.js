@@ -30,6 +30,9 @@ function checkPermissions() {
 
 async function loadOrders() {
   const container = document.querySelector('.orders-container');
+  if (!container.querySelector('.order-card')) {
+    container.innerHTML = '<p class="loading-msg">Loading orders…</p>';
+  }
 
   try {
     const res = await fetch('/order/pending');
@@ -48,6 +51,8 @@ function renderOrders(orders) {
   const container = document.querySelector('.orders-container');
   const noMsg = container.querySelector('.no-orders-msg');
   if (noMsg) noMsg.remove();
+  const loadingMsg = container.querySelector('.loading-msg');
+  if (loadingMsg) loadingMsg.remove();
   
   orders.forEach(order => {
     if (!document.querySelector(`[data-order-id="${order.id}"]`)) {
