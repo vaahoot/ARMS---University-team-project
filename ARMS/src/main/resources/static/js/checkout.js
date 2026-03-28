@@ -576,6 +576,10 @@ async function editItem(itemId, itemName){
       };
     });
     console.log("ingredients shown!");
+
+    if (count ===0){
+        contentHTML.innerHTML = `<div class = "edit-flexbox"> No Ingredients Found. </div>`;
+      }
   } catch (err){
     console.log("Failed to retrive ingredients: " + err);
   }

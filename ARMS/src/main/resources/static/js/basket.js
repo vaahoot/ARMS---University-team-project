@@ -221,6 +221,7 @@ async function renderBasketItems() {
  * @returns {Promise<void>}
  */
 async function editItem(itemId, itemName){
+  document.querySelector('.save-changes').style.visibility = "none";
   const edittedItem = itemId;
   document.getElementById("edit-outer").classList.remove("hidden");
   const contentHTML = document.getElementById("edit-content");
@@ -316,6 +317,11 @@ async function editItem(itemId, itemName){
       saveChanges(edittedItem, originalName,allOriginalItems);
       };
     });
+
+    if (count ===0){
+      contentHTML.innerHTML = `<div class = "edit-flexbox"> No Ingredients Found. </div>`;
+      document.querySelector('.save-changes').style.visibility = "hidden";
+    }
     console.log("ingredients shown!");
   } catch (err){
     console.log("Failed to retrive ingredients: " + err);
@@ -343,10 +349,14 @@ async function saveChanges(itemId, itemName,allOriginalItems){
     const ingredientQuantities = [];
     document.querySelectorAll('.edit-flexbox').forEach(element => {
       const id = parseInt(element.dataset.id);
-      const quantity = parseInt(element.querySelector(`.ingredient-quantity`).textContent);
+      const quantity = element.querySelector(`.ingredient-quantity`);
+      if (quantity){
+        quantity = parseInt(quantity.textContent);
+      }
       const name = element.querySelector(`.ingredient-name`).textContent.split(':')[0].trim();
       
-      if (quantity >= 0){
+
+      if (quantity && quantity >= 0){
         ingredientQuantities.push({id, name, quantity});
       }
     });
