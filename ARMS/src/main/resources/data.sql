@@ -98,7 +98,7 @@ INSERT INTO ingredient (name, unit, price_per_unit, quantity, stock_quantity, is
   ('Beef Patty', 'unit', 2.20, 1, 50, false, true),
   ('Cheese Slice', 'unit', 1.30, 1, 100, true, true),
 
-  ('Peanuts', 'unit', 1.50, 50, 0, true, true),
+  ('Peanuts', 'unit', 1.50, 0, 50, true, true),
 
   ('Pizza Dough', 'unit', 0.00, 1, 30, true, false),
   ('Pepperoni', 'unit', 1.80, 1, 30, false, true),
