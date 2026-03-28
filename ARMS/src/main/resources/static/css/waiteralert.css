@@ -45,7 +45,7 @@ body {
 
 .alerts-column {
   display: block;
-  width: 450px;
+  width: 480px;
   min-height: 0;
   overflow-y: auto;
   box-sizing: border-box;
@@ -55,7 +55,7 @@ body {
 .alerts-column-wrapper {
   display: flex;
   flex-direction: column;
-  width: 450px;
+  width: 480px;
   height: calc(100vh - 160px);
   min-height: 0;
   flex-shrink: 0;
@@ -68,7 +68,7 @@ body {
 }
 
 .column-heading {
-  width: 450px;
+  width: 480px;
   margin: 0 auto 10px auto;
   padding: 20px;
   box-sizing: border-box;
@@ -91,7 +91,7 @@ body {
 .resolved-column-wrapper {
   display: flex;
   flex-direction: column;
-  width: 450px;
+  width: 480px;
   min-height: 0;
   height: 100%;
 }
@@ -221,7 +221,7 @@ button[data-confirm="true"] {
 
 
 .resolvedTab {
-  width: 400px;
+  width: 480px;
   margin: 0 auto 10px auto;
   padding: 20px;
   box-sizing: border-box;
