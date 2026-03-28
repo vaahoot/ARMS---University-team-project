@@ -144,14 +144,28 @@ function renderRecommendationItems() {
   if (!recommendationContent) {
     return;
   }
+  
 
-  recommendationContent.innerHTML = recommendationItems.map((item, index) => `
+  recommendationContent.innerHTML = recommendationItems.map((item, index) => {
+    const imageFilename = item.name.toLowerCase().replaceAll(" ", "-");
+    
+    return `
     <div class="recommendation-item">
+    <img
+      src="/assets/foodImages/${imageFilename}.png"
+      alt="${item.name}"
+      class="recommendation-image"
+      onerror="this.src='/assets/foodImages/placeholder.png'"
+    >
+    
+    <div class="recommendation-info">
       <h3>${item.name}</h3>
+    
       <div class="recommendation-meta">
-        <span class="recommendation-tag">${item.category}</span>
+        <span class = "recommendation-tag">${item.category}</span>
         <span>£${item.price.toFixed(2)}</span>
       </div>
+      
       <div class="recommendation-buttons">
         <button
           type="button"
@@ -173,9 +187,11 @@ function renderRecommendationItems() {
             Customize
           </button>
         ` : ""}
+        </div>
       </div>
     </div>
-  `).join("");
+    `;
+  }).join("");
 
   recommendationContent.querySelectorAll(".recommendation-btn").forEach(button => {
     button.addEventListener("click", async () => {

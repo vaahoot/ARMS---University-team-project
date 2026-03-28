@@ -358,3 +358,32 @@
   background: #2c3e2f;
   color: #ffd78c;
 }
+
+/* recommendation image stuff */
+.recommendation-item {
+  border: 1px solid #ebc88b;
+  border-radius: 12px;
+  padding: 16px;
+  background: #ffffff;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.recommendation-image {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.recommendation-info {
+  flex: 1;
+}
+
+.recommendation-item h3 {
+  margin: 0 0 8px;
+}
