@@ -221,7 +221,6 @@ async function renderBasketItems() {
  * @returns {Promise<void>}
  */
 async function editItem(itemId, itemName){
-  document.querySelector('.save-changes').style.visibility = "none";
   const edittedItem = itemId;
   document.getElementById("edit-outer").classList.remove("hidden");
   const contentHTML = document.getElementById("edit-content");
@@ -230,6 +229,7 @@ async function editItem(itemId, itemName){
   itemNameHTML.innerHTML = ``;
   const originalName = itemName;
   document.querySelector('.save-changes').innerHTML = `Save Changes +£0.00`;
+  document.querySelector('.save-changes').style.visibility = "visible";
 
   //find current basketitems to see if ingredients are already saved
   const currentBasketItem = basketData.find(currentItem => currentItem.id == itemId && currentItem.name == itemName);
@@ -349,14 +349,11 @@ async function saveChanges(itemId, itemName,allOriginalItems){
     const ingredientQuantities = [];
     document.querySelectorAll('.edit-flexbox').forEach(element => {
       const id = parseInt(element.dataset.id);
-      const quantity = element.querySelector(`.ingredient-quantity`);
-      if (quantity){
-        quantity = parseInt(quantity.textContent);
-      }
+      const quantity = parseInt(element.querySelector(`.ingredient-quantity`).textContent);
       const name = element.querySelector(`.ingredient-name`).textContent.split(':')[0].trim();
       
 
-      if (quantity && quantity >= 0){
+      if (quantity >= 0){
         ingredientQuantities.push({id, name, quantity});
       }
     });
