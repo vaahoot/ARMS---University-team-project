@@ -361,6 +361,71 @@ public class OrderController {
     return orderRepo.save(order);
   }
 
+  /**
+   * Gets all orders that have a table of tableId.
+   *
+   * @param tableId the tableId to sort orders by.
+   * @return all orders that have a tableId that was specified.
+   */
+  @GetMapping("/table/{tableId}")
+  public List<Order> getOrdersByTable(@PathVariable long tableId) {
+    List<Order> result = new ArrayList<>();
+    for (Order order : orderRepo.findAll()) {
+      if (order.getTable() != null && order.getTable().getId() == tableId) {
+        result.add(order);
+      }
+    }
+    return result;
+  }
+
+  /**
+   * Sets an order to the status passed through in the endpoint request. To set an order to
+   * delivered, use "/{orderId}/deliver" instead. If the status is attempted to be DELIVERED, an
+   * error will be thrown as this function does not correctly do to the requirements for setting the
+   * order to delivered.
+   *
+   * @param orderId the id of the order to update the status of.
+   * @param body the status to set the order to.
+   * @return 200 OK if status is correctly set, 404 error if invalid status requested or order not
+   *         found.
+   */
+  @PutMapping("/{orderId}/status")
+  public ResponseEntity<?> updateOrderStatus(@PathVariable long orderId,
+      @RequestBody Map<String, String> body) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+    String newStatus = body.get("status");
+    try {
+      OrderStatus tempStatus = OrderStatus.valueOf(newStatus);
+      if (tempStatus == OrderStatus.DELIVERED) {
+        throw new IllegalArgumentException();
+      }
+      order.setStatus(tempStatus);
+      orderRepo.save(order);
+      return ResponseEntity.ok(order);
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.badRequest().body("Invalid status: " + newStatus);
+    }
+  }
+
+  /**
+   * Sets an order to delivered, correctly starting its deliveredAt time. End point is split this
+   * way as this /deliver is used a lot, having it separate to the above is better to not have
+   * errors occurring with endpoint calls.
+   *
+   * @param orderId the id of the order to set to delivered.
+   * @return 200 OK if the status is correctly set, 404 error if order not found.
+   */
+  @PutMapping("/{orderId}/deliver")
+  public ResponseEntity<?> deliverOrder(@PathVariable long orderId) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+    order.setStatus(OrderStatus.DELIVERED);
+    order.setDeliveredAt(LocalDateTime.now());
+    orderRepo.save(order);
+    return ResponseEntity.ok(order);
+  }
+
 
 }
 
