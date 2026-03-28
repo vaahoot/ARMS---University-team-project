@@ -361,44 +361,43 @@ public class OrderController {
   }
 
   /**
-   * Updates the status of an order. Called by kitchen staff when order is ready.
-   * 
+   * Updates the status of an order.
+   * Called by kitchen staff when order is ready.
+   *
    * @param orderId the id of the order to update
    * @param statusUpdate a map containing the new status
-   * @return the updated Order or error response 
+   * @return the updated Order or error response
    */
+  @PutMapping("/{orderId}/status")
+  public ResponseEntity<?> updateOrderStatus(
+      @PathVariable long orderId,
+      @RequestBody Map<String, String> statusUpdate) {
 
-@PutMapping("/{orderId}/status")
-public ResponseEntity<?> updateOrderStatus(
-        @PathVariable long orderId, 
-        @RequestBody Map<String, String> statusUpdate) {
-    
     try {
-        Order order = orderRepo.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
-        
-        String newStatus = statusUpdate.get("status");
-        
-        // Convert string to OrderStatus enum
-        OrderStatus status = OrderStatus.valueOf(newStatus);
-        order.setStatus(status);
-        
-        Order updatedOrder = orderRepo.save(order);
-        return ResponseEntity.ok(updatedOrder);
-        
+      Order order = orderRepo.findById(orderId)
+          .orElseThrow(() -> new RuntimeException("Order not found"));
+
+      String newStatus = statusUpdate.get("status");
+      OrderStatus status = OrderStatus.valueOf(newStatus);
+      order.setStatus(status);
+
+      Order updatedOrder = orderRepo.save(order);
+      return ResponseEntity.ok(updatedOrder);
+
     } catch (IllegalArgumentException e) {
-        // Handle invalid status string first
-        String invalidStatus = statusUpdate.get("status");
-        return ResponseEntity.badRequest().body("Invalid status: " + invalidStatus + 
-                ". Valid statuses: PENDING, PREPARING, READY, DELIVERED, CANCELLED");
+      String invalidStatus = statusUpdate.get("status");
+      String errorMsg = "Invalid status: " + invalidStatus
+          + ". Valid statuses: PENDING, PREPARING, READY, DELIVERED, CANCELLED";
+      return ResponseEntity.badRequest().body(errorMsg);
+
     } catch (RuntimeException e) {
-        // Handle order not found
-        return ResponseEntity.notFound().build();
+      return ResponseEntity.notFound().build();
+
     } catch (Exception e) {
-        // Handle any other errors
-        return ResponseEntity.internalServerError().body("Error updating order status: " + e.getMessage());
+      String errorMsg = "Error updating order status: " + e.getMessage();
+      return ResponseEntity.internalServerError().body(errorMsg);
     }
-}
+  }
 
 
 }
