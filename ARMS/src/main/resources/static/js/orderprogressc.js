@@ -294,7 +294,7 @@ function showCancelled() {
 }
 
 /**
- * displays an error UI when the order is invalid or not found.
+ * displays an error UI when the order is invalid or not founduh
  */
 function showInvalidOrder() {
     const container = document.getElementById("app");
