@@ -7,7 +7,7 @@ const REFRESH_MS = 3000;
 const VERIFY_MS = 30000;
 
 /** toggle to use test data to check ui is ok */
-const USE_TEST_DATA = false;
+const USE_TEST_DATA = true;
 let orderData = {};
 let progress;
 let steps;
