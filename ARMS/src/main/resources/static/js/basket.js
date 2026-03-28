@@ -13,6 +13,7 @@ let basketData = [];
 let basketIcon;
 /**
  * @type {Object.<string, HTMLElement>} Map of dropdown element.
+ **/
 let dropdown;
 
 /**
@@ -23,6 +24,11 @@ let dropdown;
 function setupBasketDropdown(){
   basketIcon = document.getElementById("basketIcon");
   dropdown = document.getElementById("dropdown");
+  
+  // safety check
+  if (!basketIcon || !dropdown) {
+      return;
+  }
 
   //Listener to open the basket dropdown
   basketIcon.addEventListener("click", (e) => {
@@ -53,12 +59,22 @@ function setupBasketDropdown(){
   });
 
   //edit window close button
-  document.getElementById("close-edit").addEventListener("click", () => {
+  document.getElementById("close-edit").addEventListener("click", async() => {
     document.getElementById("edit-outer").classList.add("hidden");
+    
+    if (window.onRecommendationEditClosed) {
+        await window.onRecommendationEditClosed();
+        window.onRecommendationEditClosed = null;
+        window.onRecommendationEditSaved = null;
+      }
   });
   document.getElementById("edit-box").addEventListener("click", (event) => {
     event.stopPropagation();
   });
+  
+  if (window.setupRecommendationPopup) {
+    window.setupRecommendationPopup();
+  }
 }
 
 /**
@@ -93,7 +109,7 @@ function loadBasket() {
  * and have items in their basket. Shows a login modal if not logged in,
  * or an alert if the basket is empty.
  */
-function goToCheckout() {
+async function goToCheckout() {
   const savedUserString = localStorage.getItem("current_user");
   if (!savedUserString || savedUserString === null) {
     const loginModal = document.getElementById("loginModal");
@@ -101,11 +117,17 @@ function goToCheckout() {
     return;
   }
 
-  if (!basketData.length <= 0) {
-    window.location.href = "checkout.html";
-  } else {
-    alert("There is nothing inside of your basket!");
-  }
+    if (basketData.length <= 0) { // slightly easier to read logic than before :)
+      alert("There is nothing inside of your basket!");
+      return;
+    }
+
+    // goes to recomendation window instead :P
+    if (window.handleCheckoutRecommendations) {
+      await window.handleCheckoutRecommendations();
+    } else {
+      window.location.href = "checkout.html";
+    }
 }
 
 /**
@@ -143,7 +165,7 @@ async function renderBasketItems() {
       <span>£${prices[index].toFixed(2)} each</span>
       <p></p>
       <div class="basket-flexbox">
-        <a class="quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-prepTime="${item.prepTime}">   +   </a>
+        <a class="quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-preptime="${item.prepTime}" data-category="${item.category || ''}">   +   </a>
          |
         <a class="quantityBtn minus-btn" data-index="${index}">   -   </a> 
          |
@@ -153,44 +175,41 @@ async function renderBasketItems() {
     </div>`);
   basketContainer.innerHTML = htmlItems.join("");
 
-  document.querySelectorAll('.plus-btn').forEach(btn => {
+  basketContainer.querySelectorAll('.plus-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       addToCart({
         id: btn.dataset.id,
         name: btn.dataset.name,
         price: parseFloat(btn.dataset.price),
         quantity: 1,
-        prepTime: btn.dataset.prepTime
+        prepTime: btn.dataset.preptime,
+        category: btn.dataset.category // for popup
         });
     });
   });
 
     //minus button logic
     document.querySelectorAll('.minus-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
+      btn.addEventListener('click', () => {
       const item = basketData[btn.dataset.index];
       removeFromBasket(item, 1);
     });
   });
 
-  document.querySelectorAll('.removeButton').forEach(btn => {
+  basketContainer.querySelectorAll('.removeButton').forEach(btn => {
     btn.addEventListener('click', () => {
       const item = basketData[btn.dataset.index];
-      const quantity = parseInt(basketData[btn.dataset.quantity])
-      
       removeFromBasket(item, item.quantity);
     });
   });
 
-  document.querySelectorAll('.editButton').forEach(btn => {
+  basketContainer.querySelectorAll('.editButton').forEach(btn => {
     btn.addEventListener('click', () => {
       const itemId = parseInt(btn.dataset.index)
       const itemName = btn.dataset.name;
-      
       editItem(itemId, itemName);
     });
   });
-
 }
 
 /**
@@ -215,7 +234,7 @@ async function editItem(itemId, itemName){
   const currentBasketItem = basketData.find(currentItem => currentItem.id == itemId && currentItem.name == itemName);
   const savedIngredients = currentBasketItem?.ingredients || [];
 
-  count = 0;
+  let count = 0;
 
   try{
     const res = await fetch (`/menuItems/${itemId}/ingredients`);
@@ -355,13 +374,23 @@ async function saveChanges(itemId, itemName,allOriginalItems){
       price: originalItem.price,
       quantity: 1,
       prepTime: originalItem.prepTime,
-      ingredients: ingredientQuantities
+      ingredients: ingredientQuantities,
+      category: originalItem.category
     };
 
     await removeFromBasket(originalItem,1);
     await addToCart(editedItem);
 
     document.getElementById("edit-outer").classList.add("hidden");
+    
+    if (window.onRecommendationEditSaved) {
+      await window.onRecommendationEditSaved({
+        id: editedItem.id,
+        name: editedItem.name
+      });
+      window.onRecommendationEditSaved = null;
+      window.onRecommendationEditClosed = null;
+    }
 
     console.log("Edited item saved to basket!");
 
@@ -388,6 +417,10 @@ async function addToCart(item){
 
   if (existing) {
     existing.quantity++;
+    // when an item already exists, preserve category
+    if (!existing.category && item.category) {
+        existing.category = item.category;
+      }
   } else {
     basketData.push({
       id: item.id,
@@ -395,7 +428,8 @@ async function addToCart(item){
       name: item.name,
       price: item.price,
       quantity: 1,
-      prepTime: item.prepTime
+      prepTime: item.prepTime,
+      category: item.category
     });
   }
 
@@ -561,3 +595,24 @@ function createOrder(basketItems) {
   };
   localStorage.setItem("currentOrder", JSON.stringify(order));
 }
+
+// for recommendations.js to allow it to use some functions in here
+window.getBasketData = () => basketData;
+window.addToCart = addToCart;
+window.editItem = editItem;
+window.removeFromBasket = removeFromBasket;
+window.goDirectToCheckout = () => {
+  window.location.href = "checkout.html";
+};
+// restores how he basket was before the popup
+window.restoreBasketFromSnapshot = async (snapshot) => {
+  basketData = JSON.parse(JSON.stringify(snapshot));
+  saveBasket();
+  await renderBasketItems();
+  updateBasketCount();
+  updateTotalPrice();
+};
+
+// hooks
+window.onRecommendationEditClosed = null;
+window.onRecommendationEditSaved = null;

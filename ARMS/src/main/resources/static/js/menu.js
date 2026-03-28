@@ -92,7 +92,7 @@ async function renderMenu(menuItems) {
 
     const addToCartButton = `
       <div class="item-hover-details">
-        <button class="add-to-cart-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-prepTime="${item.prepTime}">
+        <button class="add-to-cart-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-preptime="${item.prepTime}" data-category="${item.category}">
           <i class="fas fa-shopping-basket">Add to Cart</i>
         </button>
       </div>
@@ -172,11 +172,12 @@ async function renderMenu(menuItems) {
           price: parseFloat(btn.dataset.price),
           quantity: 1,
           prepTime: btn.dataset.preptime,
-          ingredients: ingredients
+          ingredients: ingredients,
+          category: btn.dataset.category
         });
         
       }catch (error){
-        console.error("Failed to add item with ingredients: ",e);
+        console.error("Failed to add item with ingredients: ", error);
       }
     })
   })
