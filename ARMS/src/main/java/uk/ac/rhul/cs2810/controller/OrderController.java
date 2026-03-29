@@ -309,7 +309,8 @@ public class OrderController {
 
     for (Order order : orderRepo.findAll()) {
       if (order.getStatus() == null || order.getStatus() == OrderStatus.PREPARING
-          || order.getStatus() == OrderStatus.SENT) {
+          || order.getStatus() == OrderStatus.SENT
+          || order.getStatus() == OrderStatus.PENDING)  {
         pending.add(order);
       }
     }
