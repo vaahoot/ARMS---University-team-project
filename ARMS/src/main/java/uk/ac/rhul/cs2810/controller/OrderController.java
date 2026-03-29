@@ -130,7 +130,7 @@ public class OrderController {
       return false;
     }
 
-    order.setStatus(OrderStatus.PREPARING);
+    order.setStatus(OrderStatus.SENT);
     order.setIsPaid(true);
     orderRepo.save(order);
 
@@ -326,6 +326,37 @@ public class OrderController {
     });
 
     return pending;
+  }
+
+  /**
+   * Returns all orders with PREPARING status for the kitchen to see. The order life cycle is
+   * designed to have Preparing orders only visible to Kitchen, while Pending is the orders that are
+   * in process of payment in stripe, Sent is the orders that are waiting to be confirmed by
+   * Waiters, Ready is orders that are ready to be delivered by waiters.
+   *
+   * @return list of orders with status preparing sorted by time.
+   */
+  @GetMapping("/preparing")
+  public List<Order> getPreparingOrders() {
+    List<Order> preparing = new ArrayList<>();
+
+    for (Order order : orderRepo.findAll()) {
+      if (order.getStatus() == OrderStatus.PREPARING) {
+        preparing.add(order);
+      }
+    }
+
+    preparing.sort((a, b) -> {
+      if (a.getOrderTime() == null) {
+        return 1;
+      }
+      if (b.getOrderTime() == null) {
+        return -1;
+      }
+      return a.getOrderTime().compareTo(b.getOrderTime());
+    });
+
+    return preparing;
   }
 
   /**
