@@ -82,7 +82,7 @@ INSERT INTO menu_item (name, category, calories, price, available, prep_time) VA
   ('Pepperoni Pizza', 'Main', 920, 13.00, true, 12),
 
   ('Chocolate Brownie', 'Dessert', 520, 5.50, true, 5),
-  ('Tira Misu', 'Dessert', 1100, 13.00, true, 15),
+  ('Tiramisu', 'Dessert', 1100, 13.00, true, 15),
   ('Apple Pie', 'Dessert', 2200, 11.20, true, 15),
 
   ('Bottled Water', 'Drink', 350, 1.10, true, 5),
@@ -163,7 +163,7 @@ INSERT INTO menu_item_allergen (item_id, allergen_id) VALUES
 (5, 2), -- Gluten
 (5, 3); -- Nuts
 
-
+/* test data, leave in incase for testing, but otherwise keep them off
 INSERT INTO alert (table_id, type) VALUES (1,'CALL_WAITER'),(2,'EMERGENCY'),(1,'ORDER_READY'),(1,'ORDER');
 INSERT INTO alert (table_id, waiter_id, type) VALUES (1,2,'WAITER_ASSISTANCE');
-
+*/
