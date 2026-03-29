@@ -32,7 +32,7 @@ async function loadOrders() {
   container.innerHTML = '<p class="loading-msg">Loading orders…</p>';
 
   try {
-    const res = await fetch('/order/pending');
+    const res = await fetch('/order/preparing');
     if (!res.ok) throw new Error(`Server responded with ${res.status}`);
     const orders = await res.json();
     ordersCache = orders;
@@ -101,12 +101,14 @@ function buildOrderCard(order) {
 
 async function markOrderAsReady(orderId, tableId) {
     try {
-        const response = await fetch(`/alert/${tableId}/orderReady`, {
+      const response = await fetch(`/alert/${tableId}/orderReady/${orderId}`, {
             method: "POST",
             headers: {
                 'Content-Type': 'application/json'
             }
         });
+      console.log(response);
+      console.log(orderId, tableId);
         
         if (response.ok) {
             console.log(`Order #${orderId} ready alert sent for Table ${tableId}`);
