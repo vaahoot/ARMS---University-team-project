@@ -65,11 +65,15 @@ async function securePaymentCheck() {
   if (sessionId) {
     try {
       const response = await fetch(`/checkout/verify/${sessionId}`);
-      const data = await response.json();
 
       if (response.ok) {
+        const order = JSON.parse(localStorage.getItem("order"));
+        order.isPaid = true;
+
+        localStorage.setItem("order", JSON.stringify(order));
+
         await sendOrderAlert();
-        await clearBasket();
+        clearBasket();
       } else {
         console.error("Payment verification failed.");
 

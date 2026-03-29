@@ -121,6 +121,7 @@ async function updateTotalPrice(items) {
   priceTag.textContent = totalPrice.toFixed(2);
 }
 
+
 /**
  * Calculates the true unit price of a single checkout item,
  * including any surcharges for ingredient quantities above the default.
@@ -328,6 +329,8 @@ async function placeOrder(){
         }
 
         const order = await res.json();
+        order.items = checkoutBasketData;
+
         localStorage.setItem("order", JSON.stringify(order));
         localStorage.removeItem(`alert_sent_${order.id}`);
         const orderId = order.id;
