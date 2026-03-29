@@ -127,17 +127,34 @@ async function buildOrderDropdown(tableId) {
     const block = document.createElement("div");
     block.className = `order-block ${order.isPaid ? "paid" : "unpaid"}`;
 
-    const placedTime = order.orderTime
-      ? new Date(order.orderTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    const placedDate = order.orderTime ? new Date(order.orderTime) : null;
+    const deliveredDate = order.deliveredAt ? new Date(order.deliveredAt) : null;
+
+    const placedTimeStr = placedDate
+      ? placedDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       : "Unknown";
 
-    const deliveredTime = order.deliveredAt
-      ? new Date(order.deliveredAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    const deliveredTimeStr = deliveredDate
+      ? deliveredDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       : null;
 
-    const timeLabel = deliveredTime
-      ? `Delivered at: ${deliveredTime}`
-      : `Placed at: ${placedTime}`;
+    const minutesSincePlaced = placedDate
+      ? Math.floor((now - placedDate) / 1000 / 60)
+      : null;
+
+    const minutesToDeliver = placedDate && deliveredDate
+      ? Math.floor((deliveredDate - placedDate) / 1000 / 60)
+      : null;
+
+    const counterText = deliveredDate
+      ? `Delivered at: ${deliveredTimeStr}`
+      : minutesSincePlaced !== null
+        ? `${minutesSincePlaced}m ago`
+        : "Unknown";
+
+    const tooltipText = deliveredDate
+      ? `Placed at: ${placedTimeStr} · Took ${minutesToDeliver}m`
+      : `Placed at: ${placedTimeStr}`;
 
     const itemsHtml = items.map(item => `
       <div class="order-block-item">
@@ -155,7 +172,7 @@ async function buildOrderDropdown(tableId) {
           </button>
           <span class="order-status-badge ${order.status}">${order.status.replace("_", " ")}</span>
         </div>
-        <span class="order-block-time">${timeLabel}</span>
+        <span class="order-block-time" title="${tooltipText}">${counterText}</span>
       </div>
       <div class="order-block-items">
         ${itemsHtml}
