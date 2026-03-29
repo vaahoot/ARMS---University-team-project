@@ -1,39 +1,23 @@
-/* committtttt */
-
-/** refresh interval  */
-const REFRESH_MS = 3000;
-
 /** interval for verifying order with backend  */
 const VERIFY_MS = 30000;
 
-/** toggle to use test data to check ui is ok */
-const USE_TEST_DATA = true;
-let orderData = {};
+let orderData = null;
 let progress;
 let steps;
-
-
-let currentStep = 0; // stops flicker buggin
-
-
+let currentStep = -1;
 
 
 document.addEventListener('DOMContentLoaded', async () => {
-    progress = document.getElementById('progress');
-    steps = document.querySelectorAll('.step');
+  progress = document.getElementById('progress');
+  steps = document.querySelectorAll('.step');
 
-    await verifyOrder();
+  await verifyOrder();
 
-    // waiting time update
-    setInterval(updateWaitingTimeUI, 1000);
+  // waiting time update every second
+  setInterval(updateWaitingTimeUI, 1000);
 
-    // re-verify with backend every 30 seconds
-    setInterval(verifyOrder, VERIFY_MS);
-
-    // simulate for test 
-    if (USE_TEST_DATA) {
-        simulateProgress();
-    }
+  // re-check with backend every 30 seconds
+  setInterval(verifyOrder, VERIFY_MS);
 });
 
 /**
@@ -47,76 +31,70 @@ document.addEventListener('DOMContentLoaded', async () => {
  * @returns {Promise<void>}
  */
 async function verifyOrder() {
-
-    let storedOrder;
-
-    // test 
-    if (USE_TEST_DATA) {
-        console.log("Using TEST DATA");
-
-        storedOrder = {
-            id: 112,
-            customer: { name: "Test User" },
-            items: [
-                { item: { name: "Burger" } },
-                { item: { name: "Wings" } }
-            ],
-            orderTime: new Date().toISOString(),
-            status: "PENDING"
-        };
-
-        orderData = storedOrder;
-        updateUI();
-        return; 
-    }
-
-    const local = localStorage.getItem("order");
-
-    if (!local) {
-        showInvalidOrder();
-        return;
-    }
-
-    storedOrder = JSON.parse(local);
-
-    try {
-        const res = await fetch(`/orders/${storedOrder.id}`);
-        if (!res.ok) throw new Error("Order not found");
-
-        const backendOrder = await res.json();
-        if (!backendOrder) throw new Error("No order returned");
-
-        if (backendOrder.isPaid !== storedOrder.isPaid ||
-            backendOrder.orderTime !== storedOrder.orderTime) {
-          throw new Error("Stored order is invalid");
-
-        }
-
-        console.log("Stored Order:", storedOrder);
-        console.log("Backend Order:", backendOrder);
-
-        const statuses = ["PENDING", "SENT", "PREPARING", "READY", "DELIVERED"];
-
-        let currentIndex = statuses.indexOf(storedOrder.status);
-
-        if (backendOrder.status && backendOrder.status !== storedOrder.status) {
-            storedOrder.status = backendOrder.status;
-        }
-        else if (currentIndex < statuses.length - 1) {
-            storedOrder.status = statuses[currentIndex + 1];
-        }
-
-        localStorage.setItem("order", JSON.stringify(storedOrder));
-
-        orderData = storedOrder;
-
-        updateUI();
+  const local = localStorage.getItem("order");
+  
+  if(!local){
+    showInvalidOrder();
+    return;
+  }
+  
+  let storedOrder;
+ 
+  try {
+      storedOrder = JSON.parse(local);
     } catch (err) {
-        console.error("Verification failed:", err);
-
-        localStorage.removeItem("order");
-        showInvalidOrder();
+      console.error("Could not parse stored order:", err);
+      localStorage.removeItem("order");
+      showInvalidOrder();
+      return;
     }
+
+  if (!storedOrder || !storedOrder.id) {
+    localStorage.removeItem("order");
+    showInvalidOrder();
+    return;
+  }
+      
+      
+  try {
+    const res = await fetch(`/orders/${storedOrder.id}`);
+
+      if (res.status === 404) {
+      localStorage.removeItem("order");
+      showInvalidOrder();
+      return;
+    }
+
+    if (!res.ok) throw new Error(`Backend returned status ${res.status}`);
+        
+    const backendOrder = await res.json();
+
+    if (!backendOrder || !backendOrder.id) {
+      throw new Error("No valid order returned from backend");
+    }
+          
+  const mergedOrder = {
+    ...storedOrder,
+    ...backendOrder,
+    customer: backendOrder.customer ?? storedOrder.customer ?? null,
+    items: backendOrder.items ?? storedOrder.items ?? [],
+    status: backendOrder.status ?? storedOrder.status ?? "PENDING",
+    orderTime: backendOrder.orderTime ?? storedOrder.orderTime ?? storedOrder.timePlaced,
+    timePlaced: backendOrder.timePlaced ?? storedOrder.timePlaced ?? storedOrder.orderTime,
+    isPaid: backendOrder.isPaid ?? storedOrder.isPaid ?? false
+   };
+
+  localStorage.setItem("order", JSON.stringify(mergedOrder));
+  orderData = mergedOrder;
+
+  updateUI();
+  } catch (err) {
+    console.error("Verification failed, using stored order data:", err);
+
+    // use last known local data instead of immediately killing the page
+    orderData = storedOrder;
+    updateUI();
+  }
 }
 
 
@@ -129,40 +107,49 @@ async function verifyOrder() {
  * progresss bar state
  */
 function updateUI() {
+  if (!orderData) return;
 
-    if (!orderData) return;
+  const rawTime = orderData.orderTime || orderData.timePlaced;
+  if (!rawTime) return;
 
-    const rawTime = orderData.orderTime || orderData.timePlaced;
-    if (!rawTime) return;
+  const orderTime = new Date(rawTime);
+  if (isNaN(orderTime.getTime())) return;
 
-    const orderTime = new Date(rawTime);
+  const formattedTime = orderTime.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
 
-    const formattedTime = orderTime.toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit'
+  document.getElementById('orderNumber').innerText =
+    `Your Order #${orderData.id}`;
+
+  document.getElementById('customerName').innerText =
+    `Customer: ${orderData.customer?.name || "Guest"}`;
+
+  const itemsCount = document.getElementById('itemsCount');
+  itemsCount.innerHTML = "";
+
+  const items = orderData.items || [];
+
+  if (items.length === 0) {
+    itemsCount.innerHTML = "<li>No items found</li>";
+  } else {
+    items.forEach(orderItem => {
+      const itemName = orderItem.item?.name || orderItem.name || "Unknown item";
+      const quantity = orderItem.quantity || 1;
+      itemsCount.innerHTML += `<li>${itemName} x ${quantity}</li>`;
     });
+  }
 
-    document.getElementById('orderNumber').innerText =
-        `Your Order #${orderData.id}`;
+  const timePlacedEl = document.getElementById('timePlaced');
+  if (timePlacedEl) {
+    timePlacedEl.innerText = `Time Placed: ${formattedTime}`;
+  }
 
-    document.getElementById('customerName').innerText =
-        `Customer: ${orderData.customer?.name || "Guest"}`;
-
-    let itemsInnerText = "";
-    orderData.items.forEach(item => {
-      itemsInnerText += "<li>" + item.name + " x " + item.quantity + "</li>";
-    });
-    document.getElementById('itemsCount').innerHTML = itemsInnerText.slice(0, -2);
-
-    const timePlacedEl = document.getElementById('timePlaced');
-    if (!timePlacedEl.dataset.set) {
-        timePlacedEl.innerText = `Time Placed: ${formattedTime}`;
-        timePlacedEl.dataset.set = "true";
-    }
-
-    updateProgressLocked(mapStatus(orderData.status));
-    updateWaitingTimeUI();
+  updateProgressLocked(mapStatus(orderData.status));
+  updateWaitingTimeUI();
 }
+
 /**
  * calculates waiting time since the order was placed
  *
