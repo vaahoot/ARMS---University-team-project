@@ -165,13 +165,17 @@ public class AlertController {
    * @param tableId the table where the order is ready to be delivered to
    * @return response, 200 OK or 404 if table not found
    */
-  @PostMapping("/{tableId}/orderReady")
-  public ResponseEntity<?> orderReady(@PathVariable long tableId) {
-    return tableRepo.findById(tableId).map(table -> {
-      Alert alert = new Alert(AlertType.ORDER_READY, table);
-      alert.setTime(LocalDateTime.now());
-      return ResponseEntity.ok(alertRepo.save(alert));
-    }).orElse(ResponseEntity.notFound().build());
+  @PostMapping("/{tableId}/orderReady/{orderId}")
+  public ResponseEntity<?> orderReady(@PathVariable long tableId, @PathVariable long orderId) {
+    Optional<RestaurantTable> optionalTable = tableRepo.findById(tableId);
+    Optional<Order> optionalOrder = orderRepo.findById(orderId);
+    if (optionalTable.isEmpty() || optionalOrder.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+    Alert alert = new Alert(AlertType.ORDER_READY, optionalTable.get());
+    alert.setOrder(optionalOrder.get());
+    alert.setTime(LocalDateTime.now());
+    return ResponseEntity.ok(alertRepo.save(alert));
   }
 
   /**
