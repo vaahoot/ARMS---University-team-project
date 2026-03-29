@@ -21,12 +21,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 /**
- * verifies the current order by
- * - reading localStorage
- * - validate against backend
- * - updatingthe UI and order status
+ * Verifies the current order using both localStorage and the backend.
+ * It first checks whether a saved order exists locally, then fetches the
+ * latest version from the backend and merges the two so the UI can use
+ * the most complete data available.
  *
- * falls back to invalid order view if verification fails.
+ * If the saved order is missing or invalid, the invalid-order view is shown.
+ * If the backend temporarily fails, the last valid local order is still used.
  *
  * @returns {Promise<void>}
  */
@@ -40,7 +41,7 @@ async function verifyOrder() {
   
   let storedOrder;
  
-  try {
+  try { // parse saved order from local storage
       storedOrder = JSON.parse(local);
     } catch (err) {
       console.error("Could not parse stored order:", err);
@@ -49,7 +50,7 @@ async function verifyOrder() {
       return;
     }
 
-  if (!storedOrder || !storedOrder.id) {
+  if (!storedOrder || !storedOrder.id) { // making sure the ordwee has an id for backend
     localStorage.removeItem("order");
     showInvalidOrder();
     return;
@@ -59,12 +60,14 @@ async function verifyOrder() {
   try {
     const res = await fetch(`/orders/${storedOrder.id}`);
 
+    // if backend unhappy, clear local copy
       if (res.status === 404) {
       localStorage.removeItem("order");
       showInvalidOrder();
       return;
     }
 
+    // stop if backend is missinfg data
     if (!res.ok) throw new Error(`Backend returned status ${res.status}`);
         
     const backendOrder = await res.json();
@@ -72,7 +75,7 @@ async function verifyOrder() {
     if (!backendOrder || !backendOrder.id) {
       throw new Error("No valid order returned from backend");
     }
-          
+          // merging local and backend data
   const mergedOrder = {
     ...storedOrder,
     ...backendOrder,
@@ -84,7 +87,7 @@ async function verifyOrder() {
     isPaid: backendOrder.isPaid ?? storedOrder.isPaid ?? false
    };
 
-  localStorage.setItem("order", JSON.stringify(mergedOrder));
+  localStorage.setItem("order", JSON.stringify(mergedOrder)); // saving clean vrsion
   orderData = mergedOrder;
 
   updateUI();
@@ -99,15 +102,14 @@ async function verifyOrder() {
 
 
 /**
- * Updates the UI with
- * order number
- * customer name
- * items list
- * time placed
- * progresss bar state
+ * Updates the order progress page with the latest order data.
+ * Renders the order number, customer name, items, placed time,
+ * and refreshes the progress bar and waiting time display.
+ *
+ * @returns {void}
  */
 function updateUI() {
-  if (!orderData) return;
+  if (!orderData) return; // stop if no order loaded yetr
 
   const rawTime = orderData.orderTime || orderData.timePlaced;
   if (!rawTime) return;
@@ -124,15 +126,15 @@ function updateUI() {
     `Your Order #${orderData.id}`;
 
   document.getElementById('customerName').innerText =
-    `Customer: ${orderData.customer?.name || "Guest"}`;
+    `Customer: ${orderData.customer?.name || "Guest"}`; // show customer name, or guest
 
   const itemsCount = document.getElementById('itemsCount');
   itemsCount.innerHTML = "";
 
-  const items = orderData.items || [];
+  const items = orderData.items || []; // get order items, or use empty array if null
 
   if (items.length === 0) {
-    itemsCount.innerHTML = "<li>No items found</li>";
+    itemsCount.innerHTML = "<li>No items found</li>"; // fallback message
   } else {
     items.forEach(orderItem => {
       const itemName = orderItem.item?.name || orderItem.name || "Unknown item";
