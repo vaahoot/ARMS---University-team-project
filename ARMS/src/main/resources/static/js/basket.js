@@ -229,6 +229,7 @@ async function editItem(itemId, itemName){
   itemNameHTML.innerHTML = ``;
   const originalName = itemName;
   document.querySelector('.save-changes').innerHTML = `Save Changes +£0.00`;
+  document.querySelector('.save-changes').style.visibility = "visible";
 
   //find current basketitems to see if ingredients are already saved
   const currentBasketItem = basketData.find(currentItem => currentItem.id == itemId && currentItem.name == itemName);
@@ -316,6 +317,11 @@ async function editItem(itemId, itemName){
       saveChanges(edittedItem, originalName,allOriginalItems);
       };
     });
+
+    if (count ===0){
+      contentHTML.innerHTML = `<div class = "edit-flexbox"> No Ingredients Found. </div>`;
+      document.querySelector('.save-changes').style.visibility = "hidden";
+    }
     console.log("ingredients shown!");
   } catch (err){
     console.log("Failed to retrive ingredients: " + err);
@@ -346,6 +352,7 @@ async function saveChanges(itemId, itemName,allOriginalItems){
       const quantity = parseInt(element.querySelector(`.ingredient-quantity`).textContent);
       const name = element.querySelector(`.ingredient-name`).textContent.split(':')[0].trim();
       
+
       if (quantity >= 0){
         ingredientQuantities.push({id, name, quantity});
       }
