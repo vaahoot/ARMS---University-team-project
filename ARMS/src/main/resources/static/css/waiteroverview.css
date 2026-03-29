@@ -228,6 +228,9 @@ body {
   font-size: 0.78rem;
   color: var(--text-muted);
   font-weight: normal;
+  cursor: default;
+  border-bottom: 1px dashed var(--text-muted);
+  text-underline-offset: 3px;
 }
 
 .order-block-items {

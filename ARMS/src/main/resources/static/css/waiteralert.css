@@ -468,3 +468,28 @@ button.assign-btn {
 .hidden {
   display: none;
 }
+
+button.view-order-btn {
+  background: green;
+  color: white;
+}
+
+.view-order-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+button.confirm-order-btn {
+  background: green;
+  color: white;
+}
+
+button.cancel-order-modal-btn {
+  background: darkred;
+  color: white;
+}
