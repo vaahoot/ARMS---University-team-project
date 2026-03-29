@@ -481,7 +481,6 @@ function setupDetailsOuter() {
  */
 async function editItem(itemId, itemName){
   const edittedItem = itemId;
-  document.querySelector('.save-changes').style.visibility = "visible";
   document.getElementById("edit-outer").classList.remove("hidden");
   const contentHTML = document.getElementById("edit-content");
   const itemNameHTML = document.getElementById("edit-name");
@@ -577,11 +576,6 @@ async function editItem(itemId, itemName){
       };
     });
     console.log("ingredients shown!");
-
-    if (count ===0){
-      contentHTML.innerHTML = `<div class = "edit-flexbox"> No Ingredients Found. </div>`;
-      document.querySelector('.save-changes').style.visibility = "hidden";
-    }
   } catch (err){
     console.log("Failed to retrive ingredients: " + err);
   }
