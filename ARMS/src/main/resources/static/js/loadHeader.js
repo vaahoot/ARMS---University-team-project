@@ -589,6 +589,38 @@ async function initializeHeaderModals() {
   });
 }
 
+async function checkAlertDot() {
+  const savedUserString = localStorage.getItem("current_user");
+  if (!savedUserString) return;
+
+  const user = JSON.parse(savedUserString);
+  const role = user.permissions;
+  if (role !== "WAITER" && role !== "MANAGER" && role !== "ADMIN") return;
+
+  try {
+    const response = await fetch("/alerts");
+    const data = await response.json();
+    let alerts = Array.isArray(data) ? data : data._embedded?.alerts || [];
+
+    alerts = alerts.filter(a => a.status === "PENDING");
+
+    if (role === "WAITER") {
+      alerts = alerts.filter(a => {
+        if (a.type === "EMERGENCY") return true;
+        if (a.type === "WAITER_ASSISTANCE") return a.additionalWaiterId == user.id;
+        return a.waiterId == user.id || a.additionalWaiterId == user.id;
+      });
+    }
+
+    const dot = document.getElementById("alertDot");
+    if (dot) {
+      dot.style.display = alerts.length > 0 ? "block" : "none";
+    }
+  } catch (err) {
+    console.log("Error checking alerts: " + err);
+  }
+}
+
 async function loadHeader() {
   const response = await fetch('../header.html');
   const htmlString = await response.text();
@@ -611,6 +643,9 @@ async function loadHeader() {
   }
 
   await removeRedundancies();
+
+  await checkAlertDot();
+  setInterval(checkAlertDot, 30000);
 }
 
 document.addEventListener('DOMContentLoaded', loadHeader);
