@@ -763,7 +763,7 @@ async function confirmOrderFromModal() {
     const res = await fetch(`/order/${orderId}/status`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "PREPARING" })
+      body: JSON.stringify({ status: "SENT" })
     });
 
     if (res.ok) {

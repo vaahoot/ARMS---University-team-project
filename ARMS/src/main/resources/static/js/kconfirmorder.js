@@ -32,7 +32,7 @@ async function loadOrders() {
   container.innerHTML = '<p class="loading-msg">Loading orders…</p>';
 
   try {
-    const res = await fetch('/order/preparing');
+    const res = await fetch('/order/pending');
     if (!res.ok) throw new Error(`Server responded with ${res.status}`);
     const orders = await res.json();
     ordersCache = orders;

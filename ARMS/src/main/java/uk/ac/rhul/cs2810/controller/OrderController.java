@@ -297,7 +297,7 @@ public class OrderController {
   }
 
   /**
-   * Returns all orders with PENDING or SENT status for the kitchen confirmation view. Orders are
+   * Returns all orders with PREPARING or SENT status for the kitchen confirmation view. Orders are
    * sorted oldest-first so the most urgent orders appear at the top.
    *
    * @return list of pending and sent orders sorted by time placed
@@ -308,8 +308,7 @@ public class OrderController {
 
     for (Order order : orderRepo.findAll()) {
       if (order.getStatus() == null || order.getStatus() == OrderStatus.PREPARING
-          || order.getStatus() == OrderStatus.SENT
-          || order.getStatus() == OrderStatus.PENDING)  {
+          || order.getStatus() == OrderStatus.SENT) {
         pending.add(order);
       }
     }
@@ -328,10 +327,7 @@ public class OrderController {
   }
 
   /**
-   * Returns all orders with PREPARING status for the kitchen to see. The order life cycle is
-   * designed to have Preparing orders only visible to Kitchen, while Pending is the orders that are
-   * in process of payment in stripe, Sent is the orders that are waiting to be confirmed by
-   * Waiters, Ready is orders that are ready to be delivered by waiters.
+   * Returns all orders with PREPARING status.
    *
    * @return list of orders with status preparing sorted by time.
    */
