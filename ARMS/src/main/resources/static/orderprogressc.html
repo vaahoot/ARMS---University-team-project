@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,34 +8,37 @@
     <link href="https://fonts.googleapis.com/css2?family=PT+Sans&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
 
-   <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-   <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 
-   <link rel="stylesheet" href="/css/orderprogressc.css">
-
-
+    <link rel="stylesheet" href="/css/orderprogressc.css">
+    <link rel="stylesheet" href="/css/header-dark.css">
+    <link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" href="/css/basket.css">
 </head>
 
 <body>
-
+<div id="header-placeholder"></div>
+    
+<div id="app">
 <div class="order-status-container">
     <h2>Order Status</h2>
 
     <div class="progress-bar">
         <div class="progress" id="progress"></div>
 
-        <div class="step active">
-            <div class="circle">✓</div>
+        <div class="step">
+            <div class="circle"></div>
             <p>Order Received</p>
         </div>
 
-        <div class="step active">
-            <div class="circle">✓</div>
+        <div class="step">
+            <div class="circle"></div>
             <p>Preparing</p>
         </div>
 
-        <div class="step active">
-            <div class="circle">✓</div>
+        <div class="step">
+            <div class="circle"></div>
             <p>Cooking</p>
         </div>
 
@@ -50,18 +53,25 @@
         </div>
     </div>
 </div>
+</div>
 
 <div class="order-info-box">
-    <h3 id="orderNumber">Your Order #112</h3>
-    <p id="customerName">Customer: justin time</p>
-    <p id="itemsCount">Items: Burger,Wings,Orange Juice</p>
-    <p id="timePlaced"> Time Placed:</p>
-    <p id="waitingTime">Waiting Time:</p>
+    <h3 id="orderNumber"></h3>
+    <p id="customerName"></p>
+    <p>
+      <span>Items:</span>
+      <ul id="itemsCount"></ul>
+    </p>
+    <p id="timePlaced"></p>
+    <p id="waitingTime"></p>
 </div>
 
 
-</body>
+<script src="/js/loadHeader.js"></script>
 <script src="/js/orderprogressc.js"></script>
-</html>
+<script src="/js/basket.js"></script>
 
+
+</body>
+</html>
 <!-- comment -->

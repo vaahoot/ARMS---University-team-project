@@ -130,7 +130,6 @@ public class OrderController {
       return false;
     }
 
-    order.setStatus(OrderStatus.SENT);
     order.setIsPaid(true);
     orderRepo.save(order);
 
