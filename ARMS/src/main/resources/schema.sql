@@ -91,7 +91,8 @@ CREATE TABLE restaurant_order (
     status VARCHAR(50) DEFAULT 'PENDING',
     is_paid BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    delivered_at TIMESTAMP
+    delivered_at TIMESTAMP,
+    session_id VARCHAR(255) DEFAULT NULL
 );
 
 CREATE TABLE alert (

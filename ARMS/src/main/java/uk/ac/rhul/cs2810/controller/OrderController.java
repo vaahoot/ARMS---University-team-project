@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,10 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 import uk.ac.rhul.cs2810.model.BasketItem;
 import uk.ac.rhul.cs2810.model.Customer;
-import uk.ac.rhul.cs2810.model.Ingredient;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
+import uk.ac.rhul.cs2810.model.OrderItemId;
 import uk.ac.rhul.cs2810.model.OrderStatus;
 import uk.ac.rhul.cs2810.model.RestaurantTable;
 import uk.ac.rhul.cs2810.repository.CustomerRepository;
@@ -132,7 +130,6 @@ public class OrderController {
       return false;
     }
 
-    order.setStatus(OrderStatus.PREPARING);
     order.setIsPaid(true);
     orderRepo.save(order);
 
@@ -254,15 +251,19 @@ public class OrderController {
    * @param quantity how much to remove
    * @return order with removed item
    */
-  @PutMapping("/{orderId}/removeItem/{itemId}/{quantity}")
+  @PutMapping("/{orderId}/removeItem/{itemId}/{quantity}/{name}")
   public Order removeItem(@PathVariable long orderId, @PathVariable long itemId,
-      @PathVariable int quantity) throws NoMenuItemAvailable {
+      @PathVariable int quantity, @PathVariable String name) throws NoMenuItemAvailable {
     Order order =
         orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
     MenuItem item =
         itemRepo.findById(itemId).orElseThrow(() -> new RuntimeException("MenuItem not found"));
 
-    order.removeItem(item, quantity);
+    OrderItemId id = new OrderItemId(orderId, itemId, name);
+    OrderItem orderItem =
+        orderItemRepo.findById(id).orElseThrow(() -> new RuntimeException("OrderItem not found"));
+
+    order.removeOrderItem(orderItem, quantity);
     return orderRepo.save(order);
   }
 
@@ -307,7 +308,8 @@ public class OrderController {
 
     for (Order order : orderRepo.findAll()) {
       if (order.getStatus() == null || order.getStatus() == OrderStatus.PREPARING
-          || order.getStatus() == OrderStatus.SENT) {
+          || order.getStatus() == OrderStatus.SENT
+          || order.getStatus() == OrderStatus.PENDING)  {
         pending.add(order);
       }
     }
@@ -357,6 +359,45 @@ public class OrderController {
 
     order.setStatus(OrderStatus.CANCELLED);
     return orderRepo.save(order);
+  }
+
+  /**
+   * Updates the status of an order.
+   * Called by kitchen staff when order is ready.
+   *
+   * @param orderId the id of the order to update
+   * @param statusUpdate a map containing the new status
+   * @return the updated Order or error response
+   */
+  @PutMapping("/{orderId}/status")
+  public ResponseEntity<?> updateOrderStatus(
+      @PathVariable long orderId,
+      @RequestBody Map<String, String> statusUpdate) {
+
+    try {
+      Order order = orderRepo.findById(orderId)
+          .orElseThrow(() -> new RuntimeException("Order not found"));
+
+      String newStatus = statusUpdate.get("status");
+      OrderStatus status = OrderStatus.valueOf(newStatus);
+      order.setStatus(status);
+
+      Order updatedOrder = orderRepo.save(order);
+      return ResponseEntity.ok(updatedOrder);
+
+    } catch (IllegalArgumentException e) {
+      String invalidStatus = statusUpdate.get("status");
+      String errorMsg = "Invalid status: " + invalidStatus
+          + ". Valid statuses: PENDING, PREPARING, READY, DELIVERED, CANCELLED";
+      return ResponseEntity.badRequest().body(errorMsg);
+
+    } catch (RuntimeException e) {
+      return ResponseEntity.notFound().build();
+
+    } catch (Exception e) {
+      String errorMsg = "Error updating order status: " + e.getMessage();
+      return ResponseEntity.internalServerError().body(errorMsg);
+    }
   }
 
 

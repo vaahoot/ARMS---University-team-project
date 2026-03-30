@@ -18,6 +18,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.apache.catalina.Session;
 import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 
 /**
@@ -51,6 +52,9 @@ public class Order {
   private LocalDateTime createdAt;
   private LocalDateTime deliveredAt;
 
+  @Column(name = "session_id", nullable = true)
+  private String sessionId;
+
   @JsonIgnore
   @ManyToOne
   @JoinColumn(name = "waiter_id")
@@ -72,6 +76,7 @@ public class Order {
     this.table = table;
     this.items = new ArrayList<OrderItem>();
     status = OrderStatus.PENDING;
+    setSessionId(null);
 
   }
 
@@ -113,6 +118,28 @@ public class Order {
     if (item != null) {
       for (OrderItem itemToRemove : items) {
         if (itemToRemove.getItem().equals(item)) {
+          if (quantity >= itemToRemove.getQuantity()) {
+            items.remove(itemToRemove);
+            return;
+          }
+          itemToRemove.setQuantity(itemToRemove.getQuantity() - quantity);
+          return;
+        }
+      }
+    }
+    throw new NoMenuItemAvailable("Menu Item not found!");
+  }
+
+  /**
+   * Method to remove orderItem from orders.
+   *
+   * @param item to remove as OrderItem
+   * @param quantity of item as int
+   */
+  public void removeOrderItem(OrderItem item, int quantity) throws NoMenuItemAvailable {
+    if (item != null) {
+      for (OrderItem itemToRemove : items) {
+        if (itemToRemove.equals(item)) {
           if (quantity >= itemToRemove.getQuantity()) {
             items.remove(itemToRemove);
             return;
@@ -295,5 +322,13 @@ public class Order {
    */
   public void setIsPaid(boolean isPaid) {
     this.isPaid = isPaid;
+  }
+
+  public String getSessionId() {
+    return sessionId;
+  }
+
+  public void setSessionId(String sessionId) {
+    this.sessionId = sessionId;
   }
 }

@@ -9,6 +9,8 @@ let pendingConfirm = new Set(); // track alert indices awaiting confirmation
 let resolvedNeedsRender = false;
 let isAnimating = false;
 let currentUser = null;
+let currentEditOrderId = null;
+let currentEditAlertId = null;
 
 // format waiting time
 function getWaitTime(time) {
@@ -194,7 +196,7 @@ async function submitAssignWaiter() {
     return;
   }
 
-  // Original flow: called from the alerts page
+  //original flow called from the alerts page
   const alertId = modal.dataset.alertId;
   try {
     const res = await fetch(`/alert/${alertId}/assignWaiter/${waiterId}`, { method: "PUT" });
@@ -254,66 +256,119 @@ function toggleDetails(btn) {
   }
 }
 
-function renderResolvedAlerts() {
+async function renderResolvedAlerts() {
   const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
   const inner = container.querySelector(".resolved-list-inner");
   if (!inner) return;
-
-  inner.innerHTML = "";
 
   if (resolvedAlerts.length === 0) {
     inner.innerHTML = `<p class="no-alerts">No resolved alerts in the last 15 minutes</p>`;
     return;
   }
 
-  resolvedAlerts.forEach(alert => {
-    const alertId = alert._links.self.href.split("/").pop();
-    const index = alertCache.indexOf(alert);
+  //remove placeholder if present
+  const placeholder = inner.querySelector(".no-alerts");
+  if (placeholder) placeholder.remove();
+
+  //remove boxes for alerts that are no longer in the resolved list
+  const resolvedIds = new Set(resolvedAlerts.map(a => a._links.self.href.split("/").pop()));
+  inner.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
+    if (!resolvedIds.has(box.dataset.alertId)) box.remove();
+  });
+
+  for (const resAlert of resolvedAlerts){
+    const alertId = resAlert._links.self.href.split("/").pop();
     const isPending = pendingConfirm.has("reopen-" + alertId);
-    const formattedTime = timeDetails(alert);
-    const formattedResolve = resolveTimeString(alert);
-    const currentType = typeDetails(alert);
-    const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
-    const isEmergency = alert.type === "EMERGENCY";
-    const isAssistance = alert.type === "WAITER_ASSISTANCE";
+    const index = alertCache.findIndex(a =>
+    a._links.self.href.split("/").pop() === alertId
+    );
 
-    const box = document.createElement("div");
-    box.className = "alertBox resolved";
-    box.dataset.alertId = alertId;
-    box.innerHTML = `
-      <h1>Table ${alert.tableId}</h1>
-      <h3>${currentType}</h3>
-      <p class="resolvedTime">Resolved: ${getMinutesAgo(alert.resolveTime)}</p>
-      <button class="reopen-btn" onclick="confirmReopen(this, ${index})">Reopen</button>
-      <button class="details-btn" onclick="toggleDetails(this)">Details</button>
-      <div class="details-panel">
-        <p>Time of creation: ${formattedTime}</p>
-        <p>Time of resolve: ${formattedResolve}</p>
-        <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
-        ${isManagerOrAdmin && !isAssistance && !isEmergency
-          ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
-          : ""}
-        ${alert.waiter && isManagerOrAdmin && !isEmergency
-          ? `<p class="assigned-waiter-line">${isAssistance ? "Assigned to" : "Requested to"}: ${alert.waiter.name}</p>`
-          : ""}
-      </div>
-    `;
+    let box = inner.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
 
+    if (!box) {
+      const formattedTime = timeDetails(resAlert);
+      const formattedItems = await getItems(resAlert);
+      const formattedResolve = resolveTimeString(resAlert);
+      const currentType = typeDetails(resAlert);
+      const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
+      const isEmergency = resAlert.type === "EMERGENCY";
+      const isAssistance = resAlert.type === "WAITER_ASSISTANCE";
+      const isOrder = resAlert.type === "ORDER";
+
+      box = document.createElement("div");
+      box.className = "alertBox resolved";
+      box.dataset.alertId = alertId;
+      box.innerHTML = `
+        <h1>Table ${resAlert.tableId}</h1>
+        <h3>${currentType}</h3>
+        <p class="resolvedTime">Resolved: ${getMinutesAgo(resAlert.resolveTime)}</p>
+        <button class="reopen-btn" onclick="confirmReopen(this, ${index})">Reopen</button>
+        <button class="details-btn" onclick="toggleDetails(this)">Details</button>
+        <div class="details-panel">
+          <p>Time of creation: ${formattedTime}</p>
+          ${isOrder ?
+            `<p class="alert-item-details">Items:</p>
+            <p class="alert-item-details">${formattedItems}</p>`
+            : ""
+          }
+          <p>Time of resolve: ${formattedResolve}</p>
+          <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(resAlert.resolveTime)}</p>
+          ${isManagerOrAdmin && !isAssistance && !isEmergency
+            ? `<p class="table-waiter-line">Assigned to: ${resAlert.tableWaiterName ?? "Unassigned"}</p>`
+            : ""}
+          ${resAlert.waiter && isManagerOrAdmin && !isEmergency
+            ? `<p class="assigned-waiter-line">${isAssistance ? "Assigned to" : "Requested to"}: ${resAlert.waiter.name}</p>`
+            : ""}
+        </div>
+      `;
+
+      if (openDetails.has(alertId)) {
+        const panel = box.querySelector(".details-panel");
+        panel.classList.add("open");
+        box.querySelector(".details-btn").innerText = "Hide Details";
+      }
+
+      inner.appendChild(box);
+    }
+
+    //update reopen button state (may change between renders)
     const btn = box.querySelector(".reopen-btn");
     if (isPending) {
       box.classList.add("resolving");
       btn.innerText = "Confirm Reopen";
       btn.style.backgroundColor = "red";
+    } else {
+      box.classList.remove("resolving");
+      btn.innerText = "Reopen";
+      btn.style.backgroundColor = "";
     }
 
-    if (openDetails.has(alertId)) {
-      const panel = box.querySelector(".details-panel");
-      panel.classList.add("open");
-      box.querySelector(".details-btn").innerText = "Hide Details";
-    }
+    //update the onclick index in case alertCache order changed
+    btn.setAttribute("onclick", `confirmReopen(this, ${index})`);
+  };
 
-    inner.appendChild(box);
+  //re-sort DOM to match alertCache order
+  resolvedAlerts.forEach(resAlert => {
+    const alertId = resAlert._links.self.href.split("/").pop();
+    const box = inner.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
+    if (box) inner.appendChild(box);
   });
+}
+
+async function getItems(alert){
+  const res = await fetch(`/order/${alert.orderId}/items`, {
+      method: "GET",
+  });
+
+  if (res.ok){
+    items = await res.json();
+    const formatted = items.map(item => `${item.name} x ${item.quantity}`).join("<br>");
+    return formatted;
+  }
+  else{
+    console.error("Failed to fetch items.");
+  }
+
 }
 
 async function loadAlerts() {
@@ -429,7 +484,8 @@ function resolveTimeString(alert) {
   })
 }
 
-function render() {
+//renders the alerts
+async function render() {
   const activeAlerts = alertCache.filter(a => a.status !== "RESOLVED");
   const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
 
@@ -450,8 +506,8 @@ function render() {
     container.appendChild(wrapper);
   }
 
-  // Remove boxes that no longer exist OR have been resolved
-  document.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
+  //remove active boxes that no longer exist OR have been resolved
+  activeCol.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
     const id = box.dataset.alertId;
     const alert = alertCache.find(a => a._links.self.href.split("/").pop() === id);
     if (!alert || alert.status === "RESOLVED") box.remove();
@@ -468,8 +524,8 @@ function render() {
   } else {
     if (placeholder) placeholder.remove();
   }
-
-  activeAlerts.forEach(alert => {
+  //fields for active alerts
+  for (const alert of activeAlerts){
     const alertId = alert._links.self.href.split("/").pop();
     const isPending = pendingConfirm.has(alertId);
     const formattedTime = timeDetails(alert);
@@ -477,11 +533,14 @@ function render() {
     const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
     const isEmergency = alert.type === "EMERGENCY";
     const isAssistance = alert.type === "WAITER_ASSISTANCE";
+    const isOrder = alert.type === "ORDER";
 
     let box = activeCol.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
 
     if (!box) {
-      // Create new box
+      console.log(alert);
+      const formattedItems = await getItems(alert);
+      // create new box
       box = document.createElement("div");
       box.className = "alertBox";
       cssType(box, alert);
@@ -493,8 +552,22 @@ function render() {
         <button class="resolve-btn" onclick="confirmResolve(this, '${alertId}')">Resolved?</button>
         <button class="details-btn" onclick="toggleDetails(this)">Details</button>
         ${(alert.type !== "WAITER_ASSISTANCE" && alert.type !== "EMERGENCY") ? `<button class="assign-btn" onclick="openAssignWaiter('${alertId}')">Request Waiter</button>` : ""}
+        ${alert.type === "ORDER"?
+          `<div class = "more-options-wrapper">
+            <button class"more-options-btn" onclick =  "toggleMoreOptions(this, event)"> More Options </button>
+            <div class = "more-options-dropdown hidden">
+              <button onclick="editOrder('${alertId}', ${alert.orderId})">Edit Order</button>
+              <button onclick="cancelOrder('${alertId}', ${alert.orderId})">Cancel Order</button>
+            </div>
+          </div>` 
+        : ""}
         <div class="details-panel">
           <p>Time of creation: ${formattedTime}</p>
+          ${isOrder ? 
+            `<p class="alert-item-details">Items:</p>
+            <p class="alert-item-details">${formattedItems}</p>`
+            : ""
+          }
             ${isManagerOrAdmin && !isAssistance && !isEmergency
               ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
               : ""}
@@ -505,7 +578,7 @@ function render() {
       `;
       activeCol.appendChild(box);
     }
-
+    // if alert is an emergency, add details to link to a waiter
     const detailsPanel = box.querySelector(".details-panel");
     if (detailsPanel) {
       const existingWaiterLine = detailsPanel.querySelector(".assigned-waiter-line");
@@ -524,7 +597,7 @@ function render() {
         } else if (existingWaiterLine) {
           existingWaiterLine.remove();
         }
-
+        //add extra fields if user is an administrator
         if (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") {
           if (alert.type !== "WAITER_ASSISTANCE") {
             if (!existingTableWaiterLine) {
@@ -560,7 +633,7 @@ function render() {
       btn.innerText = "Resolved?";
       btn.style.backgroundColor = "";
     }
-  });
+  };
 
   // Re-sort DOM to match alertCache order
   activeAlerts.forEach(alert => {
@@ -606,6 +679,204 @@ function render() {
   if (resolvedNeedsRender) {
     renderResolvedAlerts();
     resolvedNeedsRender = false;
+  }
+}
+
+function toggleMoreOptions(btn, event) {
+  event.stopPropagation();
+  const dropdown = btn.nextElementSibling;
+  const isHidden = dropdown.classList.contains("hidden");
+
+  // close all other open dropdowns first
+  document.querySelectorAll(".more-options-dropdown").forEach(d => d.classList.add("hidden"));
+  console.log("hidden more options");
+
+  if (isHidden) {
+    dropdown.classList.remove("hidden");
+
+    // close when clicking outside — use setTimeout to avoid immediate trigger
+    setTimeout(() => {
+      document.addEventListener("click", function closeDropdown(e) {
+        if (!btn.parentElement.contains(e.target)) {
+          dropdown.classList.add("hidden");
+          document.removeEventListener("click", closeDropdown);
+        }
+      });
+    }, 0);
+  }
+}
+
+async function editOrder(alertId, orderId) {
+  currentEditOrderId = orderId;
+  currentEditAlertId = alertId;
+
+  const itemsContainer = document.getElementById("edit-order-items");
+  itemsContainer.innerHTML = "<p>Loading...</p>";
+  document.getElementById("edit-order-outer").classList.remove("hidden");
+
+  try {
+    const res = await fetch(`/order/${orderId}/items`);
+    if (!res.ok) throw new Error("Failed to fetch items");
+    const items = await res.json();
+
+    if (items.length === 0) {
+      itemsContainer.innerHTML = "<p>No items in this order.</p>";
+      return;
+    }
+
+    itemsContainer.innerHTML = items.map(item => `
+      <div class="edit-order-item" data-item-id="${item.id}" data-item-name="${item.name}">
+        <span>${item.name} x${item.quantity}</span>
+        <button class="remove-item-btn" onclick="toggleRemoveItem(this)" title="Mark for removal">X</button>
+      </div>
+    `).join("");
+
+  } catch (e) {
+    itemsContainer.innerHTML = "<p>Failed to load items.</p>";
+    console.error(e);
+  }
+}
+
+function toggleRemoveItem(btn) {
+  const row = btn.closest(".edit-order-item");
+  row.classList.toggle("marked");
+  btn.classList.toggle("ticked");
+}
+
+function closeEditOrder() {
+  document.getElementById("edit-order-outer").classList.add("hidden");
+  currentEditOrderId = null;
+  currentEditAlertId = null;
+}
+
+async function saveOrderChanges() {
+  const buttonAvailability = document.querySelector(".save-order-btn");
+  buttonAvailability.style.pointerEvents = "none";
+  const markedItems = document.querySelectorAll(".edit-order-item.marked");
+  const user = JSON.parse(localStorage.getItem("current_user"));
+  let sessionId = null;
+
+  if (markedItems.length === 0) {
+    buttonAvailability.style.pointerEvents = "auto";
+    closeEditOrder();
+    return;
+  }
+
+  if (!confirm(`Remove ${markedItems.length} item(s) from this order?`)){
+    buttonAvailability.style.pointerEvents = "auto";
+    return;}
+
+  try {
+    for (const row of markedItems) {
+      const orderId = currentEditOrderId;
+
+      const sessionIdRes = await fetch (`/orders/${orderId}`,{
+      method: "GET"
+      });
+
+      if (sessionIdRes.ok){
+        const data = await sessionIdRes.json();
+        sessionId = data.sessionId;
+      }
+
+    const itemsToRefund = Array.from(markedItems).map(row => ({
+    itemId: parseInt(row.dataset.itemId),
+    itemName: row.dataset.itemName
+  }));
+
+      const refundReq = await fetch(`/checkout/refund`,{
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: sessionId,
+          userId: user.id,
+          orderId: orderId,
+          items: itemsToRefund
+      })
+    });
+
+    if (refundReq.ok) {
+      const alert = alertCache.find(alert => alert._links.self.href.split("/").pop() === currentEditAlertId);
+      if (alert) markResolved(alert);
+      window.alert("Order refunded.");
+      }
+
+      const itemId = row.dataset.itemId;
+      const itemName = row.dataset.itemName;
+      const res = await fetch(`/order/${orderId}/removeItem/${itemId}/999/${itemName}`, {
+        method: "PUT"
+      });
+      if (!res.ok) {
+        console.error(`Failed to remove item ${itemId}`);
+        buttonAvailability.style.pointerEvents = "auto";
+      }
+    }
+
+    window.alert("Order updated successfully.");
+    buttonAvailability.style.pointerEvents = "auto";
+    render();
+    closeEditOrder();
+    loadAlerts();
+
+  } catch (e) {
+    buttonAvailability.style.pointerEvents = "auto";
+    console.error("Error saving order changes:", e);
+    window.alert("Something went wrong saving changes.");
+  }
+}
+
+async function cancelOrder(alertId, orderId) {
+  if (!confirm("Are you sure you want to cancel this order?")){
+     return;}
+    
+  const buttonAvailability = document.querySelector(".cancel-order-btn");
+  buttonAvailability.style.pointerEvents = "none";
+  const user = JSON.parse(localStorage.getItem("current_user"));
+  let sessionId = null;
+  let totalPrice = 0;
+
+  try {
+
+    const sessionIdRes = await fetch (`/orders/${orderId}`,{
+      method: "GET"
+    });
+
+    if (sessionIdRes.ok){
+      const data = await sessionIdRes.json();
+      sessionId = data.sessionId;
+    }
+
+    const res = await fetch(`/checkout/refund`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sessionId: sessionId,
+        userId: user.id,
+        orderId: orderId,
+      })
+    });
+
+    if (res.ok) {
+      const alert = alertCache.find(alert => alert._links.self.href.split("/").pop() === alertId);
+      if (alert) markResolved(alert);
+      window.alert("Order refunded.");
+
+      const deleteRes = await fetch(`/alerts/${alertId}`,{
+        method: "DELETE"
+      });
+      if (deleteRes.ok){
+        console.log("deleted alert");
+        render();
+        buttonAvailability.style.pointerEvents = "auto";
+      } 
+    } else {
+      const error = await res.json();
+      window.alert(error.message || "Failed to cancel order");
+      buttonAvailability.style.pointerEvents = "auto";
+    }
+  } catch (e) {
+    console.error("Error cancelling order", e);
+    buttonAvailability.style.pointerEvents = "auto";
   }
 }
 

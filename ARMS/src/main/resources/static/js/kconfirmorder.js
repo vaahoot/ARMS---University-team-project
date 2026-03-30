@@ -117,10 +117,13 @@ function buildOrderCard(order) {
       })
       .join('');
 
+  const tableId = order.table?.id ?? order.tableId ?? 'N/A';
+
   const card = document.createElement('div');
   card.className = 'order-card';
   card.dataset.orderId   = order.id;
   card.dataset.orderTime = placedTime;
+  card.dataset.tableId   = tableId;
 
   card.innerHTML = `
     <div class="order-info">
@@ -130,7 +133,7 @@ function buildOrderCard(order) {
       </div>
       <div class="order-box">
         <div class="title">Table</div>
-        <div class="content">${order.table?.id ?? 'N/A'}</div>
+        <div class="content">${tableId}</div>
       </div>
       <div class="order-box">
         <div class="title">Time Placed</div>
@@ -148,6 +151,61 @@ function buildOrderCard(order) {
   `;
 
   return card;
+}
+
+async function markOrderAsReady(orderId, tableId) {
+    try {
+        const response = await fetch(`/alert/${tableId}/orderReady`, {
+            method: "POST",
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            console.log(`Order #${orderId} ready alert sent for Table ${tableId}`);
+            return true;
+        } else {
+            console.error(`Failed to send alert, status: ${response.status}`);
+            return false;
+        }
+    } catch (error) {
+        console.error("Error sending alert:", error);
+        return false;
+    }
+}
+
+async function readyOrder(orderId, tableId) {
+    try {
+        const res = await fetch(`/order/${orderId}/status`, {
+            method: "PUT",
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: "READY" })
+        });
+        
+        if (!res.ok) {
+            throw new Error(`Server responded with ${res.status}`);
+        }
+        
+        const alertSent = await markOrderAsReady(orderId, tableId);
+        
+        if (alertSent) {
+            setButtonAreaStatus(orderId, 'ready', 'Ready! Waiters Notified');
+            removeFromCache(orderId);
+        } else {
+            alert("Order status updated but failed to notify waiters. Please notify staff manually.");
+            setButtonAreaStatus(orderId, 'ready', 'Order Ready (Notify Staff Manually)');
+            removeFromCache(orderId);
+        }
+        const card = document.querySelector(`[data-order-id="${orderId}"]`);
+        if (card) card.classList.add('actioned');
+        removeFromCache(orderId);
+    } catch (err) {
+        console.error('Failed to mark order ready:', err);
+        alert('Failed to mark order as ready. Please try again.');
+    }
 }
 
 /**
@@ -201,21 +259,27 @@ function formatTime(isoTimestamp) {
 
 /**
  * Replaces an order card's action buttons with a status label,
- * marks the card as actioned, and moves it to the bottom of the container.
+ * moves it to the bottom of the container. Confirmed cards are not marked as
+ * actioned until readyOrder() is called, so they cannot be cleared prematurely.
  *
  * @param {number} orderId - The ID of the order being actioned.
- * @param {string} cssClass - CSS class to apply to the status label ('confirmed' or 'unavailable').
+ * @param {string} cssClass - CSS class ('confirmed', 'unavailable', or 'ready').
  * @param {string} message - Text to display in the status label.
  */
 function setButtonAreaStatus(orderId, cssClass, message) {
   const area = document.getElementById(`buttons-${orderId}`);
   if (!area) return;
-  area.innerHTML = `<div class="order-status ${cssClass}">${message}</div>`;
 
   const card = document.querySelector(`[data-order-id="${orderId}"]`);
-  if (card) card.classList.add('actioned');
+  if (card && cssClass !== 'confirmed') card.classList.add('actioned');
   if (card) document.querySelector('.orders-container').appendChild(card);
-  area.innerHTML = `<div class="order-status ${cssClass}">${message}</div>`;
+  saveActionedId(orderId);
+  
+  const tableId = card?.dataset?.tableId ?? 'N/A';
+  const readyBtn = cssClass === 'confirmed'
+    ? `<button class="ready-btn" onclick="readyOrder(${orderId}, ${tableId})">Mark as Ready &amp; Notify Waiters</button>`
+    : '';
+  area.innerHTML = `<div class="order-status ${cssClass}">${message}</div>${readyBtn}`;
 }
 
 /**
@@ -231,7 +295,8 @@ function injectClearButton() {
 }
 
 /**
- * Removes all actioned order cards from the container.
+ * Removes all actioned order cards (unavailable or ready) from the container.
+ * Confirmed-but-not-ready cards are not affected as they lack the actioned class.
  * Displays the "no pending orders" message if no cards remain.
  */
 function clearActionedOrders() {
@@ -265,4 +330,27 @@ function parseItemName(rawName) {
  */   
 function removeFromCache(orderId) {
   ordersCache = ordersCache.filter(o => o.id !== orderId);
+}
+
+/**
+ * Retrieves the list of actioned order IDs from sessionStorage.
+ * Used to prevent actioned orders reappearing after a page refresh.
+ *
+ * @returns {Array<number>} Array of order IDs that have been actioned this session.
+ */
+function getActionedIds() {
+  return JSON.parse(sessionStorage.getItem('actionedOrders') ?? '[]');
+}
+
+/**
+ * Persists an actioned order ID to sessionStorage so it is not
+ * re-rendered as a pending order on subsequent poll cycles or page refreshes.
+ * Clears automatically when the browser tab is closed.
+ *
+ * @param {number} orderId - The ID of the order to persist as actioned.
+ */
+function saveActionedId(orderId) {
+  const ids = getActionedIds();
+  if (!ids.includes(orderId)) ids.push(orderId);
+  sessionStorage.setItem('actionedOrders', JSON.stringify(ids));
 }

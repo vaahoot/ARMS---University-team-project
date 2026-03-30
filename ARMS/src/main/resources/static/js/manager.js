@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Manager Menu Control Panel
+ * Handles menu item CRUD operations and profit margin enforcement for the manager panel.
+ * All price changes are validated against a minimum 60% profit margin before saving.
+ * @module manager
+ */
+
 (function() {
   var u = localStorage.getItem('current_user');
   if (!u || (JSON.parse(u).permissions !== 'MANAGER' && JSON.parse(u).permissions !== 'ADMIN')) {
@@ -5,20 +12,34 @@
   }
 })();
 
-/**
- * manager.js — Manager Menu Control Panel
- */
-
+/** @constant {string} Base URL for single menu item operations. */
 const API_BASE   = '/menuItem';
+
+/** @constant {string} URL to fetch all menu items. */
 const LOAD_URL   = '/menuItem/all';
+
+/** @constant {string} URL to create a new menu item. */
 const CREATE_URL = '/menuItem/create';
+
+/**
+ * @constant {number} Minimum acceptable profit margin as a decimal.
+ * 0.60 = 60%. Prices below this threshold are rejected.
+ */
 const MIN_MARGIN = 0.60;
 
-// ── State
+// ── State ──────────────────────────────────────────────────────────
+
+/** @type {Array<Object>} Cache of all menu items currently loaded from the server. */
 let allItems = [];
+
+/** @type {number|null} The ID of the menu item currently being edited, or null if adding a new item. */
 let editingItemId = null;
 
-// ── DOM References 
+// ── DOM References ─────────────────────────────────────────────────
+
+/**
+ * @type {Object.<string, HTMLElement>} Map of category names to their container elements.
+ */
 const containers = {
   Starter: document.getElementById('starters-container'),
   Main:    document.getElementById('mains-container'),
@@ -37,38 +58,78 @@ const marginBanner      = document.getElementById('margin-warning-banner');
 const marginBannerText  = document.getElementById('margin-warning-text');
 const notification      = document.getElementById('manager-notification');
 
-// ── Helpers
+// ── Helpers ────────────────────────────────────────────────────────
 
-// Returns profit margin as a decimal: (price - cost) / price
+/**
+ * Calculates the profit margin for a given price and cost.
+ * Formula: (price - cost) / price
+ *
+ * @param {number} price - The selling price of the item.
+ * @param {number} cost - The production cost of the item.
+ * @returns {number|null} The profit margin as a decimal (e.g. 0.6 = 60%), or null if price is invalid.
+ */
 function calcMargin(price, cost) {
   if (!price || price <= 0) return null;
   return (price - cost) / price;
 }
 
-// Returns markup as a decimal: (price - cost) / cost
+/**
+ * Calculates the markup percentage for a given price and cost.
+ * Formula: (price - cost) / cost
+ * Unlike margin, markup can exceed 100% (e.g. £1 cost sold at £10 = 900% markup).
+ *
+ * @param {number} price - The selling price of the item.
+ * @param {number} cost - The production cost of the item.
+ * @returns {number|null} The markup as a decimal (e.g. 1.5 = 150%), or null if cost is invalid.
+ */
 function calcMarkup(price, cost) {
   if (!cost || cost <= 0) return null;
   return (price - cost) / cost;
 }
 
+/**
+ * Formats a margin and markup value into a human-readable string.
+ *
+ * @param {number|null} margin - The profit margin as a decimal.
+ * @param {number|null} markup - The markup as a decimal.
+ * @returns {string} Formatted string e.g. "150.0% markup / 60.0% margin", or "—" if null.
+ */
 function formatMargin(margin, markup) {
   if (margin === null) return '—';
   return (markup * 100).toFixed(1) + '% markup / ' + (margin * 100).toFixed(1) + '% margin';
 }
 
+/**
+ * Returns the CSS class to apply to a margin badge based on the margin value.
+ *
+ * @param {number|null} m - The profit margin as a decimal.
+ * @returns {string} One of 'good', 'warn', 'bad', or '' if null.
+ */
 function marginClass(m) {
   if (m === null) return '';
   if (m >= MIN_MARGIN) return m >= 1.0 ? 'good' : 'warn';
   return 'bad';
 }
 
-// Minimum price to achieve MIN_MARGIN (60%) given a cost
-// margin = (price - cost) / price  →  price = cost / (1 - margin)
+/**
+ * Calculates the minimum selling price required to achieve the minimum profit margin.
+ * Derived from: margin = (price - cost) / price → price = cost / (1 - margin)
+ * Result is rounded up to the nearest penny.
+ *
+ * @param {number} cost - The production cost of the item.
+ * @returns {number} The minimum price in pounds, rounded up to 2 decimal places.
+ */
 function minPrice(cost) {
   if (!cost || cost <= 0) return 0;
   return Math.ceil((cost / (1 - MIN_MARGIN)) * 100) / 100;
 }
 
+/**
+ * Displays a temporary notification message at the bottom-right of the screen.
+ *
+ * @param {string} msg - The message to display.
+ * @param {boolean} [isError=false] - If true, displays in red; otherwise displays in green.
+ */
 function showNotification(msg, isError) {
   notification.textContent = msg;
   notification.style.background = isError ? '#c0392b' : '#2c3e2f';
@@ -76,11 +137,21 @@ function showNotification(msg, isError) {
   setTimeout(function() { notification.classList.add('hidden'); }, 3000);
 }
 
-// ── Render
+// ── Render ─────────────────────────────────────────────────────────
+
+/**
+ * Clears all category container elements in preparation for re-rendering.
+ */
 function clearContainers() {
   Object.values(containers).forEach(function(c) { if (c) c.innerHTML = ''; });
 }
 
+/**
+ * Renders all menu items grouped by category into their respective containers.
+ * Also updates the margin warning banner.
+ *
+ * @param {Array<Object>} items - Array of menu item objects from the server.
+ */
 function renderItems(items) {
   clearContainers();
   allItems = items;
@@ -109,6 +180,19 @@ function renderItems(items) {
   checkMarginWarnings(items);
 }
 
+/**
+ * Builds a DOM element representing a single menu item card with margin badge and edit button.
+ *
+ * @param {Object} item - The menu item object.
+ * @param {number} item.id - The item's unique ID.
+ * @param {string} item.name - The item's display name.
+ * @param {number} item.price - The item's selling price.
+ * @param {number} item.cost - The item's production cost.
+ * @param {number} item.calories - The item's calorie count.
+ * @param {number} item.prepTime - The item's preparation time in minutes.
+ * @param {boolean} item.available - Whether the item is currently available.
+ * @returns {HTMLElement} The constructed menu item div element.
+ */
 function buildItemCard(item) {
   var margin = calcMargin(item.price, item.cost);
   var markup = calcMarkup(item.price, item.cost);
@@ -141,6 +225,11 @@ function buildItemCard(item) {
   return div;
 }
 
+/**
+ * Checks all items for margin violations and shows or hides the warning banner accordingly.
+ *
+ * @param {Array<Object>} items - Array of menu item objects to audit.
+ */
 function checkMarginWarnings(items) {
   var below = items.filter(function(i) {
     var m = calcMargin(i.price, i.cost);
@@ -155,7 +244,13 @@ function checkMarginWarnings(items) {
   }
 }
 
-// ── Modal: Open / Close 
+// ── Modal: Open / Close ────────────────────────────────────────────
+
+/**
+ * Opens the edit modal pre-populated with the given item's data.
+ *
+ * @param {Object} item - The menu item to edit.
+ */
 function openEditModal(item) {
   editingItemId = item.id;
   modalTitle.textContent = 'Edit Item';
@@ -175,6 +270,9 @@ function openEditModal(item) {
   itemModalOverlay.classList.remove('hidden');
 }
 
+/**
+ * Opens the edit modal in "add new item" mode with a blank form.
+ */
 function openAddModal() {
   editingItemId = null;
   modalTitle.textContent = 'Add New Item';
@@ -185,12 +283,20 @@ function openAddModal() {
   itemModalOverlay.classList.remove('hidden');
 }
 
+/**
+ * Closes the edit/add item modal and clears any error messages.
+ */
 function closeItemModal() {
   itemModalOverlay.classList.add('hidden');
   modalError.classList.add('hidden');
 }
 
-// ── Live Margin Indicator
+// ── Live Margin Indicator ──────────────────────────────────────────
+
+/**
+ * Reads the current price and cost fields and updates the live margin indicator.
+ * The indicator changes colour based on whether the margin meets the minimum threshold.
+ */
 function updateMarginIndicator() {
   var price  = parseFloat(document.getElementById('field-price').value);
   var cost   = parseFloat(document.getElementById('field-cost').value);
@@ -210,7 +316,15 @@ function updateMarginIndicator() {
 document.getElementById('field-price').addEventListener('input', updateMarginIndicator);
 document.getElementById('field-cost').addEventListener('input', updateMarginIndicator);
 
-// ── Save Item 
+// ── Save Item ──────────────────────────────────────────────────────
+
+/**
+ * Handles form submission for both creating and updating menu items.
+ * Validates that the price meets the minimum profit margin before sending to the server.
+ * Uses PUT /menuItem/{id}/update for edits and POST /menuItem/create for new items.
+ *
+ * @listens itemForm#submit
+ */
 itemForm.addEventListener('submit', function(e) {
   e.preventDefault();
   modalError.classList.add('hidden');
@@ -239,8 +353,8 @@ itemForm.addEventListener('submit', function(e) {
     available: document.getElementById('field-available').checked,
   };
 
-  var url    = editingItemId ? (API_BASE + '/' + editingItemId + '/update') : CREATE_URL;
-  var method = editingItemId ? 'PUT' : 'POST';
+  var url       = editingItemId ? (API_BASE + '/' + editingItemId + '/update') : CREATE_URL;
+  var method    = editingItemId ? 'PUT' : 'POST';
   var itemName  = payload.name;
   var wasEditing = !!editingItemId;
 
@@ -266,7 +380,14 @@ itemForm.addEventListener('submit', function(e) {
   });
 });
 
-// ── Delete Item 
+// ── Delete Item ────────────────────────────────────────────────────
+
+/**
+ * Handles deletion of the currently edited menu item after user confirmation.
+ * Calls DELETE /menuItem/{id}/delete on the server.
+ *
+ * @listens deleteBtn#click
+ */
 deleteBtn.addEventListener('click', function() {
   if (!editingItemId) return;
   var item = allItems.find(function(i) { return i.id === editingItemId; });
@@ -285,7 +406,8 @@ deleteBtn.addEventListener('click', function() {
   });
 });
 
-// ── Margin Audit
+// ── Margin Audit ───────────────────────────────────────────────────
+
 document.getElementById('auditBtn').addEventListener('click', function() {
   openAuditModal();
 });
@@ -298,6 +420,11 @@ auditModalOverlay.addEventListener('click', function(e) {
   if (e.target === auditModalOverlay) auditModalOverlay.classList.add('hidden');
 });
 
+/**
+ * Opens the margin audit modal and renders a full table of all items
+ * showing their markup, margin, and minimum required price.
+ * Items below the minimum margin are highlighted in the table.
+ */
 function openAuditModal() {
   var auditContent = document.getElementById('audit-content');
   auditContent.innerHTML = '<p class="audit-loading"><i class="fas fa-spinner fa-spin"></i> Loading audit...</p>';
@@ -327,7 +454,7 @@ function openAuditModal() {
     items.forEach(function(item) {
       var margin = calcMargin(item.price, item.cost);
       var markup = calcMarkup(item.price, item.cost);
-      var isBad = margin !== null && margin < MIN_MARGIN;
+      var isBad  = margin !== null && margin < MIN_MARGIN;
       html +=
         '<tr class="' + (isBad ? 'below-margin' : '') + '">' +
           '<td>' + item.name + '</td>' +
@@ -344,7 +471,12 @@ function openAuditModal() {
   auditContent.innerHTML = html;
 }
 
-// ── Load Menu
+// ── Load Menu ──────────────────────────────────────────────────────
+
+/**
+ * Fetches all menu items from the server and renders them into the page.
+ * Called on page load and after any create, update, or delete operation.
+ */
 function loadMenu() {
   fetch(LOAD_URL)
   .then(function(res) {
@@ -360,10 +492,17 @@ function loadMenu() {
   });
 }
 
-// ── Button Listeners
+// ── Button Listeners ───────────────────────────────────────────────
+
 document.getElementById('addItemBtn').addEventListener('click', openAddModal);
 document.getElementById('modalCloseBtn').addEventListener('click', closeItemModal);
 
+/**
+ * Sets the price field to the minimum price required for the 60% profit margin
+ * based on the currently entered cost value.
+ *
+ * @listens setMinPriceBtn#click
+ */
 document.getElementById('setMinPriceBtn').addEventListener('click', function() {
   var cost = parseFloat(document.getElementById('field-cost').value);
   if (!cost || cost <= 0) {
@@ -379,5 +518,6 @@ itemModalOverlay.addEventListener('click', function(e) {
   if (e.target === itemModalOverlay) closeItemModal();
 });
 
-// ── Init
+// ── Init ───────────────────────────────────────────────────────────
+
 loadMenu();

@@ -116,9 +116,13 @@ body {
     margin-bottom: 10px;
 }
 
-.footer {
+.footer-info {
     background-color: #0f0f0f;
     color: #aaa;
     padding: 40px 20px;
     text-align: center;
+
+    display: flex;
+    justify-content: center;
+    gap: 60px; 
 }

@@ -1,21 +1,43 @@
 document.addEventListener('DOMContentLoaded', () => {
 
 });
-
+/*
+* Data contained in basket from localStorage.
+ * @type {Array<Object>}
+*/
 let basketData = [];
+
+/**
+ * @type {Object.<string, HTMLElement>} Map of basket icon element.
+ */
 let basketIcon;
+/**
+ * @type {Object.<string, HTMLElement>} Map of dropdown element.
+ **/
 let dropdown;
 
+/**
+ * Sets up the basket dropdown UI, including open/close behaviour,
+ * click-outside detection, and repositioning on resize/scroll.
+ * Also sets up the edit window close button.
+ */
 function setupBasketDropdown(){
   basketIcon = document.getElementById("basketIcon");
   dropdown = document.getElementById("dropdown");
+  
+  // safety check
+  if (!basketIcon || !dropdown) {
+      return;
+  }
 
+  //Listener to open the basket dropdown
   basketIcon.addEventListener("click", (e) => {
     e.stopPropagation();
     dropdown.classList.toggle("show");
     positionDropdownRightScreen();
   });
 
+  //Listener to remove the basket dropdown
   document.addEventListener("click", (e) => {
     if (!dropdown.contains(e.target) && !basketIcon.contains(e.target)) {
       dropdown.classList.remove("show");
@@ -26,23 +48,40 @@ function setupBasketDropdown(){
     e.stopPropagation();
   });
 
+  //scale window to fit screen constantly
   window.addEventListener("resize", () => {
     if (dropdown.classList.contains("show")) positionDropdownRightScreen();
   });
 
+  //Scrolling support for basket dropdown
   window.addEventListener("scroll", () => {
     if (dropdown.classList.contains("show")) positionDropdownRightScreen();
   });
 
   //edit window close button
-  document.getElementById("close-edit").addEventListener("click", () => {
+  document.getElementById("close-edit").addEventListener("click", async() => {
     document.getElementById("edit-outer").classList.add("hidden");
+    
+    if (window.onRecommendationEditClosed) {
+        await window.onRecommendationEditClosed();
+        window.onRecommendationEditClosed = null;
+        window.onRecommendationEditSaved = null;
+      }
   });
   document.getElementById("edit-box").addEventListener("click", (event) => {
     event.stopPropagation();
   });
+  
+  if (window.setupRecommendationPopup) {
+    window.setupRecommendationPopup();
+  }
 }
 
+/**
+ * Loads basket data from localStorage into the {@link basketData} array.
+ * Filters out any malformed or invalid items.
+ * Resets to an empty array if data is missing or unparseable.
+ */
 function loadBasket() {
   const stored = localStorage.getItem("basket");
 
@@ -65,7 +104,12 @@ function loadBasket() {
   }
 }
 
-function goToCheckout() {
+/**
+ * Redirects the user to the checkout page if they are logged in
+ * and have items in their basket. Shows a login modal if not logged in,
+ * or an alert if the basket is empty.
+ */
+async function goToCheckout() {
   const savedUserString = localStorage.getItem("current_user");
   if (!savedUserString || savedUserString === null) {
     const loginModal = document.getElementById("loginModal");
@@ -73,17 +117,32 @@ function goToCheckout() {
     return;
   }
 
-  if (!basketData.length <= 0) {
-    window.location.href = "checkout.html";
-  } else {
-    alert("There is nothing inside of your basket!");
-  }
+    if (basketData.length <= 0) { // slightly easier to read logic than before :)
+      alert("There is nothing inside of your basket!");
+      return;
+    }
+
+    // goes to recomendation window instead :P
+    if (window.handleCheckoutRecommendations) {
+      await window.handleCheckoutRecommendations();
+    } else {
+      window.location.href = "checkout.html";
+    }
 }
 
+/**
+ * Saves the current {@link basketData} array to localStorage as a JSON string.
+ */
 function saveBasket() {
   localStorage.setItem("basket", JSON.stringify(basketData));
 }
 
+/**
+ * Renders all basket items into the basket UI container.
+ * Fetches the price per item (including ingredient extras) and
+ * attaches event listeners for quantity adjustment, removal, and editing.
+ * @returns {Promise<void>}
+ */
 async function renderBasketItems() {
   const basketContainer = document.getElementById("basketItems");
   basketContainer.innerHTML = "";
@@ -106,7 +165,7 @@ async function renderBasketItems() {
       <span>£${prices[index].toFixed(2)} each</span>
       <p></p>
       <div class="basket-flexbox">
-        <a class="quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-prepTime="${item.prepTime}">   +   </a>
+        <a class="quantityBtn plus-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-preptime="${item.prepTime}" data-category="${item.category || ''}">   +   </a>
          |
         <a class="quantityBtn minus-btn" data-index="${index}">   -   </a> 
          |
@@ -116,46 +175,51 @@ async function renderBasketItems() {
     </div>`);
   basketContainer.innerHTML = htmlItems.join("");
 
-  document.querySelectorAll('.plus-btn').forEach(btn => {
+  basketContainer.querySelectorAll('.plus-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       addToCart({
         id: btn.dataset.id,
         name: btn.dataset.name,
         price: parseFloat(btn.dataset.price),
         quantity: 1,
-        prepTime: btn.dataset.prepTime
+        prepTime: btn.dataset.preptime,
+        category: btn.dataset.category // for popup
         });
     });
   });
 
     //minus button logic
     document.querySelectorAll('.minus-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
+      btn.addEventListener('click', () => {
       const item = basketData[btn.dataset.index];
       removeFromBasket(item, 1);
     });
   });
 
-  document.querySelectorAll('.removeButton').forEach(btn => {
+  basketContainer.querySelectorAll('.removeButton').forEach(btn => {
     btn.addEventListener('click', () => {
       const item = basketData[btn.dataset.index];
-      const quantity = parseInt(basketData[btn.dataset.quantity])
-      
-      removeFromBasket(item, itemquantity);
+      removeFromBasket(item, item.quantity);
     });
   });
 
-  document.querySelectorAll('.editButton').forEach(btn => {
+  basketContainer.querySelectorAll('.editButton').forEach(btn => {
     btn.addEventListener('click', () => {
       const itemId = parseInt(btn.dataset.index)
       const itemName = btn.dataset.name;
-      
       editItem(itemId, itemName);
     });
   });
-
 }
 
+/**
+ * Opens the ingredient edit popup for a given basket item.
+ * Fetches editable ingredients from the server and renders quantity controls.
+ * Tracks extra cost relative to saved state and updates the save button label.
+ * @param {number} itemId - The ID of the menu item to edit.
+ * @param {string} itemName - The current name of the basket item (may include edit suffix).
+ * @returns {Promise<void>}
+ */
 async function editItem(itemId, itemName){
   const edittedItem = itemId;
   document.getElementById("edit-outer").classList.remove("hidden");
@@ -165,12 +229,13 @@ async function editItem(itemId, itemName){
   itemNameHTML.innerHTML = ``;
   const originalName = itemName;
   document.querySelector('.save-changes').innerHTML = `Save Changes +£0.00`;
+  document.querySelector('.save-changes').style.visibility = "visible";
 
   //find current basketitems to see if ingredients are already saved
   const currentBasketItem = basketData.find(currentItem => currentItem.id == itemId && currentItem.name == itemName);
   const savedIngredients = currentBasketItem?.ingredients || [];
 
-  count = 0;
+  let count = 0;
 
   try{
     const res = await fetch (`/menuItems/${itemId}/ingredients`);
@@ -247,17 +312,32 @@ async function editItem(itemId, itemName){
       });
     });
 
-    document.querySelectorAll('.save-changes').forEach(a => {
-      a.onclick = () => {
+    document.querySelectorAll('.save-changes').forEach(button => {
+      button.onclick = () => {
       saveChanges(edittedItem, originalName,allOriginalItems);
       };
     });
+
+    if (count ===0){
+      contentHTML.innerHTML = `<div class = "edit-flexbox"> No Ingredients Found. </div>`;
+      document.querySelector('.save-changes').style.visibility = "hidden";
+    }
     console.log("ingredients shown!");
   } catch (err){
     console.log("Failed to retrive ingredients: " + err);
   }
 }
 
+/**
+ * Saves the edited ingredient quantities for a basket item.
+ * Compares current quantities against defaults to determine if changes were made.
+ * Updates the item name with an edit suffix if changes exist, then replaces
+ * the item in the basket with the updated version.
+ * @param {number} itemId - The ID of the menu item being edited.
+ * @param {string} itemName - The current basket item name.
+ * @param {Array<Object>} allOriginalItems - Full list of ingredients from the server.
+ * @returns {Promise<void>}
+ */
 async function saveChanges(itemId, itemName,allOriginalItems){
   try{
     const originalItem = basketData.find(item=> item.id == itemId && item.name == itemName);
@@ -272,6 +352,7 @@ async function saveChanges(itemId, itemName,allOriginalItems){
       const quantity = parseInt(element.querySelector(`.ingredient-quantity`).textContent);
       const name = element.querySelector(`.ingredient-name`).textContent.split(':')[0].trim();
       
+
       if (quantity >= 0){
         ingredientQuantities.push({id, name, quantity});
       }
@@ -300,13 +381,23 @@ async function saveChanges(itemId, itemName,allOriginalItems){
       price: originalItem.price,
       quantity: 1,
       prepTime: originalItem.prepTime,
-      ingredients: ingredientQuantities
+      ingredients: ingredientQuantities,
+      category: originalItem.category
     };
 
     await removeFromBasket(originalItem,1);
     await addToCart(editedItem);
 
     document.getElementById("edit-outer").classList.add("hidden");
+    
+    if (window.onRecommendationEditSaved) {
+      await window.onRecommendationEditSaved({
+        id: editedItem.id,
+        name: editedItem.name
+      });
+      window.onRecommendationEditSaved = null;
+      window.onRecommendationEditClosed = null;
+    }
 
     console.log("Edited item saved to basket!");
 
@@ -315,11 +406,28 @@ async function saveChanges(itemId, itemName,allOriginalItems){
   }
 }
 
+/**
+ * Adds an item to the basket. If an identical item (same id and name) already
+ * exists, increments its quantity. Otherwise pushes a new entry.
+ * Saves, re-renders, and updates the count and total price.
+ * @param {Object} item - The item to add.
+ * @param {string|number} item.id - Menu item ID.
+ * @param {string} item.name - Item name (may include edit suffix).
+ * @param {number} item.price - Base price of the item.
+ * @param {number} item.quantity - Quantity to add.
+ * @param {number} item.prepTime - Preparation time in seconds.
+ * @param {Array<Object>} [item.ingredients] - Saved ingredient quantities.
+ * @returns {Promise<void>}
+ */
 async function addToCart(item){
   const existing = basketData.find(foundItem => foundItem.id == item.id && foundItem.name == item.name);
 
   if (existing) {
     existing.quantity++;
+    // when an item already exists, preserve category
+    if (!existing.category && item.category) {
+        existing.category = item.category;
+      }
   } else {
     basketData.push({
       id: item.id,
@@ -327,7 +435,8 @@ async function addToCart(item){
       name: item.name,
       price: item.price,
       quantity: 1,
-      prepTime: item.prepTime
+      prepTime: item.prepTime,
+      category: item.category
     });
   }
 
@@ -338,6 +447,14 @@ async function addToCart(item){
   console.log("Added item to basket ", item);
 }
 
+/**
+ * Removes a given quantity of an item from the basket.
+ * If the resulting quantity is zero or below, the item is removed entirely.
+ * Saves, re-renders, and updates the count and total price.
+ * @param {Object} item - The item to remove.
+ * @param {number} quantity - How many to remove.
+ * @returns {Promise<void>}
+ */
 async function removeFromBasket(item, quantity){
     const itemToFind = basketData.find(foundItem => foundItem.id == item.id && foundItem.name == item.name);
     if (!itemToFind){
@@ -355,6 +472,10 @@ async function removeFromBasket(item, quantity){
     updateTotalPrice();
 }
 
+/**
+ * Updates the basket item count displayed in the UI
+ * by summing the quantity of all items in {@link basketData}.
+ */
 function updateBasketCount() {
   let total = 0;
   basketData.forEach(item => {
@@ -365,6 +486,12 @@ function updateBasketCount() {
   countVal.textContent = total;
 }
 
+/**
+ * Calculates and displays the total basket price including ingredient extras.
+ * For each item, fetches default ingredient data from the server to determine
+ * the surcharge for any quantities above the default.
+ * @returns {Promise<void>}
+ */
 async function updateTotalPrice() {
   let total = 0;
 
@@ -396,6 +523,12 @@ async function updateTotalPrice() {
   }
 }
 
+/**
+ * Calculates the total price for a single basket item,
+ * including any additional charges for ingredient quantities above the default.
+ * @param {Object} item - The basket item to price.
+ * @returns {Promise<number>} The total price per unit including extras.
+ */
 async function getItemTotalPrice(item) {
   if (!item.ingredients || item.ingredients.length === 0) return item.price;
 
@@ -415,6 +548,9 @@ async function getItemTotalPrice(item) {
   return item.price + extraCost;
 }
 
+/**
+ * Clears all items from the basket, resets state, and re-renders the UI.
+ */
 function removeAllFromBasket() {
   basketData = [];
   saveBasket();
@@ -424,12 +560,22 @@ function removeAllFromBasket() {
   updateTotalPrice();
 }
 
+/**
+ * Positions the basket dropdown flush to the right edge of the screen,
+ * directly below the basket icon.
+ */
 function positionDropdownRightScreen() {
   const dropdownWidth = dropdown.offsetWidth;
   dropdown.style.top = basketIcon.getBoundingClientRect().bottom + window.scrollY + 5 + "px";
   dropdown.style.left = window.innerWidth - dropdownWidth - 15 + "px";
 }
 
+/**
+ * Initialises the basket on page load.
+ * Loads data from localStorage, renders items, updates count and price,
+ * and sets up the dropdown UI.
+ * @returns {Promise<void>}
+ */
 async function basketInit() {
     try {
       loadBasket();
@@ -442,6 +588,11 @@ async function basketInit() {
     }
 }
 
+/**
+ * Creates a local order object from the current basket items and saves it
+ * to localStorage under the key "currentOrder".
+ * @param {Array<Object>} basketItems - The items to include in the order.
+ */
 function createOrder(basketItems) {
   const order = {
     id: Date.now(),
@@ -451,3 +602,24 @@ function createOrder(basketItems) {
   };
   localStorage.setItem("currentOrder", JSON.stringify(order));
 }
+
+// for recommendations.js to allow it to use some functions in here
+window.getBasketData = () => basketData;
+window.addToCart = addToCart;
+window.editItem = editItem;
+window.removeFromBasket = removeFromBasket;
+window.goDirectToCheckout = () => {
+  window.location.href = "checkout.html";
+};
+// restores how he basket was before the popup
+window.restoreBasketFromSnapshot = async (snapshot) => {
+  basketData = JSON.parse(JSON.stringify(snapshot));
+  saveBasket();
+  await renderBasketItems();
+  updateBasketCount();
+  updateTotalPrice();
+};
+
+// hooks
+window.onRecommendationEditClosed = null;
+window.onRecommendationEditSaved = null;

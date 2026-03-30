@@ -111,6 +111,18 @@ public class Alert {
   }
 
   /**
+   * Getter method for order id.
+   *
+   * @return Long of orderid
+   */
+  public Long getOrderId() {
+    if (order != null) {
+      return order.getId();
+    }
+    return null;
+  }
+
+  /**
    * Getter method to return the waiter id of the additional waiter set through the waiter field.
    *
    * @return waiter id, if found, else null.
