@@ -101,12 +101,14 @@ function buildOrderCard(order) {
 
 async function markOrderAsReady(orderId, tableId) {
     try {
-        const response = await fetch(`/alert/${tableId}/orderReady`, {
+      const response = await fetch(`/alert/${tableId}/orderReady/${orderId}`, {
             method: "POST",
             headers: {
                 'Content-Type': 'application/json'
             }
         });
+      console.log(response);
+      console.log(orderId, tableId);
         
         if (response.ok) {
             console.log(`Order #${orderId} ready alert sent for Table ${tableId}`);

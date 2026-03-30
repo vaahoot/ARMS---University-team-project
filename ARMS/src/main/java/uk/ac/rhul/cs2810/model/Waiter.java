@@ -250,4 +250,5 @@ public class Waiter extends Staff {
   public void removeAlert(Alert alert) {
     alerts.remove(alert);
   }
+
 }

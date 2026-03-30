@@ -89,6 +89,48 @@ async function markResolved(alert) {
   }
 }
 
+// mark the order as delivered, then resolve the alert
+async function markDelivered(alert) {
+  try {
+    const orderId = alert.orderId;
+    const deliverRes = await fetch(`/order/${orderId}/deliver`, {
+      method: "PUT"
+    });
+
+    if (!deliverRes.ok) {
+      console.error("Failed to mark order as delivered:", deliverRes.status);
+    }
+  } catch (e) {
+    console.error("Error marking order as delivered", e);
+  }
+
+  // always resolve the alert regardless of deliver outcome
+  await markResolved(alert);
+}
+
+// confirm with the user before marking as delivered (ORDER_READY alerts)
+function confirmDeliver(button, alertId) {
+  const key = "deliver-" + alertId;
+
+  if (pendingConfirm.has(key)) {
+    pendingConfirm.delete(key);
+    const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
+    if (alert) markDelivered(alert);
+    return;
+  }
+
+  pendingConfirm.add(key);
+  button.dataset.confirm = "true";
+  button.innerText = "Confirm Delivered";
+  button.style.backgroundColor = "red";
+  loadAlerts();
+
+  setTimeout(() => {
+    pendingConfirm.delete(key);
+    loadAlerts();
+  }, 5000);
+}
+
 // confirm with the user if they did want to delete the alert.
 function confirmResolve(button, alertId) {
   if (pendingConfirm.has(alertId)) {
@@ -539,7 +581,6 @@ async function render() {
 
     if (!box) {
       console.log(alert);
-      const formattedItems = await getItems(alert);
       // create new box
       box = document.createElement("div");
       box.className = "alertBox";
@@ -549,25 +590,16 @@ async function render() {
         <h1>Table ${alert.tableId}</h1>
         <h3>${currentType}</h3>
         <p class="waitTime">Time elapsed: ${getWaitTime(alert.time)}</p>
-        <button class="resolve-btn" onclick="confirmResolve(this, '${alertId}')">Resolved?</button>
+        ${alert.type === "ORDER"
+          ? `<button class="view-order-btn" onclick="viewOrder('${alertId}', ${alert.orderId})">View Order</button>`
+          : alert.type === "ORDER_READY"
+            ? `<button class="resolve-btn deliver-btn" onclick="confirmDeliver(this, '${alertId}')">Delivered?</button>`
+            : `<button class="resolve-btn" onclick="confirmResolve(this, '${alertId}')">Resolved?</button>`
+        }
         <button class="details-btn" onclick="toggleDetails(this)">Details</button>
         ${(alert.type !== "WAITER_ASSISTANCE" && alert.type !== "EMERGENCY") ? `<button class="assign-btn" onclick="openAssignWaiter('${alertId}')">Request Waiter</button>` : ""}
-        ${alert.type === "ORDER"?
-          `<div class = "more-options-wrapper">
-            <button class"more-options-btn" onclick =  "toggleMoreOptions(this, event)"> More Options </button>
-            <div class = "more-options-dropdown hidden">
-              <button onclick="editOrder('${alertId}', ${alert.orderId})">Edit Order</button>
-              <button onclick="cancelOrder('${alertId}', ${alert.orderId})">Cancel Order</button>
-            </div>
-          </div>` 
-        : ""}
         <div class="details-panel">
           <p>Time of creation: ${formattedTime}</p>
-          ${isOrder ? 
-            `<p class="alert-item-details">Items:</p>
-            <p class="alert-item-details">${formattedItems}</p>`
-            : ""
-          }
             ${isManagerOrAdmin && !isAssistance && !isEmergency
               ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
               : ""}
@@ -621,17 +653,36 @@ async function render() {
       }
     }
 
-    const btn = box.querySelector("button");
-    if (isPending) {
-      box.classList.add("resolving");
-      btn.dataset.confirm = "true";
-      btn.innerText = "Confirm Resolved";
-      btn.style.backgroundColor = "red";
-    } else {
-      box.classList.remove("resolving");
-      btn.dataset.confirm = "false";
-      btn.innerText = "Resolved?";
-      btn.style.backgroundColor = "";
+    const isOrderReady = alert.type === "ORDER_READY";
+    const deliverKey = "deliver-" + alertId;
+    const isPendingDeliver = pendingConfirm.has(deliverKey);
+
+    if (isOrderReady) {
+      const btn = box.querySelector(".deliver-btn");
+      if (btn) {
+        if (isPendingDeliver) {
+          box.classList.add("resolving");
+          btn.innerText = "Confirm Delivered";
+          btn.style.backgroundColor = "red";
+        } else {
+          box.classList.remove("resolving");
+          btn.innerText = "Delivered?";
+          btn.style.backgroundColor = "";
+        }
+      }
+    } else if (!isOrder) {
+      const btn = box.querySelector(".resolve-btn");
+      if (btn) {
+        if (isPending) {
+          box.classList.add("resolving");
+          btn.innerText = "Confirm Resolved";
+          btn.style.backgroundColor = "red";
+        } else {
+          box.classList.remove("resolving");
+          btn.innerText = "Resolved?";
+          btn.style.backgroundColor = "";
+        }
+      }
     }
   };
 
@@ -706,12 +757,85 @@ function toggleMoreOptions(btn, event) {
   }
 }
 
+async function confirmOrderFromModal() {
+  const orderId = currentEditOrderId;
+  try {
+    const res = await fetch(`/order/${orderId}/status`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "SENT" })
+    });
+
+    if (res.ok) {
+      const alert = alertCache.find(a => a._links.self.href.split("/").pop() === String(currentEditAlertId));
+      closeEditOrder();
+      if (alert) await markResolved(alert);
+      loadAlerts();
+    } else {
+      console.error("Failed to confirm order:", res.status);
+      window.alert("Failed to confirm order.");
+    }
+  } catch (e) {
+    console.error("Error confirming order", e);
+    window.alert("Something went wrong confirming the order.");
+  }
+}
+
+async function cancelOrderFromModal() {
+  const orderId = currentEditOrderId;
+  const alertId = currentEditAlertId;
+  cancelOrder(alertId, orderId);
+}
+
+async function viewOrder(alertId, orderId) {
+  currentEditOrderId = orderId;
+  currentEditAlertId = alertId;
+
+  const itemsContainer = document.getElementById("edit-order-items");
+  itemsContainer.innerHTML = "<p>Loading...</p>";
+  document.getElementById("edit-order-title").innerText = "Order Details";
+  document.getElementById("edit-order-outer").classList.remove("hidden");
+
+  try {
+    const res = await fetch(`/order/${orderId}/items`);
+    if (!res.ok) throw new Error("Failed to fetch items");
+    const items = await res.json();
+
+    if (items.length === 0) {
+      itemsContainer.innerHTML = "<p>No items in this order.</p>";
+    } else {
+      itemsContainer.innerHTML = items.map(item => `
+        <div class="view-order-item">
+          <span>${item.name} x${item.quantity}</span>
+        </div>
+      `).join("");
+    }
+
+  } catch (e) {
+    itemsContainer.innerHTML = "<p>Failed to load items.</p>";
+    console.error(e);
+  }
+
+  // set footer buttons for view mode
+  const saveBtn = document.querySelector(".save-order-btn");
+  const closeBtn = document.querySelector(".cancel-order-btn");
+  saveBtn.innerText = "Edit Order";
+  saveBtn.onclick = () => editOrder(alertId, orderId);
+  saveBtn.className = "save-order-btn";
+  closeBtn.innerText = "Close";
+  closeBtn.onclick = closeEditOrder;
+
+  document.getElementById("confirm-order-btn").style.display = "inline-block";
+  document.getElementById("cancel-order-modal-btn").style.display = "inline-block";
+}
+
 async function editOrder(alertId, orderId) {
   currentEditOrderId = orderId;
   currentEditAlertId = alertId;
 
   const itemsContainer = document.getElementById("edit-order-items");
   itemsContainer.innerHTML = "<p>Loading...</p>";
+  document.getElementById("edit-order-title").innerText = "Edit Order";
   document.getElementById("edit-order-outer").classList.remove("hidden");
 
   try {
@@ -735,6 +859,17 @@ async function editOrder(alertId, orderId) {
     itemsContainer.innerHTML = "<p>Failed to load items.</p>";
     console.error(e);
   }
+
+  // set footer buttons for edit mode
+  const saveBtn = document.querySelector(".save-order-btn");
+  const closeBtn = document.querySelector(".cancel-order-btn");
+  saveBtn.innerText = "Save Changes";
+  saveBtn.onclick = saveOrderChanges;
+  closeBtn.innerText = "Back";
+  closeBtn.onclick = () => viewOrder(alertId, orderId);
+
+  document.getElementById("confirm-order-btn").style.display = "none";
+  document.getElementById("cancel-order-modal-btn").style.display = "none";
 }
 
 function toggleRemoveItem(btn) {
@@ -795,10 +930,17 @@ async function saveOrderChanges() {
       })
     });
 
-    if (refundReq.ok) {
-      const alert = alertCache.find(alert => alert._links.self.href.split("/").pop() === currentEditAlertId);
-      if (alert) markResolved(alert);
-      window.alert("Order refunded.");
+      if (refundReq.ok) {
+        const alert = alertCache.find(alert => alert._links.self.href.split("/").pop() === currentEditAlertId);
+        if (alert) markResolved(alert);
+        console.log("ummm?")
+        const statusReq = await fetch(`/order/${orderId}/status`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "PREPARING" })
+        });
+        console.log(statusReq)
+        window.alert("Order refunded.");
       }
 
       const itemId = row.dataset.itemId;
@@ -866,9 +1008,10 @@ async function cancelOrder(alertId, orderId) {
       });
       if (deleteRes.ok){
         console.log("deleted alert");
+        closeEditOrder();
         render();
         buttonAvailability.style.pointerEvents = "auto";
-      } 
+      }
     } else {
       const error = await res.json();
       window.alert(error.message || "Failed to cancel order");

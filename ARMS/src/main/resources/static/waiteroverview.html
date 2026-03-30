@@ -2,24 +2,64 @@
 <html>
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oaxaca - Waiter Overview</title>
-    <link rel="stylesheet" href="./css/waiteroverview.css">
-    <link rel="stylesheet" href="./css/basket.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oaxaca - Waiter Overview</title>
+  <link rel="stylesheet" href="./css/waiteroverview.css">
+  <link rel="stylesheet" href="./css/basket.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=PT+Sans&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/header.css">
   <link rel="stylesheet" href="css/login.css">
   <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
   <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 </head>
-<body>
-    <div id="header-placeholder"></div>
-    <h1>this is a work in progress, please contact bartosz (me) as i am working on it, thanks (i just had to get it out in this state because i needed to fix waiteralerts)</h1>
 
-</body>
+<body>
+<div id="header-placeholder"></div>
+
+<div class="waiter-overview">
+  <div class="overview-header">
+    <h1>Table Overview</h1>
+    <button class="refresh-btn" onclick="loadTables()">
+      <i class="fa-solid fa-rotate-right"></i> Refresh
+    </button>
+  </div>
+  <div class="tables-grid" id="tablesGrid">
+    <p class="tables-empty">Loading tables…</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="statusModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Update Order Status</h3>
+      <button class="modal-close" onclick="closeStatusModal()">&#x2715;</button>
+    </div>
+    <div class="modal-fields">
+      <label>
+        New Status
+        <select id="statusSelect">
+          <option value="PENDING">Pending</option>
+          <option value="PREPARING">Preparing</option>
+          <option value="SENT">Sent</option>
+          <option value="READY">Ready</option>
+          <option value="DELIVERED">Delivered</option>
+          <option value="CANCELLED">Cancelled</option>
+          <option value="REFUNDED">Refunded</option>
+          <option value="PARTIALLY_REFUNDED">Partially Refunded</option>
+        </select>
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeStatusModal()">Cancel</button>
+      <button id="confirmStatusBtn">Confirm</button>
+    </div>
+  </div>
+</div>
 
 <script src="./js/loadHeader.js"></script>
 <script src="./js/waiteroverview.js"></script>
+</body>
+
 </html>

@@ -297,7 +297,7 @@ public class OrderController {
   }
 
   /**
-   * Returns all orders with PENDING or SENT status for the kitchen confirmation view. Orders are
+   * Returns all orders with PREPARING or SENT status for the kitchen confirmation view. Orders are
    * sorted oldest-first so the most urgent orders appear at the top.
    *
    * @return list of pending and sent orders sorted by time placed
@@ -308,8 +308,7 @@ public class OrderController {
 
     for (Order order : orderRepo.findAll()) {
       if (order.getStatus() == null || order.getStatus() == OrderStatus.PREPARING
-          || order.getStatus() == OrderStatus.SENT
-          || order.getStatus() == OrderStatus.PENDING)  {
+          || order.getStatus() == OrderStatus.SENT) {
         pending.add(order);
       }
     }
@@ -325,6 +324,34 @@ public class OrderController {
     });
 
     return pending;
+  }
+
+  /**
+   * Returns all orders with PREPARING status.
+   *
+   * @return list of orders with status preparing sorted by time.
+   */
+  @GetMapping("/preparing")
+  public List<Order> getPreparingOrders() {
+    List<Order> preparing = new ArrayList<>();
+
+    for (Order order : orderRepo.findAll()) {
+      if (order.getStatus() == OrderStatus.PREPARING) {
+        preparing.add(order);
+      }
+    }
+
+    preparing.sort((a, b) -> {
+      if (a.getOrderTime() == null) {
+        return 1;
+      }
+      if (b.getOrderTime() == null) {
+        return -1;
+      }
+      return a.getOrderTime().compareTo(b.getOrderTime());
+    });
+
+    return preparing;
   }
 
   /**
@@ -362,42 +389,68 @@ public class OrderController {
   }
 
   /**
-   * Updates the status of an order.
-   * Called by kitchen staff when order is ready.
+   * Gets all orders that have a table of tableId.
    *
-   * @param orderId the id of the order to update
-   * @param statusUpdate a map containing the new status
-   * @return the updated Order or error response
+   * @param tableId the tableId to sort orders by.
+   * @return all orders that have a tableId that was specified.
+   */
+  @GetMapping("/table/{tableId}")
+  public List<Order> getOrdersByTable(@PathVariable long tableId) {
+    List<Order> result = new ArrayList<>();
+    for (Order order : orderRepo.findAll()) {
+      if (order.getTable() != null && order.getTable().getId() == tableId) {
+        result.add(order);
+      }
+    }
+    return result;
+  }
+
+  /**
+   * Sets an order to the status passed through in the endpoint request. To set an order to
+   * delivered, use "/{orderId}/deliver" instead. If the status is attempted to be DELIVERED, an
+   * error will be thrown as this function does not correctly do to the requirements for setting the
+   * order to delivered.
+   *
+   * @param orderId the id of the order to update the status of.
+   * @param body the status to set the order to.
+   * @return 200 OK if status is correctly set, 404 error if invalid status requested or order not
+   *         found.
    */
   @PutMapping("/{orderId}/status")
-  public ResponseEntity<?> updateOrderStatus(
-      @PathVariable long orderId,
-      @RequestBody Map<String, String> statusUpdate) {
-
+  public ResponseEntity<?> updateOrderStatus(@PathVariable long orderId,
+      @RequestBody Map<String, String> body) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+    String newStatus = body.get("status");
     try {
-      Order order = orderRepo.findById(orderId)
-          .orElseThrow(() -> new RuntimeException("Order not found"));
-
-      String newStatus = statusUpdate.get("status");
-      OrderStatus status = OrderStatus.valueOf(newStatus);
-      order.setStatus(status);
-
-      Order updatedOrder = orderRepo.save(order);
-      return ResponseEntity.ok(updatedOrder);
-
+      OrderStatus tempStatus = OrderStatus.valueOf(newStatus);
+      if (tempStatus == OrderStatus.DELIVERED) {
+        throw new IllegalArgumentException();
+      }
+      order.setStatus(tempStatus);
+      orderRepo.save(order);
+      return ResponseEntity.ok(order);
     } catch (IllegalArgumentException e) {
-      String invalidStatus = statusUpdate.get("status");
-      String errorMsg = "Invalid status: " + invalidStatus
-          + ". Valid statuses: PENDING, PREPARING, READY, DELIVERED, CANCELLED";
-      return ResponseEntity.badRequest().body(errorMsg);
-
-    } catch (RuntimeException e) {
-      return ResponseEntity.notFound().build();
-
-    } catch (Exception e) {
-      String errorMsg = "Error updating order status: " + e.getMessage();
-      return ResponseEntity.internalServerError().body(errorMsg);
+      return ResponseEntity.badRequest().body("Invalid status: " + newStatus);
     }
+  }
+
+  /**
+   * Sets an order to delivered, correctly starting its deliveredAt time. End point is split this
+   * way as this /deliver is used a lot, having it separate to the above is better to not have
+   * errors occurring with endpoint calls.
+   *
+   * @param orderId the id of the order to set to delivered.
+   * @return 200 OK if the status is correctly set, 404 error if order not found.
+   */
+  @PutMapping("/{orderId}/deliver")
+  public ResponseEntity<?> deliverOrder(@PathVariable long orderId) {
+    Order order =
+        orderRepo.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+    order.setStatus(OrderStatus.DELIVERED);
+    order.setDeliveredAt(LocalDateTime.now());
+    orderRepo.save(order);
+    return ResponseEntity.ok(order);
   }
 
 
