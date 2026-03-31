@@ -25,7 +25,7 @@ async function checkoutInit(){
     await paramCheck();
     await setupDetailsOuter();
   } catch(err){
-    console.error("Initialisation failed: ", err);
+    console.error("Initialisation failed: ");//, err);
   }
 }
 
@@ -323,7 +323,7 @@ async function placeOrder(){
         if (!res.ok){
             const error = await res.text();
             alert("Unable to create your order: " + error);
-            console.log (error);
+            console.log ("error");
             proceedButton.style.pointerEvents = "auto";
             return;
         }
@@ -344,7 +344,7 @@ async function placeOrder(){
         window.location.href = redirectUrl;
     
     } catch (err){
-        console.error("Order error: ", err);
+        console.error("Order error: ");//, err);
         alert("Something went wrong.");
         proceedButton.style.pointerEvents = "auto";
     }
@@ -368,7 +368,7 @@ async function generateCheckoutURL(orderId){
         if (!res.ok){
             const error = await res.text();
             alert("Unable to generate URL: " + error);
-            console.log (error);
+            console.log ("error");
             return;
         }
 
@@ -376,7 +376,7 @@ async function generateCheckoutURL(orderId){
 
         return URL.url; 
         } catch (err){
-        console.error("URL error: ", err);
+        console.error("URL error: ");//, err);
         alert("Something went wrong.");
         }
     }
@@ -586,7 +586,7 @@ async function editItem(itemId, itemName){
       document.querySelector('.save-changes').style.visibility = "hidden";
     }
   } catch (err){
-    console.log("Failed to retrive ingredients: " + err);
+    console.log("Failed to retrive ingredients: ");// + err);
   }
 }
 
@@ -655,7 +655,7 @@ async function saveChanges(itemId, itemName,allOriginalItems){
     await calculateETA();
 
   } catch (err) {
-    console.error("Error saving edited item:", err);
+    console.error("Error saving edited item:");//, err);
   }
 }
 

@@ -177,7 +177,7 @@ async function renderMenu(menuItems) {
         });
         
       }catch (error){
-        console.error("Failed to add item with ingredients: ", error);
+        console.error("Failed to add item with ingredients: ");//, error);
       }
     })
   })
@@ -220,7 +220,7 @@ async function menuInit() {
     await loadMenu();
     checkPermissions();
   } catch(err) {
-    console.error("Initialisation failed", err);
+    console.error("Initialisation failed");//, err);
   }
 }
 
