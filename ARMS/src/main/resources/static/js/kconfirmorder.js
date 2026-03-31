@@ -63,6 +63,8 @@ function buildOrderCard(order) {
     .map(i => `<li>${i.item?.name ?? 'Unknown item'} &times;${i.quantity}</li>`)
     .join('');
 
+  const tableId = order.table?.id ?? order.tableId ?? 'N/A';
+
   const card = document.createElement('div');
   card.className = 'order-card';
   card.dataset.orderId   = order.id;
@@ -76,7 +78,7 @@ function buildOrderCard(order) {
       </div>
       <div class="order-box">
         <div class="title">Table</div>
-        <div class="content">${order.table?.id ?? 'N/A'}</div>
+        <div class="content">${tableId}</div>
       </div>
       <div class="order-box">
         <div class="title">Time Placed</div>
@@ -90,11 +92,68 @@ function buildOrderCard(order) {
     <div class="order-buttons" id="buttons-${order.id}">
       <button class="confirm-btn" onclick="confirmOrder(${order.id})">Confirm Order</button>
       <button class="unavailable-btn" onclick="markUnavailable(${order.id})">Item(s) Unavailable</button>
+      <button class="ready-btn" onclick="readyOrder(${order.id}, ${tableId})">Mark as Ready & Notify Waiters</button>
     </div>
   `;
 
   return card;
 }
+
+async function markOrderAsReady(orderId, tableId) {
+    try {
+      const response = await fetch(`/alert/${tableId}/orderReady/${orderId}`, {
+            method: "POST",
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+      console.log(response);
+      console.log(orderId, tableId);
+        
+        if (response.ok) {
+            console.log(`Order #${orderId} ready alert sent for Table ${tableId}`);
+            return true;
+        } else {
+            console.error(`Failed to send alert, status: ${response.status}`);
+            return false;
+        }
+    } catch (error) {
+        console.error("Error sending alert:", error);
+        return false;
+    }
+}
+
+async function readyOrder(orderId, tableId) {
+    try {
+        const res = await fetch(`/order/${orderId}/status`, {
+            method: "PUT",
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: "READY" })
+        });
+        
+        if (!res.ok) {
+            throw new Error(`Server responded with ${res.status}`);
+        }
+        
+        const alertSent = await markOrderAsReady(orderId, tableId);
+        
+        if (alertSent) {
+            setButtonAreaStatus(orderId, 'ready', 'Ready! Waiters Notified');
+            removeFromCache(orderId);
+        } else {
+            alert("Order status updated but failed to notify waiters. Please notify staff manually.");
+            setButtonAreaStatus(orderId, 'ready', 'Order Ready (Notify Staff Manually)');
+            removeFromCache(orderId);
+        }
+    } catch (err) {
+        console.error('Failed to mark order ready:', err);
+        alert('Failed to mark order as ready. Please try again.');
+    }
+}
+
+
 
 async function confirmOrder(orderId) {
   try {

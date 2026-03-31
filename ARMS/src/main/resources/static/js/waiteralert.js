@@ -89,6 +89,48 @@ async function markResolved(alert) {
   }
 }
 
+// mark the order as delivered, then resolve the alert
+async function markDelivered(alert) {
+  try {
+    const orderId = alert.orderId;
+    const deliverRes = await fetch(`/order/${orderId}/deliver`, {
+      method: "PUT"
+    });
+
+    if (!deliverRes.ok) {
+      console.error("Failed to mark order as delivered:", deliverRes.status);
+    }
+  } catch (e) {
+    console.error("Error marking order as delivered", e);
+  }
+
+  // always resolve the alert regardless of deliver outcome
+  await markResolved(alert);
+}
+
+// confirm with the user before marking as delivered (ORDER_READY alerts)
+function confirmDeliver(button, alertId) {
+  const key = "deliver-" + alertId;
+
+  if (pendingConfirm.has(key)) {
+    pendingConfirm.delete(key);
+    const alert = alertCache.find(a => a._links.self.href.split("/").pop() === alertId);
+    if (alert) markDelivered(alert);
+    return;
+  }
+
+  pendingConfirm.add(key);
+  button.dataset.confirm = "true";
+  button.innerText = "Confirm Delivered";
+  button.style.backgroundColor = "red";
+  loadAlerts();
+
+  setTimeout(() => {
+    pendingConfirm.delete(key);
+    loadAlerts();
+  }, 5000);
+}
+
 // confirm with the user if they did want to delete the alert.
 function confirmResolve(button, alertId) {
   if (pendingConfirm.has(alertId)) {
@@ -196,7 +238,7 @@ async function submitAssignWaiter() {
     return;
   }
 
-  // Original flow: called from the alerts page
+  //original flow called from the alerts page
   const alertId = modal.dataset.alertId;
   try {
     const res = await fetch(`/alert/${alertId}/assignWaiter/${waiterId}`, { method: "PUT" });
@@ -261,68 +303,98 @@ async function renderResolvedAlerts() {
   const inner = container.querySelector(".resolved-list-inner");
   if (!inner) return;
 
-  inner.innerHTML = "";
-
   if (resolvedAlerts.length === 0) {
     inner.innerHTML = `<p class="no-alerts">No resolved alerts in the last 15 minutes</p>`;
     return;
   }
 
-  for (const alert of resolvedAlerts){
-    const alertId = alert._links.self.href.split("/").pop();
-    const index = alertCache.indexOf(alert);
+  //remove placeholder if present
+  const placeholder = inner.querySelector(".no-alerts");
+  if (placeholder) placeholder.remove();
+
+  //remove boxes for alerts that are no longer in the resolved list
+  const resolvedIds = new Set(resolvedAlerts.map(a => a._links.self.href.split("/").pop()));
+  inner.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
+    if (!resolvedIds.has(box.dataset.alertId)) box.remove();
+  });
+
+  for (const resAlert of resolvedAlerts){
+    const alertId = resAlert._links.self.href.split("/").pop();
     const isPending = pendingConfirm.has("reopen-" + alertId);
-    const formattedTime = timeDetails(alert);
-    const formattedItems = await getItems(alert);
-    const formattedResolve = resolveTimeString(alert);
-    const currentType = typeDetails(alert);
-    const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
-    const isEmergency = alert.type === "EMERGENCY";
-    const isAssistance = alert.type === "WAITER_ASSISTANCE";
-    const isOrder = alert.type === "ORDER";
+    const index = alertCache.findIndex(a =>
+    a._links.self.href.split("/").pop() === alertId
+    );
 
-    const box = document.createElement("div");
-    box.className = "alertBox resolved";
-    box.dataset.alertId = alertId;
-    box.innerHTML = `
-      <h1>Table ${alert.tableId}</h1>
-      <h3>${currentType}</h3>
-      <p class="resolvedTime">Resolved: ${getMinutesAgo(alert.resolveTime)}</p>
-      <button class="reopen-btn" onclick="confirmReopen(this, ${index})">Reopen</button>
-      <button class="details-btn" onclick="toggleDetails(this)">Details</button>
-      <div class="details-panel">
-        <p>Time of creation: ${formattedTime}</p>
-        ${isOrder ? 
-          `<p class="alert-item-details">Items:</p>
-          <p class="alert-item-details">${formattedItems}</p>`
-          : ""
-        }
-        <p>Time of resolve: ${formattedResolve}</p>
-        <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(alert.resolveTime)}</p>
-        ${isManagerOrAdmin && !isAssistance && !isEmergency
-          ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
-          : ""}
-        ${alert.waiter && isManagerOrAdmin && !isEmergency
-          ? `<p class="assigned-waiter-line">${isAssistance ? "Assigned to" : "Requested to"}: ${alert.waiter.name}</p>`
-          : ""}
-      </div>
-    `;
+    let box = inner.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
 
+    if (!box) {
+      const formattedTime = timeDetails(resAlert);
+      const formattedItems = await getItems(resAlert);
+      const formattedResolve = resolveTimeString(resAlert);
+      const currentType = typeDetails(resAlert);
+      const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
+      const isEmergency = resAlert.type === "EMERGENCY";
+      const isAssistance = resAlert.type === "WAITER_ASSISTANCE";
+      const isOrder = resAlert.type === "ORDER";
+
+      box = document.createElement("div");
+      box.className = "alertBox resolved";
+      box.dataset.alertId = alertId;
+      box.innerHTML = `
+        <h1>Table ${resAlert.tableId}</h1>
+        <h3>${currentType}</h3>
+        <p class="resolvedTime">Resolved: ${getMinutesAgo(resAlert.resolveTime)}</p>
+        <button class="reopen-btn" onclick="confirmReopen(this, ${index})">Reopen</button>
+        <button class="details-btn" onclick="toggleDetails(this)">Details</button>
+        <div class="details-panel">
+          <p>Time of creation: ${formattedTime}</p>
+          ${isOrder ?
+            `<p class="alert-item-details">Items:</p>
+            <p class="alert-item-details">${formattedItems}</p>`
+            : ""
+          }
+          <p>Time of resolve: ${formattedResolve}</p>
+          <p class="deleteTime">Deletes in: ${getMinutesUntilDelete(resAlert.resolveTime)}</p>
+          ${isManagerOrAdmin && !isAssistance && !isEmergency
+            ? `<p class="table-waiter-line">Assigned to: ${resAlert.tableWaiterName ?? "Unassigned"}</p>`
+            : ""}
+          ${resAlert.waiter && isManagerOrAdmin && !isEmergency
+            ? `<p class="assigned-waiter-line">${isAssistance ? "Assigned to" : "Requested to"}: ${resAlert.waiter.name}</p>`
+            : ""}
+        </div>
+      `;
+
+      if (openDetails.has(alertId)) {
+        const panel = box.querySelector(".details-panel");
+        panel.classList.add("open");
+        box.querySelector(".details-btn").innerText = "Hide Details";
+      }
+
+      inner.appendChild(box);
+    }
+
+    //update reopen button state (may change between renders)
     const btn = box.querySelector(".reopen-btn");
     if (isPending) {
       box.classList.add("resolving");
       btn.innerText = "Confirm Reopen";
       btn.style.backgroundColor = "red";
+    } else {
+      box.classList.remove("resolving");
+      btn.innerText = "Reopen";
+      btn.style.backgroundColor = "";
     }
 
-    if (openDetails.has(alertId)) {
-      const panel = box.querySelector(".details-panel");
-      panel.classList.add("open");
-      box.querySelector(".details-btn").innerText = "Hide Details";
-    }
-
-    inner.appendChild(box);
+    //update the onclick index in case alertCache order changed
+    btn.setAttribute("onclick", `confirmReopen(this, ${index})`);
   };
+
+  //re-sort DOM to match alertCache order
+  resolvedAlerts.forEach(resAlert => {
+    const alertId = resAlert._links.self.href.split("/").pop();
+    const box = inner.querySelector(`.alertBox[data-alert-id="${alertId}"]`);
+    if (box) inner.appendChild(box);
+  });
 }
 
 async function getItems(alert){
@@ -454,6 +526,7 @@ function resolveTimeString(alert) {
   })
 }
 
+//renders the alerts
 async function render() {
   const activeAlerts = alertCache.filter(a => a.status !== "RESOLVED");
   const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
@@ -475,8 +548,8 @@ async function render() {
     container.appendChild(wrapper);
   }
 
-  // Remove boxes that no longer exist OR have been resolved
-  document.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
+  //remove active boxes that no longer exist OR have been resolved
+  activeCol.querySelectorAll(".alertBox[data-alert-id]").forEach(box => {
     const id = box.dataset.alertId;
     const alert = alertCache.find(a => a._links.self.href.split("/").pop() === id);
     if (!alert || alert.status === "RESOLVED") box.remove();
@@ -493,12 +566,11 @@ async function render() {
   } else {
     if (placeholder) placeholder.remove();
   }
-
+  //fields for active alerts
   for (const alert of activeAlerts){
     const alertId = alert._links.self.href.split("/").pop();
     const isPending = pendingConfirm.has(alertId);
     const formattedTime = timeDetails(alert);
-    const formattedItems = await getItems(alert);
     const currentType = typeDetails(alert);
     const isManagerOrAdmin = currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN";
     const isEmergency = alert.type === "EMERGENCY";
@@ -509,8 +581,7 @@ async function render() {
 
     if (!box) {
       console.log(alert);
-      const formattedItems = await getItems(alert);
-      // Create new box
+      // create new box
       box = document.createElement("div");
       box.className = "alertBox";
       cssType(box, alert);
@@ -519,25 +590,16 @@ async function render() {
         <h1>Table ${alert.tableId}</h1>
         <h3>${currentType}</h3>
         <p class="waitTime">Time elapsed: ${getWaitTime(alert.time)}</p>
-        <button class="resolve-btn" onclick="confirmResolve(this, '${alertId}')">Resolved?</button>
+        ${alert.type === "ORDER"
+          ? `<button class="view-order-btn" onclick="viewOrder('${alertId}', ${alert.orderId})">View Order</button>`
+          : alert.type === "ORDER_READY"
+            ? `<button class="resolve-btn deliver-btn" onclick="confirmDeliver(this, '${alertId}')">Delivered?</button>`
+            : `<button class="resolve-btn" onclick="confirmResolve(this, '${alertId}')">Resolved?</button>`
+        }
         <button class="details-btn" onclick="toggleDetails(this)">Details</button>
         ${(alert.type !== "WAITER_ASSISTANCE" && alert.type !== "EMERGENCY") ? `<button class="assign-btn" onclick="openAssignWaiter('${alertId}')">Request Waiter</button>` : ""}
-        ${alert.type === "ORDER"?
-          `<div class = "more-options-wrapper">
-            <button class"more-options-btn" onclick =  "toggleMoreOptions(this, event)"> More Options </button>
-            <div class = "more-options-dropdown hidden">
-              <button onclick="editOrder('${alertId}', ${alert.orderId})">Edit Order</button>
-              <button onclick="cancelOrder('${alertId}', ${alert.orderId})">Cancel Order</button>
-            </div>
-          </div>` 
-        : ""}
         <div class="details-panel">
           <p>Time of creation: ${formattedTime}</p>
-          ${isOrder ? 
-            `<p class="alert-item-details">Items:</p>
-            <p class="alert-item-details">${formattedItems}</p>`
-            : ""
-          }
             ${isManagerOrAdmin && !isAssistance && !isEmergency
               ? `<p class="table-waiter-line">Assigned to: ${alert.tableWaiterName ?? "Unassigned"}</p>`
               : ""}
@@ -547,12 +609,8 @@ async function render() {
         </div>
       `;
       activeCol.appendChild(box);
-    } else {
-      // if box exists just refresh the items
-      const formattedItems = await getItems(alert);
-      const itemDetails = box.querySelector(".alert-item-details");
-      if (itemDetails) itemDetails.textContent = formattedItems;}
-
+    }
+    // if alert is an emergency, add details to link to a waiter
     const detailsPanel = box.querySelector(".details-panel");
     if (detailsPanel) {
       const existingWaiterLine = detailsPanel.querySelector(".assigned-waiter-line");
@@ -571,7 +629,7 @@ async function render() {
         } else if (existingWaiterLine) {
           existingWaiterLine.remove();
         }
-
+        //add extra fields if user is an administrator
         if (currentUser?.permissions === "MANAGER" || currentUser?.permissions === "ADMIN") {
           if (alert.type !== "WAITER_ASSISTANCE") {
             if (!existingTableWaiterLine) {
@@ -595,17 +653,36 @@ async function render() {
       }
     }
 
-    const btn = box.querySelector("button");
-    if (isPending) {
-      box.classList.add("resolving");
-      btn.dataset.confirm = "true";
-      btn.innerText = "Confirm Resolved";
-      btn.style.backgroundColor = "red";
-    } else {
-      box.classList.remove("resolving");
-      btn.dataset.confirm = "false";
-      btn.innerText = "Resolved?";
-      btn.style.backgroundColor = "";
+    const isOrderReady = alert.type === "ORDER_READY";
+    const deliverKey = "deliver-" + alertId;
+    const isPendingDeliver = pendingConfirm.has(deliverKey);
+
+    if (isOrderReady) {
+      const btn = box.querySelector(".deliver-btn");
+      if (btn) {
+        if (isPendingDeliver) {
+          box.classList.add("resolving");
+          btn.innerText = "Confirm Delivered";
+          btn.style.backgroundColor = "red";
+        } else {
+          box.classList.remove("resolving");
+          btn.innerText = "Delivered?";
+          btn.style.backgroundColor = "";
+        }
+      }
+    } else if (!isOrder) {
+      const btn = box.querySelector(".resolve-btn");
+      if (btn) {
+        if (isPending) {
+          box.classList.add("resolving");
+          btn.innerText = "Confirm Resolved";
+          btn.style.backgroundColor = "red";
+        } else {
+          box.classList.remove("resolving");
+          btn.innerText = "Resolved?";
+          btn.style.backgroundColor = "";
+        }
+      }
     }
   };
 
@@ -680,12 +757,85 @@ function toggleMoreOptions(btn, event) {
   }
 }
 
+async function confirmOrderFromModal() {
+  const orderId = currentEditOrderId;
+  try {
+    const res = await fetch(`/order/${orderId}/status`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "SENT" })
+    });
+
+    if (res.ok) {
+      const alert = alertCache.find(a => a._links.self.href.split("/").pop() === String(currentEditAlertId));
+      closeEditOrder();
+      if (alert) await markResolved(alert);
+      loadAlerts();
+    } else {
+      console.error("Failed to confirm order:", res.status);
+      window.alert("Failed to confirm order.");
+    }
+  } catch (e) {
+    console.error("Error confirming order", e);
+    window.alert("Something went wrong confirming the order.");
+  }
+}
+
+async function cancelOrderFromModal() {
+  const orderId = currentEditOrderId;
+  const alertId = currentEditAlertId;
+  cancelOrder(alertId, orderId);
+}
+
+async function viewOrder(alertId, orderId) {
+  currentEditOrderId = orderId;
+  currentEditAlertId = alertId;
+
+  const itemsContainer = document.getElementById("edit-order-items");
+  itemsContainer.innerHTML = "<p>Loading...</p>";
+  document.getElementById("edit-order-title").innerText = "Order Details";
+  document.getElementById("edit-order-outer").classList.remove("hidden");
+
+  try {
+    const res = await fetch(`/order/${orderId}/items`);
+    if (!res.ok) throw new Error("Failed to fetch items");
+    const items = await res.json();
+
+    if (items.length === 0) {
+      itemsContainer.innerHTML = "<p>No items in this order.</p>";
+    } else {
+      itemsContainer.innerHTML = items.map(item => `
+        <div class="view-order-item">
+          <span>${item.name} x${item.quantity}</span>
+        </div>
+      `).join("");
+    }
+
+  } catch (e) {
+    itemsContainer.innerHTML = "<p>Failed to load items.</p>";
+    console.error(e);
+  }
+
+  // set footer buttons for view mode
+  const saveBtn = document.querySelector(".save-order-btn");
+  const closeBtn = document.querySelector(".cancel-order-btn");
+  saveBtn.innerText = "Edit Order";
+  saveBtn.onclick = () => editOrder(alertId, orderId);
+  saveBtn.className = "save-order-btn";
+  closeBtn.innerText = "Close";
+  closeBtn.onclick = closeEditOrder;
+
+  document.getElementById("confirm-order-btn").style.display = "inline-block";
+  document.getElementById("cancel-order-modal-btn").style.display = "inline-block";
+}
+
 async function editOrder(alertId, orderId) {
   currentEditOrderId = orderId;
   currentEditAlertId = alertId;
 
   const itemsContainer = document.getElementById("edit-order-items");
   itemsContainer.innerHTML = "<p>Loading...</p>";
+  document.getElementById("edit-order-title").innerText = "Edit Order";
   document.getElementById("edit-order-outer").classList.remove("hidden");
 
   try {
@@ -709,6 +859,17 @@ async function editOrder(alertId, orderId) {
     itemsContainer.innerHTML = "<p>Failed to load items.</p>";
     console.error(e);
   }
+
+  // set footer buttons for edit mode
+  const saveBtn = document.querySelector(".save-order-btn");
+  const closeBtn = document.querySelector(".cancel-order-btn");
+  saveBtn.innerText = "Save Changes";
+  saveBtn.onclick = saveOrderChanges;
+  closeBtn.innerText = "Back";
+  closeBtn.onclick = () => viewOrder(alertId, orderId);
+
+  document.getElementById("confirm-order-btn").style.display = "none";
+  document.getElementById("cancel-order-modal-btn").style.display = "none";
 }
 
 function toggleRemoveItem(btn) {
@@ -769,10 +930,17 @@ async function saveOrderChanges() {
       })
     });
 
-    if (refundReq.ok) {
-      const alert = alertCache.find(alert => alert._links.self.href.split("/").pop() === currentEditAlertId);
-      if (alert) markResolved(alert);
-      window.alert("Order refunded.");
+      if (refundReq.ok) {
+        const alert = alertCache.find(alert => alert._links.self.href.split("/").pop() === currentEditAlertId);
+        if (alert) markResolved(alert);
+        console.log("ummm?")
+        const statusReq = await fetch(`/order/${orderId}/status`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "PREPARING" })
+        });
+        console.log(statusReq)
+        window.alert("Order refunded.");
       }
 
       const itemId = row.dataset.itemId;
@@ -840,9 +1008,10 @@ async function cancelOrder(alertId, orderId) {
       });
       if (deleteRes.ok){
         console.log("deleted alert");
+        closeEditOrder();
         render();
         buttonAvailability.style.pointerEvents = "auto";
-      } 
+      }
     } else {
       const error = await res.json();
       window.alert(error.message || "Failed to cancel order");

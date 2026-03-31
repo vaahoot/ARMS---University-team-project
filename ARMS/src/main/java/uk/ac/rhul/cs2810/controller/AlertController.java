@@ -1,14 +1,18 @@
 package uk.ac.rhul.cs2810.controller;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.model.Alert;
+import uk.ac.rhul.cs2810.model.AlertStatus;
 import uk.ac.rhul.cs2810.model.AlertType;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.RestaurantTable;
@@ -161,13 +165,17 @@ public class AlertController {
    * @param tableId the table where the order is ready to be delivered to
    * @return response, 200 OK or 404 if table not found
    */
-  @PostMapping("/{tableId}/orderReady")
-  public ResponseEntity<?> orderReady(@PathVariable long tableId) {
-    return tableRepo.findById(tableId).map(table -> {
-      Alert alert = new Alert(AlertType.ORDER_READY, table);
-      alert.setTime(LocalDateTime.now());
-      return ResponseEntity.ok(alertRepo.save(alert));
-    }).orElse(ResponseEntity.notFound().build());
+  @PostMapping("/{tableId}/orderReady/{orderId}")
+  public ResponseEntity<?> orderReady(@PathVariable long tableId, @PathVariable long orderId) {
+    Optional<RestaurantTable> optionalTable = tableRepo.findById(tableId);
+    Optional<Order> optionalOrder = orderRepo.findById(orderId);
+    if (optionalTable.isEmpty() || optionalOrder.isEmpty()) {
+      return ResponseEntity.notFound().build();
+    }
+    Alert alert = new Alert(AlertType.ORDER_READY, optionalTable.get());
+    alert.setOrder(optionalOrder.get());
+    alert.setTime(LocalDateTime.now());
+    return ResponseEntity.ok(alertRepo.save(alert));
   }
 
   /**
@@ -214,5 +222,23 @@ public class AlertController {
     alertRepo.save(alert);
 
     return ResponseEntity.ok(alert);
+  }
+
+  /**
+   * Mapping that gets all alerts for a specific table.
+   *
+   * @param tableId tableId to get the alerts by.
+   * @return all alerts that match the tableId asked for.
+   */
+  @GetMapping("/table/{tableId}")
+  public List<Alert> getAlertsByTable(@PathVariable long tableId) {
+    List<Alert> result = new ArrayList<>();
+    for (Alert alert : alertRepo.findAll()) {
+      if (alert.getTable() != null && alert.getTable().getId() == tableId
+          && alert.getStatus() == AlertStatus.PENDING) {
+        result.add(alert);
+      }
+    }
+    return result;
   }
 }

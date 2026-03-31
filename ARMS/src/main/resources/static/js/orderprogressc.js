@@ -163,6 +163,160 @@ function updateUI() {
     updateProgressLocked(mapStatus(orderData.status));
     updateWaitingTimeUI();
 }
+/** interval for verifying order with backend  */
+const VERIFY_MS = 30000;
+
+let orderData = null;
+let progress;
+let steps;
+let currentStep = -1;
+
+
+document.addEventListener('DOMContentLoaded', async () => {
+  progress = document.getElementById('progress');
+  steps = document.querySelectorAll('.step');
+
+  await verifyOrder();
+
+  // waiting time update every second
+  setInterval(updateWaitingTimeUI, 1000);
+
+  // re-check with backend every 30 seconds
+  setInterval(verifyOrder, VERIFY_MS);
+});
+
+/**
+ * Verifies the current order using both localStorage and the backend.
+ * It first checks whether a saved order exists locally, then fetches the
+ * latest version from the backend and merges the two so the UI can use
+ * the most complete data available.
+ *
+ * If the saved order is missing or invalid, the invalid-order view is shown.
+ * If the backend temporarily fails, the last valid local order is still used.
+ *
+ * @returns {Promise<void>}
+ */
+async function verifyOrder() {
+  const local = localStorage.getItem("order");
+  
+  if(!local){
+    showInvalidOrder();
+    return;
+  }
+  
+  let storedOrder;
+ 
+  try { // parse saved order from local storage
+      storedOrder = JSON.parse(local);
+    } catch (err) {
+      console.error("Could not parse stored order:", err);
+      localStorage.removeItem("order");
+      showInvalidOrder();
+      return;
+    }
+
+  if (!storedOrder || !storedOrder.id) { // making sure the ordwee has an id for backend
+    localStorage.removeItem("order");
+    showInvalidOrder();
+    return;
+  }
+      
+      
+  try {
+    const res = await fetch(`/orders/${storedOrder.id}`);
+
+    // if backend unhappy, clear local copy
+      if (res.status === 404) {
+      localStorage.removeItem("order");
+      showInvalidOrder();
+      return;
+    }
+
+    // stop if backend is missinfg data
+    if (!res.ok) throw new Error(`Backend returned status ${res.status}`);
+        
+    const backendOrder = await res.json();
+
+    if (!backendOrder || !backendOrder.id) {
+      throw new Error("No valid order returned from backend");
+    }
+          // merging local and backend data
+  const mergedOrder = {
+    ...storedOrder,
+    ...backendOrder,
+    customer: backendOrder.customer ?? storedOrder.customer ?? null,
+    items: backendOrder.items ?? storedOrder.items ?? [],
+    status: backendOrder.status ?? storedOrder.status ?? "PENDING",
+    orderTime: backendOrder.orderTime ?? storedOrder.orderTime ?? storedOrder.timePlaced,
+    timePlaced: backendOrder.timePlaced ?? storedOrder.timePlaced ?? storedOrder.orderTime,
+    isPaid: backendOrder.isPaid ?? storedOrder.isPaid ?? false
+   };
+
+  localStorage.setItem("order", JSON.stringify(mergedOrder)); // saving clean vrsion
+  orderData = mergedOrder;
+
+  updateUI();
+  } catch (err) {
+    console.error("Verification failed, using stored order data:", err);
+
+    // use last known local data instead of immediately killing the page
+    orderData = storedOrder;
+    updateUI();
+  }
+}
+
+
+/**
+ * Updates the order progress page with the latest order data.
+ * Renders the order number, customer name, items, placed time,
+ * and refreshes the progress bar and waiting time display.
+ *
+ * @returns {void}
+ */
+function updateUI() {
+  if (!orderData) return; // stop if no order loaded yetr
+
+  const rawTime = orderData.orderTime || orderData.timePlaced;
+  if (!rawTime) return;
+
+  const orderTime = new Date(rawTime);
+  if (isNaN(orderTime.getTime())) return;
+
+  const formattedTime = orderTime.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  document.getElementById('orderNumber').innerText =
+    `Your Order #${orderData.id}`;
+
+  document.getElementById('customerName').innerText =
+    `Customer: ${orderData.customer?.name || "Guest"}`; // show customer name, or guest
+
+  const itemsCount = document.getElementById('itemsCount');
+  itemsCount.innerHTML = "";
+
+  const items = orderData.items || []; // get order items, or use empty array if null
+
+  if (items.length === 0) {
+    itemsCount.innerHTML = "<li>No items found</li>"; // fallback message
+  } else {
+    items.forEach(orderItem => {
+      const itemName = orderItem.item?.name || orderItem.name || "Unknown item";
+      const quantity = orderItem.quantity || 1;
+      itemsCount.innerHTML += `<li>${itemName} x ${quantity}</li>`;
+    });
+  }
+
+  const timePlacedEl = document.getElementById('timePlaced');
+  if (timePlacedEl) {
+    timePlacedEl.innerText = `Time Placed: ${formattedTime}`;
+  }
+
+  updateProgressLocked(mapStatus(orderData.status));
+  updateWaitingTimeUI();
+}
+
 /**
  * calculates waiting time since the order was placed
  *

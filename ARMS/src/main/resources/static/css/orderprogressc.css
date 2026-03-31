@@ -41,15 +41,16 @@ body {
     position: relative;
     display: flex;
     align-items: center;
+    align-items: flex-start;
     margin-top: 40px;
 }
 
 .progress-bar::before {
     content: "";
     position: absolute;
-    top: 25px;
-    left: 0;
-    width: 100%;
+    top: 20px;
+    left: 10%;
+    width: 80%;
     height: 4px;
     background-color: #ddd;
     z-index: 0;
@@ -57,8 +58,8 @@ body {
 
 .progress {
     position: absolute;
-    top: 25px;
-    left: 0;
+    top: 20px;
+    left: 10%;
     height: 4px;
     width: 0;
     background-color: green;
@@ -80,7 +81,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: auto;
+    margin: 0 auto;
     font-weight: bold;
     transition: background-color 0.3s, color 0.3s;
 }
@@ -203,3 +204,4 @@ body {
 }
 
 /* comment*//* comment*/
+}
