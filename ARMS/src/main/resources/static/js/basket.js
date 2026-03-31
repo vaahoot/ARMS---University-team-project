@@ -324,7 +324,7 @@ async function editItem(itemId, itemName){
     }
     console.log("ingredients shown!");
   } catch (err){
-    console.log("Failed to retrive ingredients: " + err);
+    console.log("Failed to retrive ingredients: ");// + err);
   }
 }
 
@@ -402,7 +402,7 @@ async function saveChanges(itemId, itemName,allOriginalItems){
     console.log("Edited item saved to basket!");
 
   } catch (err) {
-    console.error("Error saving edited item:", err);
+    console.error("Error saving edited item:");//, err);
   }
 }
 
@@ -444,7 +444,7 @@ async function addToCart(item){
   await renderBasketItems();
   updateBasketCount();
   updateTotalPrice();
-  console.log("Added item to basket ", item);
+  console.log("Added item to basket ");
 }
 
 /**
@@ -584,7 +584,7 @@ async function basketInit() {
       updateTotalPrice();
       setupBasketDropdown();
     } catch (err) {
-      console.error("Initialisation failed: ", err);
+      console.error("Initialisation failed: ");//, err);
     }
 }
 
