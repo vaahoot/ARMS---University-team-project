@@ -444,7 +444,7 @@ async function addToCart(item){
   await renderBasketItems();
   updateBasketCount();
   updateTotalPrice();
-  console.log("Added item to basket ", item);
+  console.log("Added item to basket ");
 }
 
 /**

@@ -178,7 +178,7 @@ function loadCheckout() {
   } else {
     checkoutBasketData = [];
   }
-  console.log(checkoutBasketData);  
+  //console.log(checkoutBasketData);  
 }
 
 /**
@@ -338,9 +338,9 @@ async function placeOrder(){
           const itemName = item.name;
           await addToOrderServer(orderId,itemName,item.id,item.quantity);
           }
-        console.log("Order created: ", order);
+        console.log("Order created");
         const redirectUrl = await generateCheckoutURL(orderId);
-        console.log(redirectUrl);
+        //console.log(redirectUrl);
         window.location.href = redirectUrl;
     
     } catch (err){
