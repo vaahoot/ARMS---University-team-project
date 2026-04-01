@@ -1,12 +1,25 @@
+/**
+ * @file Responsible for deleting the cancelled order and expire the cancelled session.
+ * @module cancel
+ */
+
+/**
+  * Function to delete and order.
+  * @param id {number} id of the order to be deleted.
+  */
 async function deleteOrder(id) {
   const res = await fetch(`/orders/${id}`, {
     method: "DELETE",
-    headers:{
+    headers: {
       'accept': 'application/hal+json'
     },
   });
 }
 
+/**
+  * Function to expire the session.
+  * @param sessionId {string} id of the session to be expired.
+  */
 async function expireSession(sessionId) {
   if (sessionId) {
     const response = await fetch(`/checkout/expire/${sessionId}`);
@@ -14,6 +27,9 @@ async function expireSession(sessionId) {
   }
 }
 
+/**
+  * Function to cancel the payment using deleteOrder and expireSession.
+  */
 async function cancelPayment() {
   const savedOrderString = localStorage.getItem("order");
   const order = JSON.parse(savedOrderString);
