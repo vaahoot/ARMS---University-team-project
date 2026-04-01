@@ -23,7 +23,7 @@
     border-bottom: 2px solid #ecf0f1;
 }
 
-.sync-btn, .reset-btn {
+.sync-btn, .undo-btn, .reset-btn {
     flex: 1;
     padding: 12px 24px;
     border: none;
@@ -146,4 +146,15 @@
 .refresh-toast.show {
   opacity: 1;
   transform: translateY(0);
+}
+
+.undo-btn {
+    background: #f4f4f4;
+    color: #555;
+    border: 1px solid #ccc;
+}
+
+.undo-btn:hover {
+    background: #ddd;
+    color: #222;
 }

@@ -80,9 +80,9 @@ document.addEventListener("DOMContentLoaded", async function() {
     if (item) item.available = status;
   };
   
-  function showRefreshToast() {
+  function showRefreshToast(message) {
     const toast = document.getElementById("refreshToast");
-    toast.textContent = "Refreshed, click Sync changes to Customers to confirm";
+    toast.textContent = message;
     toast.classList.add("show");
 
     setTimeout(() => {
@@ -99,10 +99,10 @@ document.addEventListener("DOMContentLoaded", async function() {
       });
     }
     alert("Menu synced!");
-    loadWaiterMenu();
+    await loadWaiterMenu();
   }
   
-  function resetChanges() {
+  function undoChanges() {
     menuItemsCache = originalMenuItems.map(item => ({ ...item }));
 
     const checkboxes = document.querySelectorAll('input[type="checkbox"][data-id]');
@@ -115,14 +115,28 @@ document.addEventListener("DOMContentLoaded", async function() {
       }
     });
 
-    showRefreshToast();
+    showRefreshToast("Changes undone, click Sync changes to Customers to confirm");
+  }
+  
+  function resetAllAvailable() {
+    menuItemsCache.forEach(item => {
+      item.available = true;
+    });
+
+    const checkboxes = document.querySelectorAll('input[type="checkbox"][data-id]');
+    checkboxes.forEach(checkbox => {
+      checkbox.checked = true;
+    });
+
+    showRefreshToast("All items reset to available, click Sync changes to Customers to confirm");
   }
 
   document.getElementById("syncBtn").addEventListener("click", syncChanges);
-  document.getElementById("resetBtn").addEventListener("click", resetChanges);
+  document.getElementById("undoBtn").addEventListener("click", undoChanges);
+  document.getElementById("resetBtn").addEventListener("click", resetAllAvailable);
 
   // ── Init ───────────────────────────────────────────────────────────────────
 
   await loadWaiterMenu();
-  checkWaiterPermissions();
+  await checkWaiterPermissions();
 });
