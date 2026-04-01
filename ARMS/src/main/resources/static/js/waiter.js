@@ -26,6 +26,7 @@ async function checkWaiterPermissions() {
 document.addEventListener("DOMContentLoaded", async function() {
   const ENDPOINT = "/menuItems";
   let menuItemsCache = [];
+  let originalMenuItems = [];
 
   // ── Menu availability ──────────────────────────────────────────────────────
 
@@ -33,7 +34,8 @@ document.addEventListener("DOMContentLoaded", async function() {
     const response = await fetch(ENDPOINT);
     const data = await response.json();
     const menuItems = data._embedded.menuItems;
-    menuItemsCache = menuItems;
+    menuItemsCache = menuItems.map(item => ({ ...item }));
+    originalMenuItems = menuItems.map(item => ({ ...item }));
 
     const starter = document.getElementById('starters-container');
     const main = document.getElementById('mains-container');
@@ -53,6 +55,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             <p>${item.calories} Cal | Prep: ${item.prepTime}m</p>
             <label>
               <input type="checkbox"
+                data-id="${item.id}"
                 ${item.available ? "checked" : ""}
                 onchange="handleToggle(${item.id}, this.checked)">
               Available
@@ -76,6 +79,16 @@ document.addEventListener("DOMContentLoaded", async function() {
     const item = menuItemsCache.find(i => i.id === id);
     if (item) item.available = status;
   };
+  
+  function showRefreshToast() {
+    const toast = document.getElementById("refreshToast");
+    toast.textContent = "Refreshed, click Sync changes to Customers to confirm";
+    toast.classList.add("show");
+
+    setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3000);
+  }
 
   async function syncChanges() {
     for (let item of menuItemsCache) {
@@ -88,8 +101,25 @@ document.addEventListener("DOMContentLoaded", async function() {
     alert("Menu synced!");
     loadWaiterMenu();
   }
+  
+  function resetChanges() {
+    menuItemsCache = originalMenuItems.map(item => ({ ...item }));
+
+    const checkboxes = document.querySelectorAll('input[type="checkbox"][data-id]');
+    checkboxes.forEach(checkbox => {
+      const id = Number(checkbox.dataset.id);
+      const originalItem = originalMenuItems.find(item => item.id === id);
+
+      if (originalItem) {
+        checkbox.checked = originalItem.available;
+      }
+    });
+
+    showRefreshToast();
+  }
 
   document.getElementById("syncBtn").addEventListener("click", syncChanges);
+  document.getElementById("resetBtn").addEventListener("click", resetChanges);
 
   // ── Init ───────────────────────────────────────────────────────────────────
 
