@@ -1,4 +1,9 @@
-/** interval for verifying order with backend  */
+/**
+ * @fileOverview Handles the order progress page, including updating the progress bar and waiting time display.
+ * @module orderprogressc
+ */
+
+/** @constant {number} VERIFY_MS Interval in milliseconds between refreshing the data from the backend. */
 const VERIFY_MS = 30000;
 
 let orderData = null;

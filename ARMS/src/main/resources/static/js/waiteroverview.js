@@ -1,8 +1,30 @@
+/**
+ * @file Responsible for showing tables, orders on those tables, updating order statuses, checking if tables are
+ * paid for, and if there are pending alerts for those tables.
+ * @module waiteroverview
+ */
+
+/** @constant {string} ENDPOINT Endpoint used to fetch tables. */
 const ENDPOINT = "/restaurantTables";
 const savedUserString = localStorage.getItem("current_user");
 const currentUser = savedUserString ? JSON.parse(savedUserString) : null;
 let pendingStatusOrderId = null;
 
+// close on backdrop click
+document.getElementById("statusModal").addEventListener("click", function(e) {
+  if (e.target === this) closeStatusModal();
+});
+
+/**
+ * Opens the order status override modal, pre-selecting the current status.
+ * On confirmation, PUTs the new status to the appropriate endpoint:
+ * - DELIVERED: calls `/order/{id}/deliver` with no body.
+ * - Any other status: calls `/order/{id}/status` with `{ status }` as the body.
+ * Stores the order ID in `pendingStatusOrderId` for use by the confirm handler.
+ * @param {number} orderId The ID of the order whose status is being changed.
+ * @param {string} currentStatus The order's current status, used to pre-fill the select.
+ * @returns {void}
+ */
 function openStatusModal(orderId, currentStatus) {
   pendingStatusOrderId = orderId;
   document.getElementById("statusSelect").value = currentStatus;
@@ -33,16 +55,24 @@ function openStatusModal(orderId, currentStatus) {
   };
 }
 
+/**
+ * Closes the status override modal and clears `pendingStatusOrderId`.
+ * @returns {void}
+ */
 function closeStatusModal() {
   document.getElementById("statusModal").classList.remove("active");
   pendingStatusOrderId = null;
 }
 
-// close on backdrop click
-document.getElementById("statusModal").addEventListener("click", function(e) {
-  if (e.target === this) closeStatusModal();
-});
 
+/**
+ * Extracts the table number from a table object using a fallback chain:
+ * 1. `table.tableNumber` field.
+ * 2. `table.id` field.
+ * 3. Trailing numeric segment of `table._links.self.href` (e.g. `.../restaurantTables/3` → `"3"`).
+ * @param {Object} table A table resource object, possibly in HAL format.
+ * @returns {string|number} The table number, or `"?"` if it cannot be determined.
+ */
 function getTableNumber(table) {
   if (table.tableNumber != null) return table.tableNumber;
   if (table.id != null) return table.id;
@@ -52,6 +82,14 @@ function getTableNumber(table) {
   return match ? match[1] : "?";
 }
 
+/**
+ * Determines whether the current user is assigned to a given table.
+ * Managers and admins always return true (they see all tables).
+ * For waiters, follows `_links.waiter.href`, parses the waiter ID from the
+ * HAL self-link, and compares it against `currentUser.id`.
+ * @param {Object} table A table resource object in HAL format.
+ * @returns {Promise<boolean>} True if the table belongs to this user, false otherwise.
+ */
 async function isAssignedToCurrentWaiter(table) {
   if (!currentUser || currentUser.permissions === "MANAGER" || currentUser.permissions === "ADMIN") {
     return true;
@@ -77,6 +115,14 @@ async function isAssignedToCurrentWaiter(table) {
   }
 }
 
+/**
+ * Determines the overall payment status of a table based on its active orders.
+ * @param {string|number} tableId The ID of the table to check.
+ * @returns {Promise<{label: string, cls: string}>} An object with a display label and a CSS class:
+ *   - `{ label: "No Orders", cls: "no-orders" }` — no non-cancelled orders exist.
+ *   - `{ label: "All Orders Paid", cls: "available" }` — every active order is paid.
+ *   - `{ label: "Payment Pending", cls: "needs-attention" }` — at least one unpaid order exists.
+ */
 async function getPaymentStatus(tableId) {
   const response = await fetch(`/order/table/${tableId}`);
   const orders = await response.json();
@@ -91,6 +137,16 @@ async function getPaymentStatus(tableId) {
   return { label: "Payment Pending", cls: "needs-attention" };
 }
 
+/**
+ * Builds and returns the order dropdown DOM element for a given table.
+ * Fetches all orders for the table, then filters out:
+ * - Cancelled orders.
+ * - Orders that are paid, delivered, and were delivered 10+ minutes ago.
+ * For each remaining order, fetches its items and total price in parallel.
+ * Renders time info as either the delivery time (if delivered) or minutes since placement.
+ * @param {string|number} tableId The ID of the table to build the dropdown for.
+ * @returns {Promise<HTMLElement>} A `div.order-dropdown` element containing order blocks, or a no-orders message.
+ */
 async function buildOrderDropdown(tableId) {
   const response = await fetch(`/order/table/${tableId}`);
   const orders = await response.json();
@@ -189,6 +245,11 @@ async function buildOrderDropdown(tableId) {
   return dropdown;
 }
 
+/**
+ * Fetches pending alerts for a given table.
+ * @param {string|number} tableId The ID of the table to fetch alerts for.
+ * @returns {Promise<Object[]>} Array of alert objects, or an empty array on failure.
+ */
 async function getTableAlerts(tableId) {
   try {
     const response = await fetch(`/alert/table/${tableId}`);
@@ -199,6 +260,14 @@ async function getTableAlerts(tableId) {
   }
 }
 
+/**
+ * Builds and returns the full table card DOM element for a given table.
+ * Fetches payment status, alerts, and active orders in parallel.
+ * The card shows the table number, active order count, alert status, payment badge,
+ * and a "View Details" button that toggles the order dropdown.
+ * @param {Object} table A table resource object in HAL format.
+ * @returns {Promise<HTMLElement>} A fully constructed `div.table-card` DOM element.
+ */
 async function renderTable(table) {
   const tableNum = getTableNumber(table);
   const [status, alerts, orders] = await Promise.all([
@@ -257,6 +326,13 @@ async function renderTable(table) {
   return card;
 }
 
+/**
+ * Toggles the order dropdown open or closed for a table card.
+ * Updates the button label between "View Details" and "Hide Details".
+ * @param {string|number} tableId The ID of the table (used to identify the card).
+ * @param {HTMLButtonElement} btn The button element that was clicked.
+ * @returns {void}
+ */
 function handleTableAction(tableId, btn) {
   const card = btn.closest(".table-card");
   let dropdown = card.querySelector(".order-dropdown");
@@ -271,6 +347,18 @@ function handleTableAction(tableId, btn) {
   btn.textContent = "Hide Details";
 }
 
+/**
+ * Fetches all restaurant tables and renders cards for those assigned to the current user.
+ * Accepts HAL `_embedded.restaurantTables`, plain arrays, or `{ tables: [...] }` shaped responses.
+ *
+ * First load: clears the grid and appends all cards fresh.
+ * Subsequent loads: snapshots which tables currently have their dropdown open,
+ * rebuilds all cards, re-opens any that were previously open, replaces existing
+ * DOM nodes in place, and removes any extras if the table count decreased.
+ *
+ * Runs on page load and repeats every 15 seconds via `setInterval`.
+ * @returns {Promise<void>}
+ */
 async function loadTables() {
   const grid = document.getElementById("tablesGrid");
 
@@ -341,5 +429,8 @@ async function loadTables() {
       </div>`;
   }
 }
+
+/** Inital call of loadTables() */
 loadTables();
+/** Repeated call of loadTables() every 15 seconds to keep the data up to date */
 setInterval(loadTables, 15000);

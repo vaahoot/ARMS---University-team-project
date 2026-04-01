@@ -1,7 +1,15 @@
+/**
+ * @fileoverview This script handles the logic for displaying and managing pending orders.
+ * @module kconfirmorder
+ */
+
+/** @constant {number} TIMER_REFRESH_MS - Time in milliseconds between polling for new orders. */
 const TIMER_REFRESH_MS = 30000;
 
-
-/** @type {Array<Object>} In-memory cache of the last fetched pending orders. */
+/**
+ * In-memory cache of the last fetched pending orders.
+ * @type {Array<Object>}
+ */
 let ordersCache = [];
 
 document.addEventListener('DOMContentLoaded', async () => {

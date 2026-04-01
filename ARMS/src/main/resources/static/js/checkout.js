@@ -1,4 +1,9 @@
 /**
+ * @fileoverview Handles the checkout page functionality.
+ * @module checkout
+ */
+
+/**
  * Array of basket items loaded from localStorage for the checkout page.
  * @type {Array<Object>}
  */

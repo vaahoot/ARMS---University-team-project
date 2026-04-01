@@ -1,18 +1,29 @@
+/**
+ * @file Responsible for showing alerts, resolving alerts, viewing details of alerts, and correctly updating the
+ * order that an alert might be linked to.
+ * @module waiteralert
+ */
+
+
 const container = document.getElementById("alerts");
-//const sound = document.getElementById("ding");
+/** @constant {string} ENDPOINT Endpoint to fetch all alerts from */
 const ENDPOINT = "/alerts";
 
 let alertCache = [];
 let openDetails = new Set();
 let showResolved = false;
-let pendingConfirm = new Set(); // track alert indices awaiting confirmation
+let pendingConfirm = new Set();
 let resolvedNeedsRender = false;
 let isAnimating = false;
 let currentUser = null;
 let currentEditOrderId = null;
 let currentEditAlertId = null;
 
-// format waiting time
+/**
+ * Function to get the wait time of the alert formatted in mm:ss.
+ * @param time ISO timestamp of when the alert was created.
+ * @returns {string} String version of the time in mm:ss (padded with 0 where necessary).
+ */
 function getWaitTime(time) {
   const seconds = Math.floor((Date.now() - new Date(time)) / 1000);
   const mins = Math.floor(seconds / 60);
@@ -20,18 +31,37 @@ function getWaitTime(time) {
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
 
+/**
+ * Function to get how many minutes ago an alert was resolved.
+ * @param time ISO timestamp to measure from.
+ * @returns {string} String of the minutes and "m ago" appended.
+ */
 function getMinutesAgo(time) {
   const mins = Math.floor((Date.now() - new Date(time)) / 60000);
   return `${mins}m ago`;
 }
 
+/**
+ * Function to calculate how many minutes are remaining before an alert is deleted.
+ * @param resolveTime ISO timestamp of when the alert was resolved.
+ * @returns {string} String of the (current time - resolve time) minutes.
+ */
 function getMinutesUntilDelete(resolveTime) {
   const minsPassed = Math.floor((Date.now() - new Date(resolveTime)) / 60000);
   const remaining = Math.max(0, 15 - minsPassed);
   return `${remaining}m`;
 }
 
-// extract table id from link
+/**
+ * Resolves the table ID for an alert by following its HAL self-link.
+ * Fetches the table resource from `_links.table.href` and extracts the
+ * numeric ID from the resulting `_links.self.href`.
+ * @param {Object} alert An alert object containing HAL `_links`.
+ * @param {Object} alert._links HAL links object.
+ * @param {Object} [alert._links.table] Link to the associated table resource.
+ * @param {string} [alert._links.table.href] URL of the table resource.
+ * @returns {Promise<string>} The table's numeric ID as a string, or "Unknown" on failure.
+ */
 async function getTableId(alert) {
   try {
     if (alert._links?.table?.href) {
@@ -50,6 +80,17 @@ async function getTableId(alert) {
   return "Unknown";
 }
 
+/**
+ * Fetches the waiter associated with an alert, if one is assigned.
+ * Only runs if both `_links.waiter.href` and `additionalWaiterId` are present.
+ * Parses the waiter's numeric ID from the HAL self-link and merges it into the returned object.
+ * @param {Object} alert An alert object containing HAL `_links`.
+ * @param {Object} alert._links HAL links object.
+ * @param {Object} [alert._links.waiter] Link to the assigned waiter resource.
+ * @param {string} [alert._links.waiter.href] URL of the waiter resource.
+ * @param {number|null} [alert.additionalWaiterId] ID of the additionally assigned waiter.
+ * @returns {Promise<Object|null>} The waiter object with `id` merged in, or null if not applicable or on failure.
+ */
 async function getWaiter(alert) {
   try {
     if (alert._links?.waiter?.href && alert.additionalWaiterId != null) {
@@ -65,8 +106,16 @@ async function getWaiter(alert) {
   return null;
 }
 
-// mark alert as resolved in database
-// now, after 5 minutes of the alert being marked as resolved, the alert will be deleted from the database to stop the alerts from clogging the database.
+/**
+ * Marks an alert as resolved by POSTing to its resolve endpoint.
+ * After a successful response, reloads the alerts list after a short delay.
+ * The backend will automatically delete the alert 15 minutes after resolution.
+ * @param {Object} alert The alert object to resolve.
+ * @param {Object} alert._links HAL links object.
+ * @param {Object} alert._links.self Self-link of the alert.
+ * @param {string} alert._links.self.href URL used to extract the alert's ID.
+ * @returns {Promise<void>}
+ */
 async function markResolved(alert) {
   try {
 
@@ -89,7 +138,13 @@ async function markResolved(alert) {
   }
 }
 
-// mark the order as delivered, then resolve the alert
+/**
+ * Marks an order as delivered, then resolves its associated alert.
+ * The alert is resolved regardless of whether the delivery request succeeds.
+ * @param {Object} alert The alert object associated with the delivered order.
+ * @param {number} alert.orderId The ID of the order to mark as delivered.
+ * @returns {Promise<void>}
+ */
 async function markDelivered(alert) {
   try {
     const orderId = alert.orderId;
@@ -104,11 +159,19 @@ async function markDelivered(alert) {
     console.error("Error marking order as delivered", e);
   }
 
-  // always resolve the alert regardless of deliver outcome
+  // try resolving the alert anyway
   await markResolved(alert);
 }
 
-// confirm with the user before marking as delivered (ORDER_READY alerts)
+/**
+ * Two-click confirmation handler for marking an order as delivered.
+ * On the first click, the button turns red and prompts for confirmation.
+ * On the second click within 5 seconds, calls {@link markDelivered}.
+ * If no second click occurs, the confirmation state resets automatically.
+ * @param {HTMLButtonElement} button The button element that was clicked.
+ * @param {string} alertId The string ID of the alert being acted upon.
+ * @returns {void}
+ */
 function confirmDeliver(button, alertId) {
   const key = "deliver-" + alertId;
 
@@ -119,19 +182,30 @@ function confirmDeliver(button, alertId) {
     return;
   }
 
+  // first click = ask for confirmation
   pendingConfirm.add(key);
+
   button.dataset.confirm = "true";
   button.innerText = "Confirm Delivered";
   button.style.backgroundColor = "red";
   loadAlerts();
 
+  // auto reset after 5 seconds
   setTimeout(() => {
     pendingConfirm.delete(key);
     loadAlerts();
   }, 5000);
 }
 
-// confirm with the user if they did want to delete the alert.
+/**
+ * Two-click confirmation handler for marking an alert as resolved.
+ * On the first click, the button turns red and prompts for confirmation.
+ * On the second click within 5 seconds, calls {@link markResolved}.
+ * If no second click occurs, the confirmation state resets automatically.
+ * @param {HTMLButtonElement} button The button element that was clicked.
+ * @param {string} alertId The string ID of the alert to resolve.
+ * @returns {void}
+ */
 function confirmResolve(button, alertId) {
   if (pendingConfirm.has(alertId)) {
     pendingConfirm.delete(alertId);
@@ -155,6 +229,12 @@ function confirmResolve(button, alertId) {
   }, 5000);
 }
 
+/**
+ * Reopens a previously resolved alert by POSTing to its reopen endpoint.
+ * Reloads the alerts list on success.
+ * @param {number} index Index of the alert in {@link alertCache} to reopen.
+ * @returns {Promise<void>}
+ */
 async function reopenAlert(index) {
   const alert = alertCache[index];
 
@@ -174,6 +254,15 @@ async function reopenAlert(index) {
   }
 }
 
+/**
+ * Two-click confirmation handler for reopening a resolved alert.
+ * On the first click, sets `resolvedNeedsRender` and prompts for confirmation.
+ * On the second click within 5 seconds, calls {@link reopenAlert}.
+ * If no second click occurs, the confirmation state resets automatically.
+ * @param {HTMLButtonElement} button The button element that was clicked.
+ * @param {number} index Index of the alert in {@link alertCache}.
+ * @returns {void}
+ */
 function confirmReopen(button, index) {
   const alertId = alertCache[index]._links.self.href.split("/").pop();
   const key = "reopen-" + alertId;
@@ -184,10 +273,13 @@ function confirmReopen(button, index) {
     return;
   }
 
+  // first click = ask for confirmation
   pendingConfirm.add(key);
+
   resolvedNeedsRender = true;
   loadAlerts();
 
+  // auto reset after 5 seconds
   setTimeout(() => {
     pendingConfirm.delete(key);
     resolvedNeedsRender = true;
@@ -195,6 +287,12 @@ function confirmReopen(button, index) {
   }, 5000);
 }
 
+/**
+ * Opens the assign-waiter modal populated with currently working waiters.
+ * Excludes the currently logged-in user from the list.
+ * @param {string} alertId The ID of the alert to assign a waiter to.
+ * @returns {Promise<void>}
+ */
 async function openAssignWaiter(alertId) {
   let waiters = [];
   try {
@@ -216,6 +314,14 @@ async function openAssignWaiter(alertId) {
   modal.style.display = "block";
 }
 
+/**
+ * Submits the waiter assignment from the assign-waiter modal.
+ * Handles two flows depending on `modal.dataset.mode`:
+ * - "callWaiter": sends a waiter assistance alert for a table via `/alert/{tableId}/waiterAssistance/{waiterId}`.
+ * - Default: assigns a waiter to an existing alert via `/alert/{alertId}/assignWaiter/{waiterId}`.
+ * Reloads alerts on success in the default flow.
+ * @returns {Promise<void>}
+ */
 async function submitAssignWaiter() {
   const modal = document.getElementById("assignWaiterModal");
   const select = document.getElementById("assignWaiterSelect");
@@ -253,6 +359,15 @@ async function submitAssignWaiter() {
   }
 }
 
+/**
+ * Filters an alerts array to only include alerts relevant to a given waiter.
+ * - EMERGENCY alerts are always included for all users.
+ * - WAITER_ASSISTANCE alerts are only included if `additionalWaiterId` matches the user.
+ * - All other alert types are included if either `waiterId` or `additionalWaiterId` matches.
+ * @param {Object[]} alerts The full array of alert objects.
+ * @param {number} userId The ID of the current waiter to filter for.
+ * @returns {Object[]} Filtered array of alerts visible to this waiter.
+ */
 function removeOtherAlerts(alerts, userId) {
   return alerts.filter(alert => {
     if (alert.type === "EMERGENCY") return true;
@@ -263,6 +378,9 @@ function removeOtherAlerts(alerts, userId) {
   });
 }
 
+/**
+ * Function to toggle the visibility of the resolved alerts column.
+ */
 function toggleResolved() {
   if (isAnimating) return;
 
@@ -284,6 +402,12 @@ function toggleResolved() {
   }
 }
 
+/**
+ * Toggles the details panel open/closed for a given alert box.
+ * Tracks open state in the {@link openDetails} Set by alert ID,
+ * so state can be preserved across re-renders.
+ * @param {HTMLButtonElement} btn The "Details" button inside an alert box.
+ */
 function toggleDetails(btn) {
   const box = btn.closest(".alertBox");
   const panel = box.querySelector(".details-panel");
@@ -298,6 +422,14 @@ function toggleDetails(btn) {
   }
 }
 
+/**
+ * Renders resolved alerts into the resolved list container using a DOM-diffing approach.
+ * Creates new alert boxes only for alerts not already in the DOM,
+ * removes boxes for alerts no longer in the resolved list,
+ * and updates the reopen button state in place.
+ * Re-sorts DOM nodes to match the current {@link alertCache} order.
+ * @returns {Promise<void>}
+ */
 async function renderResolvedAlerts() {
   const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
   const inner = container.querySelector(".resolved-list-inner");
@@ -397,6 +529,12 @@ async function renderResolvedAlerts() {
   });
 }
 
+/**
+ * Fetches and formats the item list for an order associated with an alert.
+ * @param {Object} alert The alert whose order items should be fetched.
+ * @param {number} alert.orderId The ID of the order to fetch items for.
+ * @returns {Promise<string|undefined>} An HTML string of items formatted as "Name x Quantity" separated by `<br>`, or undefined on failure.
+ */
 async function getItems(alert){
   const res = await fetch(`/order/${alert.orderId}/items`, {
       method: "GET",
@@ -413,6 +551,22 @@ async function getItems(alert){
 
 }
 
+/**
+ * Fetches all alerts from the server, enriches them with table IDs and waiter data,
+ * filters them by the current user's role, and triggers a re-render.
+ *
+ * Sorting behaviour:
+ * - Unresolved alerts: oldest first (by `time`).
+ * - Resolved alerts: newest first (by `resolveTime`).
+ *
+ * Role behaviour:
+ * - WAITER: filtered to only their own alerts via {@link removeOtherAlerts}.
+ * - MANAGER/ADMIN: all alerts shown.
+ * - Any other role: redirected to index.html.
+ *
+ * Redirects to index.html if no user is found in localStorage.
+ * @returns {Promise<void>}
+ */
 async function loadAlerts() {
   const response = await fetch(ENDPOINT);
   const data = await response.json();
@@ -458,6 +612,13 @@ async function loadAlerts() {
   render();
 }
 
+/**
+ * Maps an alert's type enum to a human-readable description string.
+ * @param {Object} alert The alert object.
+ * @param {"EMERGENCY"|"ORDER"|"CALL_WAITER"|"WAITER_ASSISTANCE"|"ORDER_READY"|string} alert.type The alert type.
+ * @returns {string} A display string such as "Emergency" or "New order placed".
+ *   Falls back to the raw `alert.type` value if unrecognised.
+ */
 function typeDetails(alert) {
   const aEmergency = "Emergency";
   const aOrder = "New order placed";
@@ -488,6 +649,14 @@ function typeDetails(alert) {
   return currentType;
 }
 
+/**
+ * Applies an alert-type-specific CSS class to an alert box element.
+ * Used to colour-code alert cards by their type.
+ * @param {HTMLElement} box The alert box DOM element to apply the class to.
+ * @param {Object} alert The alert object.
+ * @param {"EMERGENCY"|"ORDER"|"CALL_WAITER"|"WAITER_ASSISTANCE"|"ORDER_READY"|string} alert.type The alert type.
+ * @returns {void}
+ */
 function cssType(box, alert) {
   switch (alert.type) {
     case "EMERGENCY":
@@ -508,6 +677,11 @@ function cssType(box, alert) {
   }
 }
 
+/**
+ * Function to get the string version of the creation time of an alert.
+ * @param alert Alert object to get the time of.
+ * @returns {string} The formatted time string.
+ */
 function timeDetails(alert) {
   const time = new Date(alert.time);
   return time.toLocaleTimeString('en-GB', {
@@ -517,6 +691,11 @@ function timeDetails(alert) {
   })
 }
 
+/**
+ * Function to get the string version of the resolve time of an alert.
+ * @param alert Alert object to get the time of.
+ * @returns {string} The formatted time string.
+ */
 function resolveTimeString(alert) {
   const time = new Date(alert.resolveTime);
   return time.toLocaleTimeString('en-GB', {
@@ -526,7 +705,16 @@ function resolveTimeString(alert) {
   })
 }
 
-//renders the alerts
+/**
+ * Main render function for the active alerts list.
+ * Uses a DOM-diffing approach — creates alert boxes for new alerts,
+ * updates existing ones in place (button states, waiter assignment lines),
+ * and removes boxes for alerts no longer in the cache.
+ * Re-sorts DOM nodes to match the current {@link alertCache} order.
+ * Also manages the resolved alerts section wrapper and tab label,
+ * and triggers {@link renderResolvedAlerts} when `resolvedNeedsRender` is true.
+ * @returns {void}
+ */
 async function render() {
   const activeAlerts = alertCache.filter(a => a.status !== "RESOLVED");
   const resolvedAlerts = alertCache.filter(a => a.status === "RESOLVED");
@@ -733,30 +921,12 @@ async function render() {
   }
 }
 
-function toggleMoreOptions(btn, event) {
-  event.stopPropagation();
-  const dropdown = btn.nextElementSibling;
-  const isHidden = dropdown.classList.contains("hidden");
-
-  // close all other open dropdowns first
-  document.querySelectorAll(".more-options-dropdown").forEach(d => d.classList.add("hidden"));
-  console.log("hidden more options");
-
-  if (isHidden) {
-    dropdown.classList.remove("hidden");
-
-    // close when clicking outside — use setTimeout to avoid immediate trigger
-    setTimeout(() => {
-      document.addEventListener("click", function closeDropdown(e) {
-        if (!btn.parentElement.contains(e.target)) {
-          dropdown.classList.add("hidden");
-          document.removeEventListener("click", closeDropdown);
-        }
-      });
-    }, 0);
-  }
-}
-
+/**
+ * Confirms the current order by setting its status to "SENT",
+ * then resolves its associated alert and reloads the alerts list.
+ * Uses `currentEditOrderId` and `currentEditAlertId` from module-level state.
+ * @returns {Promise<void>}
+ */
 async function confirmOrderFromModal() {
   const orderId = currentEditOrderId;
   try {
@@ -781,12 +951,25 @@ async function confirmOrderFromModal() {
   }
 }
 
+/**
+ * Cancels the current order by delegating to {@link cancelOrder}
+ * using `currentEditOrderId` and `currentEditAlertId` from module-level state.
+ * @returns {Promise<void>}
+ */
 async function cancelOrderFromModal() {
   const orderId = currentEditOrderId;
   const alertId = currentEditAlertId;
   cancelOrder(alertId, orderId);
 }
 
+/**
+ * Opens the order modal in view-only mode, displaying the items for the given order.
+ * Sets the modal footer buttons to "Edit Order" (calls {@link editOrder}) and "Close".
+ * Updates module-level `currentEditOrderId` and `currentEditAlertId`.
+ * @param {string} alertId The ID of the alert associated with this order.
+ * @param {number} orderId The ID of the order to view.
+ * @returns {Promise<void>}
+ */
 async function viewOrder(alertId, orderId) {
   currentEditOrderId = orderId;
   currentEditAlertId = alertId;
@@ -829,6 +1012,14 @@ async function viewOrder(alertId, orderId) {
   document.getElementById("cancel-order-modal-btn").style.display = "inline-block";
 }
 
+/**
+ * Opens the order modal in edit mode, rendering items with remove buttons.
+ * Sets the modal footer buttons to "Save Changes" (calls {@link saveOrderChanges}) and "Back" (returns to view mode).
+ * Updates module-level `currentEditOrderId` and `currentEditAlertId`.
+ * @param {string} alertId The ID of the alert associated with this order.
+ * @param {number} orderId The ID of the order to edit.
+ * @returns {Promise<void>}
+ */
 async function editOrder(alertId, orderId) {
   currentEditOrderId = orderId;
   currentEditAlertId = alertId;
@@ -872,18 +1063,38 @@ async function editOrder(alertId, orderId) {
   document.getElementById("cancel-order-modal-btn").style.display = "none";
 }
 
+/**
+ * Toggles the "marked for removal" state on an order item row.
+ * Adds/removes the `marked` class on the row and `ticked` class on the button.
+ * @param {HTMLButtonElement} btn The remove button inside an order item row.
+ * @returns {void}
+ */
 function toggleRemoveItem(btn) {
   const row = btn.closest(".edit-order-item");
   row.classList.toggle("marked");
   btn.classList.toggle("ticked");
 }
 
+/**
+ * Closes the order edit/view modal and clears the current order and alert ID state.
+ * @returns {void}
+ */
 function closeEditOrder() {
   document.getElementById("edit-order-outer").classList.add("hidden");
   currentEditOrderId = null;
   currentEditAlertId = null;
 }
 
+/**
+ * Saves changes to the current order by removing all items marked for removal.
+ * For each marked item:
+ * 1. Fetches the order's Stripe `sessionId` from `/orders/{orderId}`.
+ * 2. Sends a refund request to `/checkout/refund` for all marked items.
+ * 3. If the refund succeeds, resolves the associated alert and resets the order status to "PREPARING".
+ * 4. Removes each item via `/order/{orderId}/removeItem/{itemId}/...`.
+ * Disables the save button during execution to prevent double-submission.
+ * @returns {Promise<void>}
+ */
 async function saveOrderChanges() {
   const buttonAvailability = document.querySelector(".save-order-btn");
   buttonAvailability.style.pointerEvents = "none";
@@ -967,6 +1178,16 @@ async function saveOrderChanges() {
   }
 }
 
+/**
+ * Cancels an entire order after user confirmation.
+ * 1. Fetches the order's Stripe `sessionId`.
+ * 2. Sends a full refund request to `/checkout/refund`.
+ * 3. If successful, resolves the alert, deletes it, and closes the modal.
+ * Disables the cancel button during execution to prevent double-submission.
+ * @param {string} alertId The ID of the alert associated with the order.
+ * @param {number} orderId The ID of the order to cancel.
+ * @returns {Promise<void>}
+ */
 async function cancelOrder(alertId, orderId) {
   if (!confirm("Are you sure you want to cancel this order?")){
      return;}
@@ -1023,6 +1244,10 @@ async function cancelOrder(alertId, orderId) {
   }
 }
 
+/**
+ * Interval to continuously update the time elapsed, resolved, deletes in fields in each of the alerts.
+ * Once every 1000ms, or 1 second.
+ */
 setInterval(() => {
 
   document.querySelectorAll(".alertBox").forEach((box, i) => {
@@ -1053,5 +1278,8 @@ setInterval(() => {
 
 }, 1000);
 
+/** Initial loadAlerts() call */
 loadAlerts();
+
+/** Interval to continuously call loadAlerts() */
 setInterval(loadAlerts,5000);

@@ -1,18 +1,25 @@
+/**
+ * @fileoverview Manages the basket UI and functionality.
+ * @module basket
+ */
+
 document.addEventListener('DOMContentLoaded', () => {
 
 });
-/*
-* Data contained in basket from localStorage.
+/**
+ * Data contained in basket from localStorage.
  * @type {Array<Object>}
-*/
+ */
 let basketData = [];
 
 /**
- * @type {Object.<string, HTMLElement>} Map of basket icon element.
+ * Map of basket icon element.
+ * @type {Object.<string, HTMLElement>}
  */
 let basketIcon;
 /**
- * @type {Object.<string, HTMLElement>} Map of dropdown element.
+ * Map of dropdown element.
+ * @type {Object.<string, HTMLElement>}
  **/
 let dropdown;
 
