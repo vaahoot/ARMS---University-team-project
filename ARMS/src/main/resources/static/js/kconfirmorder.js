@@ -5,7 +5,7 @@ const TIMER_REFRESH_MS = 30000;
 let ordersCache = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
-  injectClearButton();
+  //injectClearButton();
   await loadOrders();
   setInterval(loadOrders, 30000);
   checkPermissions();
@@ -147,6 +147,7 @@ function buildOrderCard(order) {
     <div class="order-buttons" id="buttons-${order.id}">
       <button class="confirm-btn" onclick="confirmOrder(${order.id})">Confirm Order</button>
       <button class="unavailable-btn" onclick="markUnavailable(${order.id})">Item(s) Unavailable</button>
+      <button class="ready-btn" onclick="readyOrder(${order.id}, ${tableId})">Mark as Ready & Notify Waiters</button>
     </div>
   `;
 
