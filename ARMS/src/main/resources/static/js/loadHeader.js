@@ -1,6 +1,17 @@
+/**
+ * @file Resposible for loading the header and all buttons on the header/dropdown depending on permissions.
+ * @module loadHeader
+ */
+
+
+/** @constant {string} currentPage the name of the current page */
 const currentPage = window.location.pathname.split('/').pop();
+/** @constant {number} minWidthForButtons minimum width of the browser window to show buttons instead of the dropdown */
 const minWidthForButtons = 700;
 
+/**
+ * Function to check permissions of the current user.
+ */
 function checkAuthStatus() {
   // Get the browser window width.
   const screenWidth = document.body.offsetWidth;
@@ -170,6 +181,9 @@ function checkAuthStatus() {
 }
 
 
+/**
+ * Function to remove incomlete orders.
+ */
 async function removeRedundancies() {
   if (window.location.host != "success.html") {
     const savedUserString = localStorage.getItem("current_user");
@@ -318,6 +332,9 @@ async function handleRegistration(name, email, password, permissions) {
   }
 }
 
+/**
+  * Initialise the login and register modals.
+  */
 async function initializeHeaderModals() {
   const savedUserString = localStorage.getItem("current_user");
   let user;
@@ -606,6 +623,9 @@ async function initializeHeaderModals() {
   });
 }
 
+/**
+  * Function to check if the user has any alerts, if they do, render a dot on the alert bell.
+  */
 async function checkAlertDot() {
   const savedUserString = localStorage.getItem("current_user");
   if (!savedUserString) return;
@@ -638,6 +658,9 @@ async function checkAlertDot() {
   }
 }
 
+/**
+  * Function to load the header.
+  */
 async function loadHeader() {
   const response = await fetch('../header.html');
   const htmlString = await response.text();
