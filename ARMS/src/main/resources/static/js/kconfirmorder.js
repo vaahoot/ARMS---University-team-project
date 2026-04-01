@@ -124,6 +124,13 @@ function buildOrderCard(order) {
   card.dataset.orderId   = order.id;
   card.dataset.orderTime = placedTime;
   card.dataset.tableId   = tableId;
+  console.log(`Order #${order.id} status: "${order.status}"`);
+
+  const actionButtons = (order.status === 'READY' || order.status === 'PREPARING')
+    ? ''
+    : `<button class="confirm-btn" onclick="confirmOrder(${order.id})">Confirm Order</button>
+     <button class="unavailable-btn" onclick="markUnavailable(${order.id})">Item(s) Unavailable</button>`;
+
 
   card.innerHTML = `
     <div class="order-info">
@@ -145,9 +152,8 @@ function buildOrderCard(order) {
       </div>
     </div>
     <div class="order-buttons" id="buttons-${order.id}">
-      <button class="confirm-btn" onclick="confirmOrder(${order.id})">Confirm Order</button>
-      <button class="unavailable-btn" onclick="markUnavailable(${order.id})">Item(s) Unavailable</button>
-      <button class="ready-btn" onclick="readyOrder(${order.id}, ${tableId})">Mark as Ready & Notify Waiters</button>
+      ${actionButtons}
+      <button class="ready-btn" onclick="readyOrder(${order.id}, ${tableId})">Mark as Ready &amp; Notify Waiters</button>
     </div>
   `;
 
@@ -179,7 +185,7 @@ async function markOrderAsReady(orderId, tableId) {
 }
 
 async function readyOrder(orderId, tableId) {
-    try {
+  try {
         const res = await fetch(`/order/${orderId}/status`, {
             method: "PUT",
             headers: {
@@ -277,12 +283,20 @@ function setButtonAreaStatus(orderId, cssClass, message) {
   if (card && cssClass !== 'confirmed') card.classList.add('actioned');
   if (card) document.querySelector('.orders-container').appendChild(card);
   saveActionedId(orderId);
-  
+
   const tableId = card?.dataset?.tableId ?? 'N/A';
   const readyBtn = cssClass === 'confirmed'
     ? `<button class="ready-btn" onclick="readyOrder(${orderId}, ${tableId})">Mark as Ready &amp; Notify Waiters</button>`
     : '';
   area.innerHTML = `<div class="order-status ${cssClass}">${message}</div>${readyBtn}`;
+
+  // ← Add this: fade out the "Order Confirmed" label after 3 seconds
+  if (cssClass === 'confirmed') {
+    setTimeout(() => {
+      const status = area.querySelector('.order-status.confirmed');
+      if (status) status.remove();
+    }, 3000);
+  }
 }
 
 /**
