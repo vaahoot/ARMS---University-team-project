@@ -29,16 +29,23 @@ const MIN_MARGIN = 0.60;
 
 // ── State ──────────────────────────────────────────────────────────
 
-/** @type {Array<Object>} Cache of all menu items currently loaded from the server. */
+/**
+ * Cache of all menu items currently loaded from the server.
+ * @type {Array<Object>}
+ */
 let allItems = [];
 
-/** @type {number|null} The ID of the menu item currently being edited, or null if adding a new item. */
+/**
+ * The ID of the menu item currently being edited, or null if adding a new item.
+ * @type {number|null}
+ */
 let editingItemId = null;
 
 // ── DOM References ─────────────────────────────────────────────────
 
 /**
- * @type {Object.<string, HTMLElement>} Map of category names to their container elements.
+ * Map of category names to their container elements.
+ * @type {number|null}
  */
 const containers = {
   Starter: document.getElementById('starters-container'),
