@@ -1,10 +1,59 @@
+/**
+ * @fileOverview text
+ * @module recommendations
+ */
+
+/**
+ * Stores the current recommendation items shown in the checkout popup.
+ *
+ * @type {Array<Object>}
+ */
 let recommendationItems = [];
+
+/**
+ * Tracks how many recommended items have been added during the current session.
+ *
+ * @type {number}
+ */
 let addedRecommendationCount = 0;
+
+/**
+ * Snapshot of the basket before the recommendation popup was opened.
+ * Used to restore the basket if the recommendation session is cancelled.
+ *
+ * @type {Array<Object>}
+ */
 let originalBasketSnapshot = [];
+
+/**
+ * Indicates whether a recommendation session is currently active.
+ *
+ * @type {boolean}
+ */
 let recommendationSessionActive = false;
+
+/**
+ * Stores the index of the recommendation item currently being customised.
+ *
+ * @type {?number}
+ */
 let pendingCustomizeIndex = null;
+
+/**
+ * Temporarily stores the recommendation item being edited so it can be
+ * removed from the basket if the user closes the editor without saving.
+ *
+ * @type {?Object}
+ */
 let temporaryRecommendationItem = null;
 
+/**
+ * Sets up the recommendation popup by attaching event listeners for closing,
+ * skipping recommendations, continuing to checkout, and preventing clicks
+ * inside the popup from closing it.
+ *
+ * @returns {void}
+ */
 window.setupRecommendationPopup = function () {
   const recommendationOuter = document.getElementById("recommendation-outer");
   const recommendationBox = document.getElementById("recommendation-box");
@@ -30,6 +79,14 @@ window.setupRecommendationPopup = function () {
   });
 };
 
+/**
+ * Handles the recommendation flow when the user attempts to checkout.
+ * If no recommendations are needed, the user is sent straight to checkout.
+ * Otherwise, the recommendation popup is opened.
+ *
+ * @async
+ * @returns {Promise<void>}
+ */
 window.handleCheckoutRecommendations = async function () {
   try {
     const recommendations = await getCheckoutRecommendations();
@@ -46,6 +103,12 @@ window.handleCheckoutRecommendations = async function () {
   }
 };
 
+/**
+ * Opens the recommendation popup and initialises recommendation session state.
+ *
+ * @param {Array<Object>} items - The list of recommended menu items to display.
+ * @returns {void}
+ */
 function openRecommendationPopup(items) {
   recommendationItems = items;
   addedRecommendationCount = 0;
@@ -57,6 +120,11 @@ function openRecommendationPopup(items) {
   showRecommendationPopup();
 }
 
+/**
+ * Hides the recommendation popup.
+ *
+ * @returns {void}
+ */
 function closeRecommendationPopup() {
   const recommendationOuter = document.getElementById("recommendation-outer"); 
   if (recommendationOuter) {
@@ -64,12 +132,23 @@ function closeRecommendationPopup() {
   }
 }
 
+/**
+ * Continues to checkout while keeping any added recommendation items.
+ *
+ * @returns {void}
+ */
 function continueToCheckout() {
   recommendationSessionActive = false;
   closeRecommendationPopup();
   window.goDirectToCheckout();
 }
 
+/**
+ * Updates the checkout button text to show how many recommendation items
+ * have been added during the current session.
+ *
+ * @returns {void}
+ */
 function updateRecommendationCheckoutButton() {
   const checkoutButton = document.getElementById("recommendation-checkout");
   if (!checkoutButton) {
@@ -81,6 +160,14 @@ function updateRecommendationCheckoutButton() {
     : "Checkout";
 }
 
+/**
+ * Fetches editable ingredients for a menu item from the backend.
+ *
+ * @async
+ * @param {number|string} itemId - The ID of the menu item.
+ * @returns {Promise<Array<Object>>} A list of editable ingredient objects.
+ * @throws {Error} Throws an error if the ingredient request fails.
+ */
 async function getEditableIngredients(itemId) {
   const response = await fetch(`/menuItems/${itemId}/ingredients`);
 
@@ -92,7 +179,15 @@ async function getEditableIngredients(itemId) {
   return data._embedded.ingredients.filter(item => item.isEditable);
 }
 
-// working out what to recommend
+/**
+ * Builds a list of recommended items based on missing basket categories.
+ * The system checks whether the basket contains a drink, starter, and main,
+ * then recommends one random available item from each missing category.
+ *
+ * @async
+ * @returns {Promise<Array<Object>>} A list of recommended menu items.
+ * @throws {Error} Throws an error if menu items cannot be loaded.
+ */
 async function getCheckoutRecommendations() {
   const response = await fetch("/menuItems");
 
@@ -138,6 +233,12 @@ async function getCheckoutRecommendations() {
   return recommendations.filter(Boolean);
 }
 
+/**
+ * Renders all recommendation items into the popup and attaches event listeners
+ * to the add and customise buttons for each item.
+ *
+ * @returns {void}
+ */
 function renderRecommendationItems() {
   const recommendationContent = document.getElementById("recommendation-content");
 
@@ -209,6 +310,14 @@ function renderRecommendationItems() {
   });
 }
 
+/**
+ * Adds a recommended item directly to the basket with its editable ingredients.
+ * Marks the item as added and updates the checkout button count.
+ *
+ * @async
+ * @param {number} index - The index of the recommendation item in the array.
+ * @returns {Promise<void>}
+ */
 async function addRecommendationToBasket(index) {
   const recommendation = recommendationItems[index];
 
@@ -234,6 +343,16 @@ async function addRecommendationToBasket(index) {
   updateRecommendationCheckoutButton();
 }
 
+/**
+ * Starts the customisation flow for a recommended item.
+ * The item is temporarily added to the basket, the recommendation popup is
+ * hidden, and the edit popup is opened. If the edit is cancelled, the item is
+ * removed; if it is saved, the recommendation is marked as added.
+ *
+ * @async
+ * @param {number} index - The index of the recommendation item in the array.
+ * @returns {Promise<void>}
+ */
 async function customizeRecommendation(index) {
   const recommendation = recommendationItems[index];
 
@@ -262,6 +381,14 @@ async function customizeRecommendation(index) {
 
   closeRecommendationPopup();
 
+  /**
+    * Handles closing the edit popup without saving changes.
+    * Removes the temporary recommendation item from the basket and reopens
+    * the recommendation popup.
+    *
+    * @async
+    * @returns {Promise<void>}
+    */
   window.onRecommendationEditClosed = async function () {
     if (temporaryRecommendationItem) {
       await window.removeFromBasket(temporaryRecommendationItem, 1);
@@ -272,6 +399,14 @@ async function customizeRecommendation(index) {
     showRecommendationPopup();
   };
 
+  /**
+     * Handles saving changes in the edit popup.
+     * Marks the recommendation as added, updates the count, and reopens
+     * the recommendation popup.
+     *
+     * @async
+     * @returns {Promise<void>}
+     */
   window.onRecommendationEditSaved = async function () {
     if (pendingCustomizeIndex !== null && !recommendationItems[pendingCustomizeIndex].added) {
       recommendationItems[pendingCustomizeIndex].added = true;
@@ -286,6 +421,13 @@ async function customizeRecommendation(index) {
   await window.editItem(parseInt(recommendation.id), recommendation.name);
 }
 
+/**
+ * Restores the basket to its original state from before the recommendation
+ * popup was opened, then resets all recommendation session data.
+ *
+ * @async
+ * @returns {Promise<void>}
+ */
 async function restoreRecommendationSnapshot() {
   if (!recommendationSessionActive) {
     return;
@@ -298,17 +440,36 @@ async function restoreRecommendationSnapshot() {
   addedRecommendationCount = 0;
 }
 
+/**
+ * Cancels the recommendation session and restores the original basket.
+ *
+ * @async
+ * @returns {Promise<void>}
+ */
 async function cancelRecommendations() {
   await restoreRecommendationSnapshot();
   closeRecommendationPopup();
 }
 
+/**
+ * Skips recommendations, restores the original basket state, and continues
+ * directly to checkout.
+ *
+ * @async
+ * @returns {Promise<void>}
+ */
 async function skipRecommendationsAndCheckout() {
   await restoreRecommendationSnapshot();
   closeRecommendationPopup();
   window.goDirectToCheckout();
 }
 
+/**
+ * Displays the recommendation popup after rendering its items and updating
+ * the checkout button.
+ *
+ * @returns {void}
+ */
 function showRecommendationPopup() {
   renderRecommendationItems();
   updateRecommendationCheckoutButton();
