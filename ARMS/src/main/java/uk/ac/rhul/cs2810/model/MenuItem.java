@@ -46,7 +46,7 @@ public class MenuItem {
   private int prepTime;
 
   /**
-   * Empty Constructor.
+   * Default Constructor.
    */
   public MenuItem() {}
 
@@ -193,6 +193,11 @@ public class MenuItem {
     this.prepTime = prepTime;
   }
 
+  /**
+   * Method to add a new Allergen object to the item.
+   *
+   * @param allergen Allergen object to add.
+   */
   public void addAllergen(Allergen allergen) {
     this.allergens.add(allergen);
   }
@@ -201,6 +206,11 @@ public class MenuItem {
     return this.allergens;
   }
 
+  /**
+   * Method to add a new DietaryTag object to the item.
+   *
+   * @param tag DietaryTag object to add.
+   */
   public void addDietaryTag(DietaryTag tag) {
     this.dietaryTags.add(tag);
   }

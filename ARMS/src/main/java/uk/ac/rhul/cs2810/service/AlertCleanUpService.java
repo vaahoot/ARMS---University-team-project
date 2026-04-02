@@ -28,9 +28,9 @@ public class AlertCleanUpService {
 
   /**
    * Scheduled task that runs every 30 seconds. This method will run and find all alerts with the
-   * AlertStatus.RESOLVED Enum, where resolveTime is now - 15 minutes, e.g. the alerts have been
-   * resolved for the past 15 minutes. All alerts that match this property, are promptly deleted
-   * from the database to not clog the database with completed alerts.
+   * AlertStatus.RESOLVED Enumerator, where resolveTime is now - 15 minutes, e.g. the alerts have
+   * been resolved for the past 15 minutes. All alerts that match this property, are promptly
+   * deleted from the database to not clog the database with completed alerts.
    */
   @Scheduled(fixedRate = 30_000)
   public void deleteExpiredResolvedAlerts() {

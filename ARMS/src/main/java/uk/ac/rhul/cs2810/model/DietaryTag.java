@@ -17,8 +17,17 @@ public class DietaryTag {
   private Long id;
   private String name;
 
+  /**
+   * Default Constructor.
+   */
   public DietaryTag() {}
 
+  /**
+   * Constructor to create a new DietaryTag object.
+   *
+   * @param id Long id of the new object.
+   * @param name String name of the new object.
+   */
   public DietaryTag(Long id, String name) {
     this.id = id;
     this.name = name;

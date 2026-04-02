@@ -12,7 +12,7 @@ public class Menu {
 
   // Constructors
   /**
-   * Empty constructor.
+   * Default constructor.
    */
   public Menu() {
     this.items = new ArrayList<>();
@@ -65,6 +65,11 @@ public class Menu {
     return items;
   }
 
+  /**
+   * Method to add a MenuItem to the Menu object.
+   *
+   * @param item MenuItem object to add.
+   */
   public void addItem(MenuItem item) {
     this.items.add(item);
   }

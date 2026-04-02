@@ -4,7 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -94,12 +93,17 @@ public class Alert {
     }
   }
 
+  /**
+   * Setter method to set the waiter.
+   *
+   * @param waiter Waiter object to set.
+   */
   public void setWaiter(Waiter waiter) {
     this.waiter = waiter;
   }
 
   /**
-   * Method to return the WaiterId from the table link.
+   * Getter method to return the WaiterId from the table link.
    *
    * @return Long waiterId
    */
@@ -125,7 +129,7 @@ public class Alert {
   /**
    * Getter method to return the waiter id of the additional waiter set through the waiter field.
    *
-   * @return waiter id, if found, else null.
+   * @return Long waiter id, if found, else null.
    */
   public Long getAdditionalWaiterId() {
     return this.waiter != null ? this.waiter.getId() : null;
@@ -134,7 +138,7 @@ public class Alert {
   /**
    * Getter method to get the waiter name from the table link.
    *
-   * @return name of the waiter as a string.
+   * @return String name of the waiter as a string.
    */
   public String getTableWaiterName() {
     if (table != null && table.getWaiter() != null) {
@@ -143,10 +147,8 @@ public class Alert {
     return null;
   }
 
-  // Getters and Setters
-
   /**
-   * Returns the alert ID.
+   * Getter method for the alert ID.
    *
    * @return the id
    */
@@ -155,9 +157,9 @@ public class Alert {
   }
 
   /**
-   * Returns the alert type.
+   * Getter method for the alert type.
    *
-   * @return the type
+   * @return AlertType type.
    */
   public AlertType getType() {
     return type;
@@ -166,7 +168,7 @@ public class Alert {
   /**
    * Sets the alert type.
    *
-   * @param type the type to set
+   * @param type AlertType to set to.
    */
   public void setType(AlertType type) {
     this.type = type;
@@ -175,43 +177,43 @@ public class Alert {
   /**
    * Returns the restaurant table.
    *
-   * @return the table
+   * @return RestaurantTable table.
    */
   public RestaurantTable getTable() {
     return table;
   }
 
   /**
-   * Sets the restaurant table.
+   * Setter method for the restaurant table.
    *
-   * @param table the table to set
+   * @param table RestaurantTable object to set.
    */
   public void setTable(RestaurantTable table) {
     this.table = table;
   }
 
   /**
-   * Returns the alert status.
+   * Getter method for the alert status.
    *
-   * @return the status
+   * @return AlertStatus status.
    */
   public AlertStatus getStatus() {
     return status;
   }
 
   /**
-   * Sets the alert status.
+   * Setter method for the alert status.
    *
-   * @param status the status to set
+   * @param status AlertStatus to set to.
    */
   public void setStatus(AlertStatus status) {
     this.status = status;
   }
 
   /**
-   * Returns the alert time.
+   * Getter method the alert time.
    *
-   * @return the time
+   * @return LocalDateTime timestamp.
    */
   public LocalDateTime getTime() {
     return time;
@@ -220,7 +222,7 @@ public class Alert {
   /**
    * Setter method for the time.
    *
-   * @param time to change the alert creation to
+   * @param time LocalDateTime timestamp to use.
    */
   public void setTime(LocalDateTime time) {
     this.time = time;
@@ -244,18 +246,38 @@ public class Alert {
     }
   }
 
+  /**
+   * Setter method to set the resolveTime to the timestamp passed.
+   *
+   * @param time LocalDateTime timestamp to set.
+   */
   public void setResolveTime(LocalDateTime time) {
     this.resolveTime = time;
   }
 
+  /**
+   * Getter method to get the resolveTime timestamp.
+   *
+   * @return LocalDateTime timestamp.
+   */
   public LocalDateTime getResolveTime() {
     return resolveTime;
   }
 
+  /**
+   * Getter method to return the Order object.
+   *
+   * @return Order object.
+   */
   public Order getOrder() {
     return order;
   }
 
+  /**
+   * Setter method to set the Order.
+   *
+   * @param order Order object.
+   */
   public void setOrder(Order order) {
     this.order = order;
   }

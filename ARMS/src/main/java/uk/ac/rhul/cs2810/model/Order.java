@@ -18,7 +18,6 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import org.apache.catalina.Session;
 import uk.ac.rhul.cs2810.exception.NoMenuItemAvailable;
 
 /**
@@ -61,7 +60,7 @@ public class Order {
   private Waiter waiter;
 
   /**
-   * Empty constructor class.
+   * Default constructor class.
    */
   public Order() {}
 

@@ -29,7 +29,7 @@ public class User {
   private UserStatus permissions;
 
   /**
-   * Empty Constructor.
+   * Default Constructor.
    */
   public User() {}
 
