@@ -201,6 +201,11 @@ async function removeRedundancies() {
   return;
 }
 
+/**
+ * Function to check user credentials and store the logged in user in localStorage.
+ * @param email {string} user email.
+ * @param password {string} user password.
+ */
 async function handleLogin(email, password) {
   if (localStorage.getItem("current_user")) {
     alert("Already logged in!");
@@ -246,6 +251,10 @@ async function handleLogin(email, password) {
   }
 }
 
+/**
+  * Function to check if the user currently logged in exists in the database.
+  * @param {Object} user the user that needs to be checked.
+  */
 async function checkUserWithBackend(user) {
   try {
     const response = await fetch(`/users/${user.id}`, {
@@ -265,6 +274,14 @@ async function checkUserWithBackend(user) {
   return false;
 }
 
+/**
+  * Function to register a new user with provided credentials.
+  *
+  * @param {string} name user name.
+  * @param {string} email user email.
+  * @param {string} password user password.
+  * @param {string} permissions one of: ADMIN, MANAGER, WAITER, KITCHEN, CUSTOMER.
+  */
 async function handleRegistration(name, email, password, permissions) {
   if (localStorage.getItem("current_user")) {
     alert("Log out to create a new user!");
@@ -327,38 +344,38 @@ async function initializeHeaderModals() {
   const closeLogin = document.getElementById("closeLogin");
   const closeRegister = document.getElementById("closeRegister");
 
-  loginBtn.onclick = function() {
+  loginBtn.onclick = function () {
     loginModal.style.display = "block";
   };
 
-  loginDropdown.onclick = function() {
+  loginDropdown.onclick = function () {
     loginModal.style.display = "block";
   };
 
-  switchToLoginBtn.onclick = function() {
+  switchToLoginBtn.onclick = function () {
     loginModal.style.display = "block";
     registerModal.style.display = "none";
   }
 
-  logoutBtn.onclick = function() {
+  logoutBtn.onclick = function () {
     localStorage.clear();
     window.location.href = "index.html";
   }
 
-  registerBtn.onclick = function() {
+  registerBtn.onclick = function () {
     loginModal.style.display = "none";
     registerModal.style.display = "block";
   };
 
-  closeLogin.onclick = function() {
+  closeLogin.onclick = function () {
     loginModal.style.display = "none";
   };
 
-  closeRegister.onclick = function() {
+  closeRegister.onclick = function () {
     registerModal.style.display = "none";
   };
 
-  window.onclick = function(event) {
+  window.onclick = function (event) {
     if (event.target === loginModal) {
       loginModal.style.display = "none";
     }
@@ -371,13 +388,13 @@ async function initializeHeaderModals() {
   const userDropdownMenu = document.getElementById("userDropdownMenu");
 
   if (userDropdownBtn && userDropdownMenu) {
-    userDropdownBtn.onclick = function(event) {
+    userDropdownBtn.onclick = function (event) {
       event.stopPropagation();
       userDropdownMenu.classList.toggle("show-dropdown");
     };
   }
 
-  window.addEventListener('click', function(event) {
+  window.addEventListener('click', function (event) {
     if (userDropdownMenu && userDropdownMenu.classList.contains("show-dropdown")) {
       if (!event.target.closest('#loggedInState')) {
         userDropdownMenu.classList.remove("show-dropdown");
@@ -386,7 +403,7 @@ async function initializeHeaderModals() {
   });
 
   const registerForm = document.getElementById("register-form")
-  registerForm.addEventListener("submit", async function(event) {
+  registerForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const formData = new FormData(event.target);
@@ -578,7 +595,7 @@ async function initializeHeaderModals() {
   }
 
   const loginForm = document.getElementById("login-form");
-  loginForm.addEventListener("submit", async function(event) {
+  loginForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const formData = new FormData(event.target);

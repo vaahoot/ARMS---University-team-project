@@ -1,3 +1,12 @@
+/**
+ * @file Responsible for the admin panel.
+ * @module admin
+ */
+
+
+/**
+  * Function to check that the user attempting to log in is an admin.
+  */
 async function checkPermissions() {
   const savedUserString = localStorage.getItem("current_user");
   const waiterPanel = document.getElementById("waiterPanel");
@@ -24,6 +33,10 @@ async function checkPermissions() {
   }
 }
 
+/**
+  * Function to get initials from a name.
+  * @param {string} name Name to get initials from.
+  */
 function getInitials(name) {
   if (!name) return "U";
   const parts = name.split(" ");
@@ -32,6 +45,10 @@ function getInitials(name) {
     : parts[0][0].toUpperCase();
 }
 
+/**
+  * Function to choose the badge color.
+  * @param {string} role Role of the user.
+  */
 function getBadgeStyle(role) {
   const roles = {
     'ADMIN': 'background: var(--role-admin-bg); color: var(--role-admin-text);',
@@ -42,6 +59,9 @@ function getBadgeStyle(role) {
   return roles[role] || roles['ADMIN'];
 }
 
+/**
+  * Fucntion to load all staff from the database.
+  */
 async function loadUsers() {
   const currentUser = JSON.parse(localStorage.getItem('current_user'));
   const currentUserId = String(currentUser?.id);
@@ -113,10 +133,16 @@ window.addEventListener('DOMContentLoaded', async () => {
 });
 
 
+/**
+  * Function to open the staff registration modal.
+  */
 function openRegisterModal() {
   document.getElementById('staffRegisterModal').classList.add('active');
 }
 
+/**
+  * Function to close the staff registration modal.
+  */
 function closeRegisterModal() {
   document.getElementById('staffRegisterModal').classList.remove('active');
   document.getElementById('registerForm').reset();
@@ -125,12 +151,19 @@ function closeRegisterModal() {
   msg.className = 'register-msg';
 }
 
+/**
+  * Function to close the registration modal if the user presses outside of it.
+  */
 function closeOnOverlay(event) {
   if (event.target === document.getElementById('staffRegisterModal')) {
     closeRegisterModal();
   }
 }
 
+/**
+  * Function to register a new staff.
+  * @param {event} event The event sent by the form.
+  */
 async function registerStaff(event) {
   event.preventDefault();
   const name = document.getElementById('reg-name').value.trim();
@@ -160,6 +193,11 @@ async function registerStaff(event) {
   }
 }
 
+/**
+  * Function to remove the staff from the database.
+  * @param {number} userId ID of the user to be removed.
+  * @param {string} name Name of the user to be removed.
+  */
 async function removeUser(userId, name) {
   if (!confirm(`Are you sure you want to remove ${name}? This cannot be undone.`)) return;
 
@@ -176,6 +214,11 @@ async function removeUser(userId, name) {
   }
 }
 
+/**
+  * Function to update permissions of a staff member.
+  * @param {number} userId ID of the user to be updated.
+  * @param updateUrl API endpoint url to use.
+  */
 async function updateRole(userId, updateUrl) {
   const newRole = document.getElementById(`role-select-${userId}`).value;
 
