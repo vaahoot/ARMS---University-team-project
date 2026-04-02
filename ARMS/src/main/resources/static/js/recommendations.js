@@ -1,5 +1,5 @@
 /**
- * @fileOverview text
+ * @fileOverview Recommendations functionality for the checkout page.
  * @module recommendations
  */
 
