@@ -258,5 +258,9 @@ Possible future extensions include:
 
 
 ## 13. Documentation
-For more detailed information about the frontend, see
-For more detailed information about the backend, see 
+Technical documentation is included in the final submission as generated Javadoc and JSDoc output.
+
+- Backend Javadoc: `javadoc/`
+- Frontend JSDoc: `jsdoc/`
+
+Open the `index.html` file inside each folder to browse the documentation.
