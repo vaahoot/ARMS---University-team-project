@@ -1,4 +1,9 @@
 /**
+ * @fileOverview text
+ * @module recommendations
+ */
+
+/**
  * Stores the current recommendation items shown in the checkout popup.
  *
  * @type {Array<Object>}

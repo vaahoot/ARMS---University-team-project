@@ -93,7 +93,8 @@ Before running the project, ensure you have Java 17 and Maven.
 ### Running the application
 - Clone the repository
 - Open the project folder
-- Run the application with Maven: mvn spring-boot:run
+- To test that stripe payments run correctly please read `STRIPE_KEY_README.txt`
+- Finally, run the application with Maven: `mvn spring-boot:run`
 
 The application runs on http://localhost:2810
 
@@ -126,7 +127,7 @@ Some of the main pages in the system include:
 - `kconfirmorder.html` – kitchen confirmation/order page
 
 ## 8. Testing Tools
-Tests can be run with `mvn test`
+Tests can be run with `mvn compile test checkstyle:check spotbugs:check verify site`
 
 The project also uses Maven plugins for code quality and reporting including:
 - Checkstyle
@@ -258,9 +259,9 @@ Possible future extensions include:
 
 
 ## 13. Documentation
-Technical documentation is included in the final submission as generated Javadoc and JSDoc output.
+Technical documentation is included in the final submission as generated Javadoc and JSDoc output:
+- **Backend documentation (Javadoc):** `site/`
+- **Frontend documentation (JSDoc):** `out/`
+  - This documentation can also be generated using: `jsdoc -c jsdoc.json`
 
-- Backend Javadoc: `javadoc/`
-- Frontend JSDoc: `jsdoc/`
-
-Open the `index.html` file inside each folder to browse the documentation.
+Additonally, Open the `index.html` file inside each folder to browse the documentation.
