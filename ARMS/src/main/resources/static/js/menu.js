@@ -1,19 +1,43 @@
+/**
+ * @fileOverview Menu functionality for the menu page.
+ * @module menu
+ */
+
+/** @constant {string} ENDPOINT Endpoint to fetch all menuItems from the database.*/
 const ENDPOINT = "/menuItems"
 const accessDeniedText = "<h1>Access denied</h1><p>You do not have permission to view this page.</p>";
 let allMenuItems = [];
 
+/**
+ * Event Listener to set up the menu, details, and filter when the DOM is ready.
+ * @function eventListener
+ * @type {HTMLElement}
+ * @listens DOMContentLoaded
+ */
 document.addEventListener('DOMContentLoaded', () => {
   setupDetailsOuter();
   setupFilterPanel();
   menuInit();
 });
 
+/**
+ * Hides all elements in the provided list by setting their `display` style to "none".
+ * @param {NodeList|HTMLElement[]} elements A list of DOM elements to hide.
+ * @returns {void}
+ */
 function hideAll(elements) {
   elements.forEach(function(element){
     element.style.display = 'none';
   });
 }
 
+/**
+ * Checks the current user's role and adjusts UI visibility accordingly.
+ * Always hides the menu management button (`menuBtn`) if present.
+ * Hides all "Add to Cart" buttons for WAITER and ADMIN roles.
+ * Reads the user from localStorage; if no user is found, no restrictions are applied.
+ * @returns {Promise<void>}
+ */
 async function checkPermissions() {
   const savedUserString = localStorage.getItem("current_user");
   const menuBtn = document.getElementById("menuBtn");
@@ -36,6 +60,12 @@ async function checkPermissions() {
   }
 }
 
+/**
+ * Fetches the ingredients for a menu item and returns only those marked as editable.
+ * @param {string|number} itemId The ID of the menu item to fetch ingredients for.
+ * @returns {Promise<Object[]>} Array of editable ingredient objects.
+ * @throws {Error} If the fetch request fails.
+ */
 async function getFormattedIngredients(itemId) {
 const res = await fetch(`/menuItems/${itemId}/ingredients`);
   if (!res.ok) throw new Error("Failed to fetch ingredients");
@@ -45,8 +75,12 @@ const res = await fetch(`/menuItems/${itemId}/ingredients`);
   return data._embedded.ingredients.filter(item => item.isEditable);
 }
 
-// ── Load menu ────────────────────────────────────────────────────────────────
-
+/**
+ * Fetches all menu items from the server and enriches each with allergen data
+ * parsed from its nutrition info endpoint.
+ * Populates `allMenuItems` with the enriched list, then calls {@link renderMenu}.
+ * @returns {Promise<void>}
+ */
 async function loadMenu() {
   const response = await fetch(ENDPOINT)
   const data = await response.json()
@@ -73,8 +107,16 @@ async function loadMenu() {
   await renderMenu(allMenuItems);
 }
 
-// ── Render menu ──────────────────────────────────────────────────────────────
-
+/**
+ * Renders a list of menu items into their respective category containers.
+ * For each item, builds an HTML card with an image, name, calorie/prep info,
+ * a details button, and (if available) an "Add to Cart" button.
+ * Attaches click listeners to all details and add-to-cart buttons after rendering.
+ * Calls {@link toggleSectionVisibility} and {@link toggleNoResultsMessage} after render.
+ * Also calls {@link checkPermissions} to apply role-based UI restrictions.
+ * @param {Object[]} menuItems The array of menu item objects to render.
+ * @returns {Promise<void>}
+ */
 async function renderMenu(menuItems) {
   const starter = document.getElementById('starters-container')
   const main    = document.getElementById('mains-container')
@@ -191,6 +233,12 @@ async function renderMenu(menuItems) {
   checkPermissions();
 }
 
+/**
+ * Shows or hides a category section based on whether its container has any content.
+ * If the container is empty, the closest `.category-section` ancestor is hidden.
+ * @param {string} containerId The ID of the category container element to check.
+ * @returns {void}
+ */
 function toggleSectionVisibility(containerId) {
   const container = document.getElementById(containerId);
   const section = container.closest('.category-section');
@@ -201,6 +249,11 @@ function toggleSectionVisibility(containerId) {
   }
 }
 
+/**
+ * Shows a "no results" message if all four category containers are empty,
+ * and hides it otherwise. Used to give feedback when filters produce no matches.
+ * @returns {void}
+ */
 function toggleNoResultsMessage() {
   const startersVisible  = document.getElementById('starters-container').innerHTML.trim() !== '';
   const mainsVisible     = document.getElementById('mains-container').innerHTML.trim() !== '';
@@ -215,6 +268,11 @@ function toggleNoResultsMessage() {
   }
 }
 
+/**
+ * Entry point for menu initialisation. Loads the menu and applies permission checks.
+ * Logs an error to the console if initialisation fails.
+ * @returns {Promise<void>}
+ */
 async function menuInit() {
   try {
     await loadMenu();
@@ -224,6 +282,12 @@ async function menuInit() {
   }
 }
 
+/**
+ * Attaches event listeners to the item details modal.
+ * Clicking the close button or the outer overlay hides the modal.
+ * Clicking inside the details box stops propagation to prevent accidental dismissal.
+ * @returns {void}
+ */
 function setupDetailsOuter() {
   document.getElementById("close-details").addEventListener("click", () => {
     document.getElementById("details-outer").classList.add("hidden");
@@ -236,6 +300,15 @@ function setupDetailsOuter() {
   });
 }
 
+/**
+ * Initialises the filter panel toggle, clear, and confirm behaviours.
+ * - Toggle button: opens/closes the filter panel.
+ * - Clicking outside the filter wrapper closes the panel.
+ * - Clear button: unchecks all filters and re-renders the full menu.
+ * - Confirm button: filters `allMenuItems` by selected categories and excluded allergens,
+ *   then calls {@link renderMenu} with the filtered results.
+ * @returns {void}
+ */
 function setupFilterPanel() {
   const filterToggleBtn = document.getElementById("filter-toggle-btn");
   const filterPanel     = document.getElementById("filter-panel");
@@ -294,6 +367,12 @@ function setupFilterPanel() {
   });
 }
 
+/**
+ * Parses allergen information from a plain-text nutrition string.
+ * Looks for a line beginning with "Allergens:" and splits its value by comma.
+ * @param {string} nutritionText The raw nutrition text returned by the nutrition endpoint.
+ * @returns {string[]} An array of lowercase allergen strings, or an empty array if none found.
+ */
 function extractAllergensFromText(nutritionText) {
   const lines = nutritionText.split("\n");
   const allergenLine = lines.find(line => line.startsWith("Allergens:"));
