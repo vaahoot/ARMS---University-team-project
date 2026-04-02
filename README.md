@@ -98,6 +98,47 @@ Before running the project, ensure you have Java 17 and Maven.
 
 The application runs on http://localhost:2810
 
+### Logins
+All the logins can be found below:
+
+Waiters:
+alice_johnson@gmail.com
+alice_johnson
+
+bob_smith@gmail.com
+bob_smith
+
+
+Kitchen Staff:
+charlie_davis@gmail.com
+charlie_davis
+
+ethan_hunt@gmail.com
+ethan_hunt
+
+
+Customer:
+diana_evans@gmail.com
+diana_evans
+
+fiona_gallagher@gmail.com
+fiona_gallagher
+
+
+Admin:
+gordon_ramsay@gmail.com
+gordon_ramsay
+
+a@a.a
+admin
+
+
+Manager:
+henry_ford@gmail.com
+henry_ford
+
+isabella_moore@gmail.com
+isabella_moore
 
 
 ## 7. Usage
