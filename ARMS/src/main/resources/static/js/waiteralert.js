@@ -6,7 +6,7 @@
 
 
 const container = document.getElementById("alerts");
-/** @constant {string} ENDPOINT Endpoint to fetch all alerts from */
+/** @constant {string} ENDPOINT Endpoint to fetch all alerts from the database.*/
 const ENDPOINT = "/alerts";
 
 let alertCache = [];

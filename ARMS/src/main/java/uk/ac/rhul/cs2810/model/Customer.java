@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 @PrimaryKeyJoinColumn(name = "user_id")
 public class Customer extends User {
 
-  /** Empty constructor. **/
+  /** Default constructor. **/
   public Customer() {
     this.setPermissions(UserStatus.CUSTOMER);
   }

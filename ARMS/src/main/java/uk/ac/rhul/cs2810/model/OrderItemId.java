@@ -20,7 +20,7 @@ public class OrderItemId implements Serializable {
   private String itemName;
 
   /**
-   * Empty constructor.
+   * Default constructor.
    */
   public OrderItemId() {}
 

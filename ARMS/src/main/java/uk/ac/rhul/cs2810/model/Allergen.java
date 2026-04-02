@@ -17,8 +17,17 @@ public class Allergen {
   private Long id;
   private String name;
 
+  /**
+   * Default Constructor.
+   */
   public Allergen() {}
 
+  /**
+   * Constructor to create a new Allergen object.
+   *
+   * @param id Long id of the new object.
+   * @param name String name of the new object.
+   */
   public Allergen(Long id, String name) {
     this.id = id;
     this.name = name;

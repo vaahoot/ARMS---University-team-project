@@ -29,7 +29,7 @@ public class RefundRequest {
     private String itemName;
 
     /**
-     * Empty constructor.
+     * Default constructor.
      */
     public RefundItem() {}
 

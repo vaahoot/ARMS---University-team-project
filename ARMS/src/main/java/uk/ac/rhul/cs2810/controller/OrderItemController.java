@@ -4,8 +4,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import uk.ac.rhul.cs2810.model.MenuItem;
-import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.OrderItem;
 import uk.ac.rhul.cs2810.model.OrderItemId;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;

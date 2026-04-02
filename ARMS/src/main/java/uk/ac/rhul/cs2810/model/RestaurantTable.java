@@ -22,7 +22,7 @@ public class RestaurantTable {
   private Waiter waiter;
 
   /**
-   * Empty constructor.
+   * Default constructor.
    */
   public RestaurantTable() {}
 

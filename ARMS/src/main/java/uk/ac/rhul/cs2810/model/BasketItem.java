@@ -11,7 +11,7 @@ public class BasketItem {
   private int quantity;
 
   /**
-   * Empty constructor.
+   * Default constructor.
    */
   public BasketItem() {}
 
